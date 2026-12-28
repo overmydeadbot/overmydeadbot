@@ -21,4 +21,4 @@ limit:
 approve: [write_file]
 
 log:
-  file: ./mcp-scope.jsonl
+  file: ./overmydeadbot.jsonl

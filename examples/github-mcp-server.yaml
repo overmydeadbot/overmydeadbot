@@ -1,7 +1,7 @@
 # github-mcp-server: reads run as before, every write waits for a person.
 # Server: github-mcp-server stdio   (GITHUB_PERSONAL_ACCESS_TOKEN comes from your environment)
 #
-# `npx @sambstudio/mcp-scope install` writes a file like this for you. This one is
+# `npx overmydeadbot guard` writes a file like this for you. This one is
 # shorter: reads are matched by prefix, writes are listed by name.
 #
 # Tested 2026-12-22 against github-mcp-server v2.4.1 (default toolsets, 47 tools):

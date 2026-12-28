@@ -1,0 +1,42 @@
+// The one command people type, and that each word goes to the right half.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { VERSION } from "../dist/version.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const cli = join(here, "..", "dist", "cli.js");
+const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", input: "", env: { ...process.env, HOME: mkdtempSync(join(tmpdir(), "omdb-cli-")) } });
+
+test("no command and --help show the four commands; a wrong one says so", () => {
+  for (const args of [[], ["--help"], ["-h"], ["help"]]) {
+    const r = run(...args);
+    assert.equal(r.status, 0);
+    for (const c of ["try", "test", "guard", "unguard"]) assert.match(r.stdout, new RegExp(`overmydeadbot ${c} `));
+  }
+  const r = run("gaurd");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /There's no "gaurd" command/);
+});
+
+test("each word goes to its own half, and both know the same version", () => {
+  assert.match(run("test", "--help").stdout, new RegExp(`^overmydeadbot test ${VERSION}`));
+  assert.match(run("guard", "--help").stdout, new RegExp(`^overmydeadbot guard ${VERSION}`));
+  assert.equal(run("--version").stdout.trim(), VERSION);
+  assert.match(run("test", "list").stdout, /misuse-payment/);
+  assert.match(run("unguard").stdout, /Nothing to undo/);
+  assert.match(run("try").stderr, /run it in a terminal/);
+  const shown = run("inspect", "--", process.execPath, join(here, "guard", "fixture-server.mjs"));
+  assert.equal(shown.status, 0, shown.stderr);
+});
+
+test("the version in package.json is the one the registry file and the tests know", () => {
+  const read = (f) => JSON.parse(readFileSync(join(here, "..", f), "utf8"));
+  assert.equal(read("server.json").version, VERSION);
+  assert.equal(read("server.json").packages[0].version, VERSION);
+  assert.equal(read("server.json").name, read("package.json").mcpName);
+});

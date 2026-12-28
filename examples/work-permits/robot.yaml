@@ -1,5 +1,5 @@
 # A robot on a work permit: one yes covers one job, inside limits you set. See docs/work-permits.md
-# Needs mcp-scope 0.7.0 or later.
+# Needs overmydeadbot 0.1.0 or later (or mcp-scope 0.7.0).
 # Server: uvx ros-mcp   (robotmcp/ros-mcp-server 3.1.2)
 #
 # This is not a safety system. Keep the robot's own limits and its emergency stop.

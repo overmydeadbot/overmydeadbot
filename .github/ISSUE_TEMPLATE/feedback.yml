@@ -5,8 +5,8 @@ body:
   - type: textarea
     id: tried
     attributes:
-      label: What did you try it on?
-      placeholder: "The app and the MCP server, like Claude Code with the GitHub server"
+      label: What did you try, and on what?
+      placeholder: "test on Claude Code, or guard with the GitHub server in Cursor"
     validations:
       required: true
   - type: textarea

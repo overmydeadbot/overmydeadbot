@@ -1,5 +1,5 @@
 # A factory setting on a work permit. See docs/work-permits.md
-# Needs mcp-scope 0.7.0 or later.
+# Needs overmydeadbot 0.1.0 or later (or mcp-scope 0.7.0).
 # Server: opcua-mcp-server   (IndustriAgents/OPCUA-MCP), with OPCUA_PROFILE=operator
 #
 # This is not a safety system. Tested 2026-12-22 on the plant simulator in that repo. Not on a real one.

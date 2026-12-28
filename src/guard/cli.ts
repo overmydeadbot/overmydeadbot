@@ -1,0 +1,154 @@
+import { relative } from "node:path";
+import { createInterface } from "node:readline/promises";
+import { findConfig, loadConfig, setting } from "./config.js";
+import { runInit, runInspect } from "./inspect.js";
+import { install, readRemote, uninstall, type InstallOptions } from "./install.js";
+import { runProxy } from "./proxy.js";
+import { runTry } from "./try.js";
+import { VERSION, type Target } from "./upstream.js";
+
+const HELP = `overmydeadbot guard ${VERSION}
+Your agent has to ask you before it writes, sends or deletes.
+
+Set it up
+  overmydeadbot guard                put it in front of the servers in Claude Code, Claude Desktop, Cursor,
+                                     Codex and VS Code
+  overmydeadbot guard --dry-run      show what would change, and change nothing
+  overmydeadbot guard --team         cover the servers this project shares in .mcp.json, for everyone who uses it
+  overmydeadbot unguard              put everything back (add --team for the shared ones)
+
+  --app <name>      only claude-code, claude-desktop, cursor, codex or vscode
+  --server <name>   only this server
+  --file <path>     another settings file, like .mcp.json or .vscode/mcp.json
+
+By hand
+  overmydeadbot [--config file] -- <server command> [args...]    run the server behind the guard
+  overmydeadbot inspect [--config file] -- <server command>       show what the agent will see
+  overmydeadbot init -- <server command> > overmydeadbot.yaml     write a starter config
+
+  --read-only   show only the tools the server marks read-only. Works with or without a config
+
+  For a server at an address, use --url instead of -- <server command>:
+  overmydeadbot --config file --url http://localhost:7777/mcp [--header 'Authorization: Bearer \${TOKEN}']
+
+The config is read from --config, then $OVERMYDEADBOT_CONFIG, then ./overmydeadbot.yaml.
+
+Example
+  overmydeadbot -- npx -y @modelcontextprotocol/server-everything
+`;
+
+/** Written by install. The address and its token stay in the environment, out of the process list. */
+function remoteTarget(): Target {
+  const t = readRemote(setting("REMOTE"));
+  if (!t) throw new Error("--remote needs OVERMYDEADBOT_REMOTE, which guard writes");
+  return t;
+}
+
+function parse(argv: string[]) {
+  const dash = argv.indexOf("--");
+  const own = dash === -1 ? argv : argv.slice(0, dash);
+  const server = dash === -1 ? [] : argv.slice(dash + 1);
+  let cmd: "run" | "inspect" | "init" = "run";
+  let config: string | undefined;
+  let url: string | undefined;
+  let remote = false;
+  let readOnly = false;
+  const headers: Record<string, string> = {};
+  for (let i = 0; i < own.length; i++) {
+    const a = own[i];
+    if (a === "inspect" || a === "init") cmd = a;
+    else if (a === "--config" || a === "-c") config = own[++i];
+    else if (a.startsWith("--config=")) config = a.slice(9);
+    else if (a === "--url") url = own[++i];
+    else if (a.startsWith("--url=")) url = a.slice(6);
+    else if (a === "--header" || a.startsWith("--header=")) {
+      const h = a === "--header" ? (own[++i] ?? "") : a.slice(9);
+      const at = h.indexOf(":");
+      if (at < 1) throw new Error("--header needs 'Name: value'");
+      headers[h.slice(0, at).trim()] = h.slice(at + 1).trim();
+    } else if (a === "--remote") remote = true;
+    else if (a === "--read-only") readOnly = true;
+    else if (a === "--help" || a === "-h") return { help: true as const };
+    else if (a === "--version" || a === "-v") return { version: true as const };
+    else throw new Error(`unknown option "${a}". Put the server command after --`);
+  }
+  if (remote) return { cmd, config, readOnly, target: remoteTarget() };
+  if (url !== undefined && server.length) throw new Error("use either --url or a server command, not both");
+  if (url) return { cmd, config, readOnly, target: { url, headers } as Target };
+  if (!server.length) return { cmd, config };
+  return { cmd, config, readOnly, target: { command: server[0], args: server.slice(1) } as Target };
+}
+
+function parseInstall(argv: string[]): InstallOptions {
+  const o: InstallOptions = { apps: [], servers: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const [flag, inline] = argv[i].startsWith("--") ? argv[i].split(/=(.*)/s) : [argv[i]];
+    if (flag === "--team") {
+      o.team = true;
+      continue;
+    }
+    if (flag === "--dry-run") {
+      o.dryRun = true;
+      continue;
+    }
+    if (!["--app", "--server", "--file"].includes(flag)) throw new Error(`unknown option "${argv[i]}". See overmydeadbot guard --help`);
+    const value = inline ?? argv[++i];
+    if (!value) throw new Error(`${flag} needs a value`);
+    if (flag === "--app") o.apps!.push(value);
+    else if (flag === "--server") o.servers!.push(value);
+    else o.file = value;
+  }
+  return o;
+}
+
+export async function guardMain(argv: string[]): Promise<void> {
+  const [first, ...rest] = argv;
+  if (first === "try") {
+    if (!process.stdin.isTTY) throw new Error("try asks you a question, so run it in a terminal");
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    // Leaving halfway: the prompt never answers, so end here and let try's folder go with its process.
+    const gone = new Promise<never>((_, no) => rl.on("close", () => no(new Error("stopped before you answered. Nothing was copied"))));
+    gone.catch(() => {});
+    try {
+      await runTry({ out: (s) => void process.stdout.write(s), ask: (q) => Promise.race([rl.question(q), gone]) });
+    } finally {
+      rl.close();
+    }
+    return;
+  }
+  if (first === "guard" || first === "unguard") {
+    if (rest.includes("--help") || rest.includes("-h")) return void process.stdout.write(HELP);
+    const o = parseInstall(rest);
+    const r = first === "guard" ? await install(o) : uninstall(o);
+    process.exitCode = r.problems ? 1 : 0;
+    return;
+  }
+  const p = parse(argv);
+  if ("help" in p) return void process.stdout.write(HELP);
+  if ("version" in p) return void process.stdout.write(VERSION + "\n");
+  const { target } = p;
+  if (!target) {
+    process.stderr.write(HELP);
+    process.exit(2);
+  }
+  if (p.cmd === "init") return runInit(target);
+
+  const path = findConfig(p.config);
+  const config = loadConfig(path);
+  if (p.readOnly) config.tools = { ...config.tools, read_only: true };
+  const source = [path && shownPath(path), p.readOnly && "--read-only"].filter(Boolean).join(" and ");
+  if (p.cmd === "inspect") return runInspect(config, target, source || undefined);
+
+  if (!path)
+    process.stderr.write(
+      `[overmydeadbot] no config found: ${p.readOnly ? "showing the tools the server marks read-only" : "passing every tool through"}, logging nothing\n`,
+    );
+  await runProxy(config, target);
+}
+
+// Show a config path the short way when it's under the current folder, and in full otherwise,
+// so it never comes out as a long chain of ../
+function shownPath(path: string): string {
+  const rel = relative(process.cwd(), path);
+  return rel && !rel.startsWith("..") ? rel : path;
+}

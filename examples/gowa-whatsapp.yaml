@@ -1,5 +1,5 @@
 # GOWA (go-whatsapp-web-multidevice) v10.8.0, MCP at http://localhost:3000/mcp.
-# Run: npx @sambstudio/mcp-scope --config gowa-whatsapp.yaml --url http://localhost:3000/mcp --header 'Authorization: Basic ${GOWA_BASIC}'
+# Run: npx overmydeadbot --config gowa-whatsapp.yaml --url http://localhost:3000/mcp --header 'Authorization: Basic ${GOWA_BASIC}'
 #
 # GOWA serves 8 tools, each with an `action` argument that picks one of 98 actions.
 # Six tools are marked destructive as a whole, so a client that asks before destructive

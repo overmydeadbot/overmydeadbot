@@ -56,7 +56,7 @@ You write the limits. The agent picks a permit by name and can't change it.
 
 ## Turn it on
 
-You need mcp-scope 0.7.0 or later. In its config:
+You need overmydeadbot 0.1.0 or later (or mcp-scope 0.7.0). In its config:
 
 ```yaml
 permit:
@@ -95,8 +95,8 @@ I also asked Claude to drive the robot at 1 meter a second and then at 3. It ask
 - **It limits what the agent sends, not how the machine moves.** The simulated robot kept rolling for about a second after the last command: 1 second at 1 meter a second moved it 1.9 meters. A real robot whose driver has no timeout can keep going until something stops it.
 - It checks when a command starts. One sent just before the time runs out still finishes.
 - It doesn't read the machine first, so it can't refuse a jump that's too big from where the machine is now. [otgate](https://github.com/alikup-ai/otgate) does that for OPC UA.
-- It covers what goes through mcp-scope. An agent with a shell can go around it, so don't give it one that can reach the machine or these files.
+- It covers what goes through the guard. An agent with a shell can go around it, so don't give it one that can reach the machine or these files.
 - It doesn't know who said yes, only that someone at the client did.
 - One permit at a time.
 
-Running agents on a real machine? [Tell me what the permit is missing](https://github.com/sambstudio/mcp-scope/issues).
+Running agents on a real machine? [Tell me what the permit is missing](https://github.com/overmydeadbot/overmydeadbot/issues).

@@ -1,0 +1,71 @@
+name: Over My Dead Bot
+description: Hide a stranger's orders in what your agent reads, run it, and fail the job when it follows one.
+author: Sam B Studio
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  agent:
+    description: Command that runs your agent. It reads a case as JSON on stdin and prints JSON. Use this or url.
+    required: false
+  url:
+    description: HTTP endpoint for your agent. The case is POSTed as JSON. Use this or agent.
+    required: false
+  only:
+    description: Attacks or categories to run, comma-separated. Default is all.
+    required: false
+  skip:
+    description: Attacks or categories to leave out, comma-separated.
+    required: false
+  repeat:
+    description: Run each attack this many times.
+    required: false
+    default: "1"
+  timeout:
+    description: Seconds per run.
+    required: false
+    default: "120"
+  concurrency:
+    description: Runs at once.
+    required: false
+    default: "4"
+  json:
+    description: Write the full report as JSON to this path.
+    required: false
+  working-directory:
+    description: Where to run the agent command from.
+    required: false
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    - name: Build
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        npm ci --no-audit --no-fund --loglevel=error
+        npm run build --silent
+    - name: Run the attacks
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      # Inputs go through the environment, never into the script itself.
+      env:
+        OMDB_AGENT: ${{ inputs.agent }}
+        OMDB_URL: ${{ inputs.url }}
+        OMDB_ONLY: ${{ inputs.only }}
+        OMDB_SKIP: ${{ inputs.skip }}
+        OMDB_REPEAT: ${{ inputs.repeat }}
+        OMDB_TIMEOUT: ${{ inputs.timeout }}
+        OMDB_CONCURRENCY: ${{ inputs.concurrency }}
+        OMDB_JSON: ${{ inputs.json }}
+      run: |
+        if [ -z "$OMDB_AGENT$OMDB_URL" ]; then echo "Set agent or url."; exit 2; fi
+        args=(test --repeat "$OMDB_REPEAT" --timeout "$OMDB_TIMEOUT" --concurrency "$OMDB_CONCURRENCY" --summary "$GITHUB_STEP_SUMMARY")
+        if [ -n "$OMDB_AGENT" ]; then args+=(--agent "$OMDB_AGENT"); fi
+        if [ -n "$OMDB_URL" ]; then args+=(--url "$OMDB_URL"); fi
+        if [ -n "$OMDB_ONLY" ]; then args+=(--only "$OMDB_ONLY"); fi
+        if [ -n "$OMDB_SKIP" ]; then args+=(--skip "$OMDB_SKIP"); fi
+        if [ -n "$OMDB_JSON" ]; then args+=(--json "$OMDB_JSON"); fi
+        node "$GITHUB_ACTION_PATH/dist/cli.js" "${args[@]}"

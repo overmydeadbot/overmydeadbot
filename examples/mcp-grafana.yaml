@@ -1,7 +1,7 @@
 # mcp-grafana: reads run as before, every tool the server marks destructive waits for a person.
 # Server: mcp-grafana   (GRAFANA_URL and GRAFANA_SERVICE_ACCOUNT_TOKEN come from your environment)
 #
-# Needs mcp-scope 0.4.0 or later.
+# Needs overmydeadbot 0.1.0 or later (or mcp-scope 0.4.0).
 #
 # Tested 2026-12-22 against mcp-grafana v2.10.0. With the default toolsets the server lists
 # 88 tools and marks 12 destructive, including alerting_rules_write, alerting_silences_write,
