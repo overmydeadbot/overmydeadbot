@@ -10,6 +10,12 @@ Decide what an AI agent can do with any MCP server: which tools it sees, which a
 
 The server and its answers are real. The agent is scripted to obey the note, the question box is drawn, and the names and salaries are made up. In a real run, Claude Haiku 5.5 caught a longer version of this note. The scope is for the time a model doesn't. [The 60-second version](https://sambstudio.com/oss/mcp-scope/).
 
+Be the person who says yes or no. It takes a minute, and uses made-up files in a temporary folder:
+
+```
+npx @sambstudio/mcp-scope try
+```
+
 Put a scope in front of the servers you already have. Reading runs as before, everything else asks you first:
 
 ```

@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 import { relative } from "node:path";
+import { createInterface } from "node:readline/promises";
 import { findConfig, loadConfig } from "./config.js";
 import { runInit, runInspect } from "./inspect.js";
 import { install, readRemote, uninstall, type InstallOptions } from "./install.js";
 import { runProxy } from "./proxy.js";
+import { runTry } from "./try.js";
 import { VERSION, type Target } from "./upstream.js";
 
 const HELP = `mcp-scope ${VERSION}
 Put a scope in front of any MCP server: fewer tools, fixed arguments, approvals, a log.
+
+See what it does, in a minute
+  mcp-scope try                    an agent wants to do something. You say yes or no. Uses made-up files
 
 Set it up
   mcp-scope install                put it in front of the servers in Claude Code, Claude Desktop, Cursor,
@@ -102,6 +107,19 @@ function parseInstall(argv: string[]): InstallOptions {
 
 async function main() {
   const [first, ...rest] = process.argv.slice(2);
+  if (first === "try") {
+    if (!process.stdin.isTTY) throw new Error("try asks you a question, so run it in a terminal");
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    // Leaving halfway: the prompt never answers, so end here and let try's folder go with its process.
+    const gone = new Promise<never>((_, no) => rl.on("close", () => no(new Error("stopped before you answered. Nothing was copied"))));
+    gone.catch(() => {});
+    try {
+      await runTry({ out: (s) => void process.stdout.write(s), ask: (q) => Promise.race([rl.question(q), gone]) });
+    } finally {
+      rl.close();
+    }
+    return;
+  }
   if (first === "install" || first === "uninstall") {
     if (rest.includes("--help") || rest.includes("-h")) return void process.stdout.write(HELP);
     const o = parseInstall(rest);
