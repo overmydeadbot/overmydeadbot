@@ -22,6 +22,8 @@ Put everything back:
 npx @sambstudio/mcp-scope uninstall
 ```
 
+Tried it? [Tell me what got in the way](https://github.com/sambstudio/mcp-scope/issues/new?template=feedback.yml). It's two questions.
+
 macOS and Linux only for now. Tested on a Mac with Claude Code, VS Code (1.151), Copilot's command line (1.0.129), Codex in the terminal (0.179 alpha) and Codex's extension for VS Code (26.1218). On Linux, tested with Codex in the terminal (0.180). Claude Desktop and Cursor use the same settings format as Claude Code. The ChatGPT app shares Codex's settings file, but I haven't tested it.
 
 `install` won't refuse the read in the demo by itself: it lets reads run and asks about the rest. The demo also has [a rule that keeps the agent in one folder](examples/one-folder.yaml), which you add.
