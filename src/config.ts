@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from "node:fs";
-import { resolve, extname, dirname, isAbsolute } from "node:path";
+import { resolve, extname, dirname, isAbsolute, join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { validateRules, type PermitConfig } from "./permit.js";
 
@@ -25,15 +25,34 @@ export type ScopeConfig = {
   log?: { file?: string; redact?: string[]; args?: boolean };
 };
 
+/** Where `install --team` keeps the rules, inside the project. */
+export const TEAM_DIR = ".mcp-scope";
+export const isTeamPath = (p: string) => new RegExp(`^\\${TEAM_DIR}/[^/\\\\]+\\.yaml$`).test(p);
+
 export const DEFAULT_CONFIG_NAMES = ["mcp-scope.yaml", "mcp-scope.yml", "mcp-scope.json"];
 
 export function findConfig(explicit?: string): string | undefined {
-  if (explicit) return resolve(explicit);
+  if (explicit) return isTeamPath(explicit) ? findTeamRules(explicit) : resolve(explicit);
   if (process.env.MCP_SCOPE_CONFIG) return resolve(process.env.MCP_SCOPE_CONFIG);
   for (const name of DEFAULT_CONFIG_NAMES) {
     if (existsSync(name)) return resolve(name);
   }
   return undefined;
+}
+
+/**
+ * A shared settings file can't hold a full path, so it names the rules from the top of the project.
+ * The app may have been opened in a folder further down. If the rules aren't there, the server doesn't start.
+ */
+function findTeamRules(path: string): string {
+  const dirs = process.env.CLAUDE_PROJECT_DIR ? [process.env.CLAUDE_PROJECT_DIR] : [];
+  for (let d = process.cwd(); ; d = dirname(d)) {
+    dirs.push(d);
+    if (existsSync(join(d, ".git")) || dirname(d) === d) break; // never look above the project
+  }
+  const dir = dirs.find((d) => existsSync(join(d, path)));
+  if (!dir) throw new Error(`can't find ${path} in this project. Get it from whoever set this up, or run "mcp-scope install --team" again`);
+  return join(dir, path);
 }
 
 export function loadConfig(path: string | undefined): ScopeConfig {

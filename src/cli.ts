@@ -13,7 +13,8 @@ Set it up
   mcp-scope install                put it in front of the servers in Claude Code, Claude Desktop, Cursor,
                                    Codex and VS Code
   mcp-scope install --dry-run      show what would change, and change nothing
-  mcp-scope uninstall              put everything back
+  mcp-scope install --team         cover the servers this project shares in .mcp.json, for everyone who uses it
+  mcp-scope uninstall              put everything back (add --team for the shared ones)
 
   --app <name>      only claude-code, claude-desktop, cursor, codex or vscode
   --server <name>   only this server
@@ -81,6 +82,10 @@ function parseInstall(argv: string[]): InstallOptions {
   const o: InstallOptions = { apps: [], servers: [] };
   for (let i = 0; i < argv.length; i++) {
     const [flag, inline] = argv[i].startsWith("--") ? argv[i].split(/=(.*)/s) : [argv[i]];
+    if (flag === "--team") {
+      o.team = true;
+      continue;
+    }
     if (flag === "--dry-run") {
       o.dryRun = true;
       continue;

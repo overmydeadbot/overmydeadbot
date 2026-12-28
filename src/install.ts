@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { readingTools } from "./classify.js";
-import { loadConfig } from "./config.js";
+import { isTeamPath, loadConfig, TEAM_DIR } from "./config.js";
 import { Policy } from "./policy.js";
 import { changeServers, entryText, isObj, parseText, type Change, type Format, type Obj } from "./settings.js";
 import { connectUpstream, disconnect, fill, listAllTools, SignInNeeded, VERSION } from "./upstream.js";
@@ -40,6 +40,8 @@ export type InstallOptions = {
   servers?: string[];
   /** Another settings file, instead of the known apps. */
   file?: string;
+  /** Cover the servers a project shares through .mcp.json, with the rules in the project too. */
+  team?: boolean;
   dryRun?: boolean;
   /** How an app starts mcp-scope. Set by tests; worked out from where this file is otherwise. */
   self?: string[];
@@ -92,6 +94,10 @@ function knownApps(): (App & { app: (typeof APPS)[number] })[] {
 }
 
 function findApps(o: InstallOptions): App[] {
+  if (o.team) {
+    if (o.file || o.apps?.length) throw new Error("--team covers this project's .mcp.json. Leave out --file and --app");
+    return [{ id: "team", name: "This project (.mcp.json)", file: resolve(".mcp.json"), ...CLAUDE }];
+  }
   if (o.file) {
     const file = resolve(o.file);
     return [{ id: `file-${createHash("sha256").update(file).digest("hex").slice(0, 8)}`, name: short(file), file, ...kindOf(file) }];
@@ -113,6 +119,13 @@ function parseSettings(app: App, text: string): Obj {
   return data;
 }
 const serversIn = (app: App, data: Obj): Obj => (isObj(data[app.key]) ? (data[app.key] as Obj) : {});
+
+/** In the project, for everyone. The call logs land here too, and those stay with each person. */
+function teamDir(dir: string) {
+  mkdirSync(dir, { recursive: true });
+  const ignore = join(dir, ".gitignore");
+  if (!existsSync(ignore)) writeFileSync(ignore, "# Each person's own call logs\n*.jsonl\n");
+}
 
 /** Private to this user: the backups hold whatever tokens were in the settings file. */
 function privateDir(dir: string) {
@@ -188,7 +201,7 @@ function installed(e: Local): { rules: string; original: Entry; undo: Pick<Chang
   const dash = args.indexOf("--");
   const own = dash === -1 ? args : args.slice(0, dash);
   const rules = own[own.indexOf("--config") + 1];
-  if (!own.includes("--config") || !rules?.startsWith(scopeDir() + sep)) return undefined;
+  if (!own.includes("--config") || !rules || !(rules.startsWith(scopeDir() + sep) || isTeamPath(rules))) return undefined;
   if (own.includes("--remote")) {
     const text = isObj(e.env) ? e.env.MCP_SCOPE_REMOTE : undefined;
     const was = readRemote(text);
@@ -210,7 +223,8 @@ function installed(e: Local): { rules: string; original: Entry; undo: Pick<Chang
 const mentionsScope = (e: Local) =>
   [e.command, ...(e.args ?? [])].some((a) => /^@sambstudio\/mcp-scope(@|$)|(^|\/)mcp-scope$|\/mcp-scope\/dist\/cli\.js$/.test(a));
 
-function selfCommand(e: Entry): string[] {
+function selfCommand(e: Entry, team = false): string[] {
+  if (team) return ["npx", "-y", `${PACKAGE}@${VERSION}`]; // the same words have to work on everyone's computer
   const here = fileURLToPath(import.meta.url);
   // From a clone, use the clone. From npm, use this exact version, so nothing changes until install runs again.
   if (!here.includes(`${sep}node_modules${sep}`)) return [process.execPath, join(dirname(here), "cli.js")];
@@ -280,10 +294,11 @@ export function safeRules(tools: Tool[], label: string, logFile: string): string
   ].join("\n");
 }
 
+/** Where a server's rules go. For a team, from the top of the project, the way the settings file names it. */
 function rulesPath(app: App, server: string): string {
   const safe = server.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "_").slice(0, 60);
   const tag = safe === server ? "" : `-${createHash("sha256").update(server).digest("hex").slice(0, 6)}`;
-  return join(scopeDir(), app.id, `${safe}${tag}.yaml`);
+  return app.id === "team" ? `${TEAM_DIR}/${safe}${tag}.yaml` : join(scopeDir(), app.id, `${safe}${tag}.yaml`);
 }
 
 function wrongPlatform() {
@@ -311,7 +326,7 @@ function here(o: InstallOptions, out: (l: string) => void): number {
       n++;
       if (signsIn(e)) lines.push(`  ${plain(name)}: ${SIGN_IN}`);
       else if (isLocal(e) || (isRemote(e) && !file.endsWith(".toml"))) {
-        lines.push(`  ${plain(name)}: NOT covered. It's set up for this folder only. To cover it: npx ${PACKAGE} install --file ${file}`);
+        lines.push(`  ${plain(name)}: NOT covered. It's set up for this folder only. To cover it: npx ${PACKAGE} install --file ${file}${file === ".mcp.json" ? ", or --team to cover it for everyone who uses this project" : ""}`);
       }
     }
   }
@@ -401,25 +416,36 @@ export async function install(o: InstallOptions = {}): Promise<{ changed: number
         say(name, "left alone. You already set up mcp-scope for it yourself.");
         continue;
       }
+      if (old && !o.team && isTeamPath(old.rules)) {
+        covered++;
+        say(name, "left alone. It's set up for everyone in this project. To update it: install --team");
+        continue;
+      }
       const original = old?.original ?? entry;
-      const rules = old?.rules ?? rulesPath(app, name);
+      const move = o.team && old && !isTeamPath(old.rules) ? old.rules : undefined; // set up for one person before
+      const named = old && !move ? old.rules : rulesPath(app, name);
+      const rules = resolve(named);
       const written = old ? old.undo.text : entryText(text, app.format, app.key, name);
-      const { to: next, wrap: words } = wrap(original, rules, o.self ?? selfCommand(original), written && written + " ");
+      const { to: next, wrap: words } = wrap(original, named, o.self ?? selfCommand(original, o.team), written && written + " ");
       const kept = existsSync(rules);
       let wrote = false;
       try {
         const tools = await toolsOf(original, timeoutMs);
         if (!tools.length) throw new Error("it has no tools to put rules on");
-        const starter = safeRules(tools, `"${name}" in ${app.name}`, `./${rules.split(sep).pop()!.replace(/\.yaml$/, "")}.jsonl`);
+        const starter = move && existsSync(move) ? readFileSync(move, "utf8") : safeRules(tools, `"${name}" in ${o.team ? "this project" : app.name}`, `./${rules.split(sep).pop()!.replace(/\.yaml$/, "")}.jsonl`);
         if (!o.dryRun && !kept) {
-          privateDir(scopeDir());
-          privateDir(dirname(rules));
-          writeFileSync(rules, starter, { mode: 0o600 });
+          if (o.team) teamDir(dirname(rules));
+          else {
+            privateDir(scopeDir());
+            privateDir(dirname(rules));
+          }
+          writeFileSync(rules, starter, { mode: o.team ? 0o644 : 0o600 });
           wrote = true;
         }
         const reads = readingTools(tools);
-        const policy = kept
-          ? new Policy(loadConfig(rules))
+        const from = kept ? rules : move && existsSync(move) ? move : undefined;
+        const policy = from
+          ? new Policy(loadConfig(from))
           : new Policy({ approve: tools.filter((t) => !reads.has(t.name)).map((t) => t.name) });
         const shown = tools.filter((t) => policy.isAllowed(t.name, t));
         const asks = shown.filter((t) => policy.needsApproval(t.name, t));
@@ -446,7 +472,9 @@ export async function install(o: InstallOptions = {}): Promise<{ changed: number
         if (hidden.length) parts.push(`${hidden.length} hidden by your rules.`);
         if (kept) parts.push("Kept the rules you had.");
         say(name, parts.join(" "));
-        out(`    Rules: ${short(rules)}${o.dryRun && !kept ? " (not written yet)" : ""}`);
+        if (o.team && JSON.stringify(original).includes(homedir()))
+          out("    Its own settings name a folder on your computer, so it may not start for others.");
+        out(`    Rules: ${o.team ? named : short(rules)}${o.dryRun && !kept ? " (not written yet)" : ""}`);
       } catch (e) {
         if (wrote) rmSync(rules, { force: true });
         if (e instanceof SignInNeeded) {
@@ -488,7 +516,7 @@ export async function install(o: InstallOptions = {}): Promise<{ changed: number
     out("");
   }
 
-  if (!o.file) total += here(o, out);
+  if (!o.file && !o.team) total += here(o, out);
 
   for (const s of o.servers ?? [])
     if (!seen.has(s)) {
@@ -504,7 +532,11 @@ export async function install(o: InstallOptions = {}): Promise<{ changed: number
   if (o.dryRun && would) out("Nothing was changed. Run it again without --dry-run to do it.");
   else if (changed) {
     out(`Done: ${count(changed, "server")} behind mcp-scope. Restart the app to use it.`);
-    out(`Undo: npx ${PACKAGE} uninstall${o.file ? ` --file ${JSON.stringify(o.file)}` : ""}`);
+    if (o.team) {
+      out(`Commit .mcp.json and ${TEAM_DIR}/. Everyone who opens this project gets the same rules, and each person says yes to their own calls.`);
+      out("An agent that can edit files here can edit the rules too. Review changes to them like code.");
+    }
+    out(`Undo: npx ${PACKAGE} uninstall${o.team ? " --team" : o.file ? ` --file ${JSON.stringify(o.file)}` : ""}`);
   } else if (covered) out(`Already set up: ${count(covered, "server")} behind mcp-scope. Nothing needed changing.`);
   else if (total) out("Nothing is protected. The servers I found are listed above, with why.");
   else {
@@ -544,7 +576,7 @@ export function uninstall(o: InstallOptions = {}): { changed: number; problems: 
     }
   }
   if (o.dryRun) out("Nothing was changed.");
-  else if (changed) out(`Done. Restart the app. Your rules and call logs are still in ${short(scopeDir())}; delete it if you don't want them.`);
+  else if (changed) out(`Done. Restart the app. Your rules and call logs are still in ${o.team ? TEAM_DIR : short(scopeDir())}; delete it if you don't want them.`);
   else if (!problems) out("Nothing to undo.");
   return { changed, problems };
 }

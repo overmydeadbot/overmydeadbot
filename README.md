@@ -99,6 +99,20 @@ npx @sambstudio/mcp-scope uninstall
 
 `install --dry-run` shows what would change and changes nothing. `--app cursor` or `--server files` picks one (the apps are `claude-code`, `claude-desktop`, `cursor`, `codex` and `vscode`). `--file <path>` works on another settings file, like a project's `.mcp.json`, `.vscode/mcp.json` or `.codex/config.toml`.
 
+### For everyone on a project
+
+If your project shares its servers in a `.mcp.json`, cover them once for everyone who opens it:
+
+```
+npx @sambstudio/mcp-scope install --team
+```
+
+The rules go in `.mcp-scope/` inside the project. Commit that folder and `.mcp.json`. The next person who opens the project in Claude Code gets the same rules, with nothing to install. Each person answers for their own calls, and their call log stays on their computer. `uninstall --team` takes it out again.
+
+Tested on a Mac with Claude Code. Other apps' shared files, like `.vscode/mcp.json`, aren't covered by `--team` yet. The rules are a file in the project, so an agent that can edit files there can edit them too: review a change to them like code.
+
+### What changes in your settings
+
 Only the command and arguments of each server change. Comments and every other setting stay as they are, and `uninstall` takes the change out again.
 
 Before you rely on it:
