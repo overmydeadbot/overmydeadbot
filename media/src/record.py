@@ -1,4 +1,4 @@
-# Renders media/demo.gif from terminal.html and the real output of `plant demo`.
+# Renders media/demo.gif from terminal.html and the real output of `overmydeadbot test demo`.
 # Run from the repo root after `npm run build`:  python3 media/src/record.py
 # Needs: pip install playwright && playwright install chromium; brew install ffmpeg.
 import asyncio, os, subprocess, tempfile
@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 W, H, FPS, SECONDS = 1000, 940, 12, 9.5
 
 async def main():
-    out = subprocess.run(["node", "dist/cli.js", "demo"], cwd=ROOT, capture_output=True, text=True,
+    out = subprocess.run(["node", "dist/cli.js", "test", "demo"], cwd=ROOT, capture_output=True, text=True,
                          env={**os.environ, "NO_COLOR": "1"}).stdout
     frames = tempfile.mkdtemp()
     async with async_playwright() as p:
