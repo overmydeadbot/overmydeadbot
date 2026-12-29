@@ -51,7 +51,7 @@ const shareMedal = (b) => shareThing({ title: "Show somebody", path: "/play/", w
 function look(b) {
   const got = progress.badges[b.id];
   sound("tap");
-  sheetOver("book one", b.name, got || !b.hidden ? b.name : "A hidden one", h("div", { class: "leaf" }, h("div", { class: "won" }, show(b, !!got), h("div", {}, h("p", { class: "how" }, got || !b.hidden ? b.says : "It happens when you do something most people wouldn't. No hints. All right, one: be curious."), h("p", { class: "small" }, got ? `Yours since ${when(got)}. ${shelfOf(b).name}.` : `Not yours yet. ${shelfOf(b).name}.`), got && h("div", { class: "row" }, button([img("plane", 2), "Show somebody"], "key", () => shareMedal(b), { "data-do": "share-medal" }))))));
+  sheetOver("book one", b.name, got || !b.hidden ? b.name : "A hidden one", h("div", { class: "leaf" }, h("div", { class: "prize" }, show(b, !!got), h("div", {}, h("p", { class: "how" }, got || !b.hidden ? b.says : "It happens when you do something most people wouldn't. No hints. All right, one: be curious."), h("p", { class: "small" }, got ? `Yours since ${when(got)}. ${shelfOf(b).name}.` : `Not yours yet. ${shelfOf(b).name}.`), got && h("div", { class: "row" }, button([img("plane", 2), "Show somebody"], "key", () => shareMedal(b), { "data-do": "share-medal" }))))));
 }
 /** Stickers and shelves, for one place or all of them. */
 export function collection(ms, fresh = []) {

@@ -42,6 +42,7 @@ That copies [a small mission of that kind](../../academy/templates/) to `academy
 - **Show what happened.** The price on the live site, the letter to the customer. Don't explain the lesson in the story. `takeaway` is the one place for that.
 - **Blocking everything has to lose too.** The job has to get done.
 - **Every choice gets its own result.** Someone who plays it wrong on purpose should find something worth reading.
+- **Say what happened, not what usually happens.** An ending is one line, and it has to be true for everyone who sees it. When it depends on one thing, make it a list: `[{ "if": { "gazebo": "harm" }, "says": "You own a gazebo." }, "The hose came."]`. The first one that fits is used, and the last one is plain. In a `find` mission, `right.few` is for someone who got the answer without finding everything.
 - **Keep it kind.** It's funny because of what the agent did, not because of who someone is.
 - **Make it all up.** Addresses end in `.example`, phone numbers start with 555, and no real companies or people.
 - **The everyday words first.** `takeaway` says it the way you'd say it to a neighbor. `term` gives the word people use at work, after they've already done it.

@@ -21,6 +21,8 @@ export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [
   const missions = course.missions.map((id) => json(join(here, "..", "missions", `${id}.json`)));
   for (const m of drafts) { const at = missions.findIndex((x) => x.id === m.id); if (at < 0) missions.push(m); else missions[at] = m; }
   const workshop = json(join(here, "..", "workshop.json"));
+  // Lines that aren't in the game any more, but are in links people already sent
+  const retired = json(join(here, "..", "retired.json"));
   const put = (path, text) => (mkdirSync(join(out, path, ".."), { recursive: true }), writeFileSync(join(out, path), text));
 
   // `hide` is for pages that only make sense from a link someone sent: they stay out of search, and they have no fixed
@@ -62,7 +64,7 @@ ${app ? `<div id="app">${body}</div>` : body}
     for (const to of [`play/${m.id}/`, `play/${m.id}/done/`]) page({ path: `play/${m.id}/`, to, title: `${m.title} | ${course.title}`, about: m.about, image: pic(m.id), alt: `${m.title.replace(/[^?!.]$/, "$&.")} ${m.about}`, app: true, body: words(m.title, m.about) });
     // One page for each way it can end, so a link to a friend shows what happened to you
     const ends = { perfect: "I got everything right.", almost: "I nearly got everything right.", part: "I got some of it done.", harm: "It went wrong, and I was in charge.", both: "It went wrong, and it didn't get done.", stuck: "Nothing broke. Nothing got done either." };
-    for (const [key, line] of [...bragsOf(m).map((l) => [slug(l), l]), ...Object.entries(ends), ["done", ends.part]]) {
+    for (const [key, line] of [...[...bragsOf(m), ...(retired[m.id] ?? [])].map((l) => [slug(l), l]), ...Object.entries(ends), ["done", ends.part]]) {
       page({ path: `play/${m.id}/dare/${key}/`, hide: true, title: line, about: `Same job, your turn. ${m.about}`, image: existsSync(join(here, "og", "dare", `${m.id}--${key}.png`)) ? `/play/og/dare/${m.id}--${key}.png` : pic(m.id), alt: line, app: true, body: words(m.title, m.about) });
       dares++;
     }
@@ -70,7 +72,7 @@ ${app ? `<div id="app">${body}</div>` : body}
   for (const to of ["play/today/", "play/today/done/"]) page({ path: "play/today/", to, image: pic("today"), title: `Job of the day | ${course.title}`, about: "One job with an AI assistant, the same for everybody, until midnight.", app: true, body: words("Job of the day", "Everybody gets the same one.") });
   page({ path: "play/night/", image: "/play/og/night.png", title: `Night shift | ${course.title}`, about: "An AI assistant asks for things, faster and faster. Three mistakes and it's over. How long can you last?", app: true, body: words("Night shift", "Pim asks. You answer. It gets faster.") });
   page({ path: "play/workshop/", image: "/play/og/workshop.png", title: `${workshop.title} | ${course.title}`, about: workshop.about, app: true, body: words(workshop.title, workshop.about) });
-  page({ path: "play/you/", title: `Pim's file on you | ${course.title}`, about: "Eight kinds of boss. Which one are you, going by what you really did?", app: true, body: words("Pim's file on you", "It's worked out in your browser, from what you did.") });
+  page({ path: "play/you/", image: pic("you"), title: `Pim's file on you | ${course.title}`, about: "Eight kinds of boss. Which one are you, going by what you really did?", app: true, body: words("Pim's file on you", "It's worked out in your browser, from what you did.") });
   for (const k of course.minds) page({ path: `play/as/${k.id}/`, hide: true, image: existsSync(join(here, "og", "as", `${k.id}.png`)) ? `/play/og/as/${k.id}.png` : pic("play"), title: `Turns out I'm ${k.name.replace(/^The/, "the")}`, about: `${k.says} What would you be? Do three jobs with an AI assistant and find out.`, alt: `${k.name}. ${k.says}`, app: true, body: words(k.name, k.says) });
   page({ path: "play/done/", title: `Your result | ${course.title}`, about, app: true, body: words("Your result", "Your scores stay in this browser.") });
   // Every script the game uses. The page builder itself stays home.

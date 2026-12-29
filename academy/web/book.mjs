@@ -10,7 +10,7 @@ import { frame, home, link, progress, REPO, S, settingsButton, sheetOver, SITE, 
 import { shareTown } from "./share.mjs";
 import { inWords } from "../engine/ledger.mjs";
 import { img } from "./stage.mjs";
-import { button, choice, copy, h } from "./ui.mjs";
+import { button, choice, copier, h } from "./ui.mjs";
 import { mindNow, poster } from "./you.mjs";
 
 // ---- the notebook: one page for each mission you've played
@@ -18,11 +18,11 @@ export function notebook(open) {
   const pages = h("div", { class: "leaf" }), tabs = h("div", { class: "tabs" });
   let world = missions.find((m) => m.id === open)?.world ?? course.worlds.findLast((w) => missions.some((m) => m.world === w.id && progress.missions[m.id]))?.id ?? "home";
   const show = (m) => {
-    const p = m.product, s = h("span", {}, "Copy");
+    const p = m.product;
     [...tabs.children].forEach((t) => t.dataset.id && t.setAttribute("aria-pressed", String(t.dataset.id === m.id)));
     pages.replaceChildren(...[h("p", { class: "small" }, m.title), h("h3", {}, m.takeaway),
       m.term && h("p", {}, h("b", {}, `${m.term.name}. `), m.term.says), m.term?.more && h("p", {}, m.term.more),
-      p && h("div", { class: "real" }, h("h4", {}, "With your own agent"), h("p", {}, p.says), p.code && h("pre", { tabindex: "0", "aria-label": "Rules file" }, p.code), p.command && h("button", { type: "button", class: "cmd", onclick: async () => { s.textContent = (await copy(p.command)) ? "Copied" : "Select it"; setTimeout(() => (s.textContent = "Copy"), 1600); } }, h("code", {}, p.command), s), p.command_says && h("p", { class: "small" }, p.command_says), h("p", { class: "small" }, p.honest), h("p", {}, h("a", { href: `${REPO}/blob/main/${p.link}` }, "How it works")))].filter(Boolean));
+      p && h("div", { class: "real" }, h("h4", {}, "With your own agent"), h("p", {}, p.says), p.code && h("pre", { tabindex: "0", "aria-label": "Rules file" }, p.code), p.command && h("div", { class: "cmd" }, h("code", {}, p.command), copier("Copy", "key", p.command)), p.command_says && h("p", { class: "small" }, p.command_says), h("p", { class: "small" }, p.honest), h("p", {}, h("a", { href: `${REPO}/blob/main/${p.link}` }, "How it works")))].filter(Boolean));
   };
   const turn = (w, first) => {
     world = w;
@@ -77,7 +77,7 @@ export function trophies() {
     h("a", { class: "filelink", href: "/play/you/", onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); visit("/play/you/"); } }, mind.kind && poster(mindNow().kind.id, "mini"), h("span", {}, h("b", {}, "Pim's file on you"), mind.kind ? "What gave you away, and what to try next." : "Three jobs, and Pim knows what kind of boss you are.")),
     h("dl", { class: "parts" }, bar("The work got done", s.job), bar("Nothing went wrong", s.harm), bar("Judgment", s.fit)),
     !!s.lasts.length && h("p", {}, trust, s.lean.asked > 0 && ` Pim asked you ${s.lean.asked} questions, and you said yes to ${s.lean.yes}.`, best.m && ` What people will remember: ${best.m.title}.`),
-    h("div", { class: "row" }, button([img("plane", 2), "Dare someone"], "key go big", () => shareTown({ title, line: best.line, sum: s, path: at ? `/play/${at.id}/` : "/play/" }), { "data-do": "dare" }), s.complete ? link("Job of the day", "/play/today/", "key") : link("Keep playing", at ? `/play/${at.id}/` : "/play/", "key"), at?.id !== "home" && button("Copy a README badge", "key", async () => { const md = `[![${course.title} ${s.type.name}](${SITE}/play/badges/${s.type.id}.svg)](${SITE}/play/)`; talk.pim((await copy(md)) ? "Copied! It's for fun. It isn't a certificate." : md, "happy"); })),
+    h("div", { class: "row" }, button([img("plane", 2), "Dare someone"], "key go big", () => shareTown({ title, line: best.line, sum: s, path: at ? `/play/${at.id}/` : "/play/" }), { "data-do": "dare" }), s.complete ? link("Job of the day", "/play/today/", "key") : link("Keep playing", at ? `/play/${at.id}/` : "/play/", "key"), at?.id !== "home" && copier("Copy a README badge", "key", () => `[![${course.title} ${s.type.name}](${SITE}/play/badges/${s.type.id}.svg)](${SITE}/play/)`, { done: () => talk.pim("It's for fun. It isn't a certificate.", "happy") })),
     h("div", { class: "row texts" }, at?.id !== "home" && h("a", { class: "text", href: `${REPO}#readme` }, "Use it on your own agent"), h("a", { class: "text", href: `${REPO}/blob/main/docs/contributing/missions.md` }, "Write a mission"), h("a", { class: "text", href: "/academy/" }, "The academy"))),
   ...shelf)));
   if (s.complete) talk.show(at ? at.place : "All of it", at ? at.done : course.disclaimer, "pim", "happy");

@@ -47,3 +47,30 @@ test("it gets faster, but never too fast to read", () => {
   assert.equal(LIVES, 3);
   for (let n = 0; n < 60; n++) assert.ok(timeFor(n + 1) <= timeFor(n) && timeFor(n) >= 4000);
 });
+
+test("a command the game tells you to run is one that exists", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const help = (c) => { const r = spawnSync(process.execPath, [new URL("../../dist/cli.js", import.meta.url).pathname.replaceAll("%20", " "), c, "--help"], { encoding: "utf8" }); assert.equal(r.status, 0, c); return r.stdout + r.stderr; };
+  const said = new Map();
+  for (const m of loadMissions().missions.filter((m) => m.product?.command)) {
+    const [npx, y, pkg, sub, ...rest] = m.product.command.split(" ");
+    assert.deepEqual([npx, y, pkg], ["npx", "-y", "overmydeadbot"], m.id);
+    if (!said.has(sub)) said.set(sub, help(sub));
+    for (const flag of rest.slice(0, rest.includes("--") ? rest.indexOf("--") : undefined).filter((a) => a.startsWith("--"))) assert.ok(said.get(sub).includes(flag), `${m.id}: ${flag}`);
+  }
+  assert.ok(said.size >= 3);
+});
+test("everyday jobs never sell anyone a developer tool", () => {
+  for (const m of loadMissions().missions.filter((m) => m.world === "home")) assert.equal(m.product, undefined, m.id);
+});
+test("a link somebody sent before still has a page, with the line it was sent with", async () => {
+  const { readFileSync, existsSync, mkdtempSync, rmSync } = await import("node:fs"), { join } = await import("node:path"), { tmpdir } = await import("node:os");
+  const { build } = await import("../../academy/web/build.mjs"), { slug } = await import("../../academy/engine/share.mjs");
+  const out = mkdtempSync(join(tmpdir(), "omdb-dares-"));
+  try {
+    build(out);
+    const old = JSON.parse(readFileSync(new URL("../../academy/retired.json", import.meta.url), "utf8"));
+    for (const [id, lines] of Object.entries(old)) for (const l of lines) assert.ok(readFileSync(join(out, "play", id, "dare", slug(l), "index.html"), "utf8").includes("<title>"), id);
+    for (const k of loadMissions().course.minds) { const html = readFileSync(join(out, "play", "as", k.id, "index.html"), "utf8"); assert.match(html, /noindex/); assert.ok(existsSync(join(out, "play", "og", "as", `${k.id}.png`))); assert.ok(html.includes(`/play/og/as/${k.id}.png`)); }
+  } finally { rmSync(out, { recursive: true, force: true }); }
+});

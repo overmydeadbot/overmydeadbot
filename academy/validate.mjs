@@ -133,6 +133,12 @@ export async function problemsWith(m) {
   if (!m.ask_line && asking.some((x) => !x.ask)) out.push("it needs an ask_line: the question the player answers");
   if (/\?$/.test(m.look_label ?? "")) out.push("look_label is a second question. Say what the player does instead, like Turn it over");
   if (m.layout && !LAYOUTS[m.kind]?.includes(m.layout)) out.push(`a ${m.kind} mission can't be played as ${m.layout}.${LAYOUTS[m.kind] ? ` Use one of: ${LAYOUTS[m.kind].join(", ")}` : " Leave layout out"}`);
+  // An ending can be a list: the ones with a condition first, and a plain one at the end for everybody else
+  const things = { talk: () => Object.entries(m.nodes ?? {}).flatMap(([id, n]) => [id, ...(n.choices ?? []).map((_, i) => `${id}/${i}`)]).concat(m.goals?.map((g) => g.id) ?? []), find: () => [...m.papers.flatMap((p) => p.lines).map((l) => l.id).filter(Boolean), "verdict"] }[m.kind]?.() ?? (m.steps ?? m.offers ?? m.lines ?? m.items ?? m.cards ?? m.tasks ?? []).map((x) => x.id);
+  for (const [how, e] of Object.entries(m.endings)) if (Array.isArray(e)) {
+    if (typeof e.at(-1) !== "string") out.push(`endings/${how} needs a plain line last, for when nothing before it fits`);
+    e.slice(0, -1).forEach((x, i) => (typeof x === "string" ? out.push(`endings/${how}/${i} is a plain line, so nothing after it can show. Put it last`) : Object.keys(x.if).forEach((id) => id === "*" || known(id, things, `endings/${how}/${i}/if`))));
+  }
   const echoes = (m.echoes ?? []).map((e) => e.id), marks = [...JSON.stringify(m).matchAll(/"(?:only|not)":"([^"]+)"|"echo":\{"id":"([^"]+)"/g)].map((x) => x[1] ?? x[2]);
   for (const id of marks) known(id, echoes, "an only, not or echo");
   for (const id of echoes) if (!marks.includes(id)) out.push(`the echo ${id} changes nothing`);
