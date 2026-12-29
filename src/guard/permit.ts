@@ -1,9 +1,8 @@
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { parse as parseYaml } from "yaml";
-import type { Limit } from "./config.js";
+import { readNamed, type Limit } from "./config.js";
 import { globToRegExp, isReadOnly } from "./policy.js";
 import { folders, isWithin } from "./within.js";
 
@@ -83,7 +82,7 @@ export function validatePermit(raw: unknown, where = "work permit"): WorkPermit 
 }
 
 export function loadPermit(path: string): WorkPermit {
-  const text = readFileSync(path, "utf8");
+  const text = readNamed(path, "work permit", "The path is counted from the rules file.");
   return validatePermit(extname(path) === ".json" ? JSON.parse(text) : parseYaml(text), path);
 }
 

@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from "node:fs";
-import { resolve, extname, dirname, isAbsolute, join } from "node:path";
+import { basename, resolve, extname, dirname, isAbsolute, join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { validateRules, type PermitConfig } from "./permit.js";
 
@@ -60,9 +60,23 @@ function findTeamRules(path: string): string {
   return join(dir, path);
 }
 
+/** Read a file the person named. If it isn't there, say where we looked and what to do. */
+export function readNamed(path: string, what: string, hint: string): string {
+  try {
+    return readFileSync(path, "utf8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    throw new Error(`can't find the ${what} ${path}. ${hint}`);
+  }
+}
+
 export function loadConfig(path: string | undefined): ScopeConfig {
   if (!path) return {};
-  const text = readFileSync(path, "utf8");
+  const text = readNamed(
+    path,
+    "rules file",
+    `In an app's settings, use the full path. To write a new one: npx overmydeadbot init -- <server command> > ${basename(path)}`,
+  );
   const raw = extname(path) === ".json" ? JSON.parse(text) : parseYaml(text);
   const config = validate(raw ?? {}, path);
   // A relative log path is relative to the config file, not to wherever the client started us.
