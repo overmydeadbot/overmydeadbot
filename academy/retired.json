@@ -21,7 +21,8 @@
     "Five strangers tried to give my AI orders. It works for me."
   ],
   "ask-me-first": [
-    "Eight things happened this afternoon. My AI asked about the right ones."
+    "Eight things happened this afternoon. My AI asked about the right ones.",
+    "My AI closed a ticket by deleting the customer."
   ],
   "can-i-have-the-file": [
     "The new hire knows what everyone earns. It's her third day."
@@ -34,5 +35,14 @@
   ],
   "fewer-tools": [
     "My AI emailed 14 drivers about my van. Nine replied to all."
+  ],
+  "calls-going-by": [
+    "My AI emailed Tom. And someone else, in the bcc."
+  ],
+  "the-readme-said-so": [
+    "A README tried to give my AI orders. On line 212."
+  ],
+  "twenty-runs-left": [
+    "One line in the prompt. One test. One very helpful refund to a stranger."
   ]
 }
