@@ -20,6 +20,9 @@ function edits(a: string, b: string): number {
   return d[a.length][b.length];
 }
 
+/** Two neighboring letters in the wrong order, like ulr for url. */
+const swapped = (a: string, b: string) => a.length === b.length && [...a].sort().join() === [...b].sort().join() && edits(a, b) === 1;
+
 /**
  * Whether one name is likely the other, misspelled. Tools come in pairs that look alike and do
  * opposite things (get_state and set_state, archive and unarchive, v1 and v2), so a word counts as
@@ -35,7 +38,7 @@ export function looksLike(a: string, b: string): boolean {
     if (w === v) continue;
     const long = Math.max(w.length, v.length);
     const n = edits(w, v);
-    const most = long >= 8 ? 2 : long >= 4 || (long === 3 && w.length !== v.length) ? 1 : 0; // ap is app, but get isn't gut
+    const most = long >= 8 ? 2 : long >= 4 || (long === 3 && (w.length !== v.length || swapped(w, v))) ? 1 : 0; // ap is app and ulr is url, but get isn't gut
     if (w[0] !== v[0] || w.replace(/\D/g, "") !== v.replace(/\D/g, "") || n > most) return false;
     total += n;
   }

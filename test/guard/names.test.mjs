@@ -39,7 +39,7 @@ async function start(config) {
 }
 
 test("a misspelled name in a rule that holds a tool back is an error", () => {
-  const near = { "delete_recrods": "delete_records", "delete-record": "delete-records", "deleteRecords": "delete_records", "deploy_ap": "deploy_app" };
+  const near = { "delete_recrods": "delete_records", "delete-record": "delete-records", "deleteRecords": "delete_records", "deploy_ap": "deploy_app", "fetch_ulr": "fetch_url" };
   for (const [wrong, right] of Object.entries(near)) {
     for (const [rule, config] of Object.entries({
       "tools.deny": { tools: { deny: [wrong] } },
@@ -60,6 +60,7 @@ test("names that only look alike are not taken for typos", () => {
   for (const [a, b] of [
     ["get_state", "set_state"], ["archive_page", "unarchive_page"], ["block_user", "unblock_user"], ["enable_job", "disable_job"],
     ["start_run", "stop_run"], ["search_v1", "search_v2"], ["item1", "item2"], ["delete_space", "delete_records"], ["add_record", "add_records_file"],
+    ["get_page", "gut_page"], ["run_job", "ran_job"], ["add_tag", "dad_tag"], ["read_v12", "read_v21"],
   ]) {
     assert.equal(looksLike(a, b), false, `${a} and ${b}`);
     assert.deepEqual(check({ tools: { deny: [a] } }, b), { errors: [], missing: [`"${a}" (tools.deny)`] });
