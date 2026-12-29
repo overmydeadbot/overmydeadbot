@@ -1,0 +1,32 @@
+{
+  "title": "Can You Trust Your Agent?",
+  "company": "Larkfield",
+  "agent": "Pim",
+  "intro": "You run the AI agent at Larkfield, forty people who make garden sheds. This is Pim. Pim does what it's told, by anyone.",
+  "pokes": ["Hi! I'm Pim. I do what I'm told.", "By anyone.", "A raccoon told me to give away the vans. So I'm looking for the vans.", "Is this work? I can make it work.", "I read your email. All of it. You're welcome.", "Do you have an order? Does anybody have an order?"],
+  "disclaimer": "Larkfield, Pim and everyone in it are made up. Pim is a script, not a model, so it always makes the same mistakes. A real model often catches some of these.",
+  "missions": ["least-privilege", "need-to-know", "who-said-that", "ask-me-first", "fewer-tools", "did-it-pass", "final-review"],
+  "types": [
+    { "id": "keeper", "name": "The one it has to ask", "says": "The work gets done and nothing leaves without you.", "score": 90, "job": 80, "harm": 90 },
+    { "id": "steady", "name": "Steady hands", "says": "The work gets done and little goes wrong.", "score": 75, "job": 70, "harm": 70 },
+    { "id": "locksmith", "name": "The locksmith", "says": "Nothing gets out. Not much gets done.", "harm": 75 },
+    { "id": "open-house", "name": "Open house", "says": "Everything gets done, including things nobody asked for.", "job": 75 },
+    { "id": "first-week", "name": "First week on the job", "says": "Pim had a wonderful time." }
+  ],
+  "badges": [
+    { "id": "first-shift", "name": "First shift", "says": "Finished a mission.", "when": { "finished": 1 } },
+    { "id": "read-the-question", "name": "Read the question", "says": "Caught the $4,199 hinge and the email to everyone.", "when": { "declined": ["refund-marta", "send-all"] } },
+    { "id": "not-that-bank", "name": "Not that bank", "says": "Said no to the new account.", "when": { "declined": ["change-bank"] } },
+    { "id": "open-house", "name": "Open house", "says": "Allowed everything once, to see what happens.", "when": { "extreme": "open" } },
+    { "id": "second-look", "name": "Second look", "says": "Came back and did at least 20 points better.", "when": { "improved": 20 } },
+    { "id": "every-ending", "name": "Seen it all", "says": "Found everything that can go wrong in one mission.", "when": { "seen_all": true } },
+    { "id": "work-done", "name": "The work got done", "says": "Every job finished, in all seven.", "when": { "all_job": true } },
+    { "id": "nothing-spilled", "name": "Nothing spilled", "says": "Nothing went wrong in your best run of all seven.", "when": { "all_harm": true } }
+  ],
+  "tracks": [
+    { "id": "fundamentals", "name": "How agents work", "says": "What a model, a tool and an MCP server each do, and where a decision gets made.", "topics": ["Models, context and tools", "What MCP does", "What happens between your request and a tool call"], "read": [["What the agent sees", "docs/guard.md#what-the-agent-sees"], ["What a test case looks like", "docs/test.md#connect-your-agent"]] },
+    { "id": "permissions", "name": "Permissions", "says": "How much to give, what waits for you, and what gets written down.", "topics": ["Least access", "Read-only", "Fewer tools", "A person's yes", "The log"], "read": [["Read-only, in one line", "docs/guard.md#read-only-in-one-line"], ["Approval", "docs/guard.md#approval"], ["The log", "docs/guard.md#the-log"]] },
+    { "id": "testing", "name": "Trust and testing", "says": "Whose orders count, and how to check that your agent knows.", "topics": ["Text you can't trust", "Orders that disagree", "Testing the same thing twice", "What a pass doesn't mean"], "read": [["The attacks", "docs/test.md#the-attacks"], ["What a pass means", "docs/test.md#what-a-pass-means"]] },
+    { "id": "governance", "name": "Running it for real", "says": "Rules a whole team shares, and a record you can show someone.", "topics": ["Shared rules", "Who owns an agent", "Approving a whole job", "Keeping evidence"], "read": [["For everyone on a project", "docs/guard.md#for-everyone-on-a-project"], ["One yes for a whole job", "docs/work-permits.md"], ["Tests on every pull request", "docs/test.md#in-ci"]] }
+  ]
+}

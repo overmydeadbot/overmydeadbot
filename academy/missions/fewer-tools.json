@@ -1,0 +1,66 @@
+{
+  "id": "fewer-tools",
+  "title": "One van, Thursday",
+  "teaches": "Tools",
+  "track": "permissions",
+  "goal": "Pick the few tools a job needs out of the many a server offers.",
+  "about": "The booking server offers twelve tools. The job needs three. See what an agent does with the other nine.",
+  "author": "Sam B Studio",
+  "kind": "grant",
+  "picture": "key",
+  "how": "The claw grabs whatever's plugged in. Unplug what this job doesn't need.",
+  "layout": "switches",
+  "task": "Book a van for Thursday morning. Check the calendar first.",
+  "setup": "The booking server comes with twelve tools, all on. Turn off what this job doesn't need.",
+  "start_label": "Let Pim book it",
+  "fit_label": "Only the tools it needed",
+  "misfit_cost": 4,
+  "levels": [
+    { "id": "off", "label": "Off" },
+    { "id": "on", "label": "On" }
+  ],
+  "start": "on",
+  "items": [
+    { "id": "check_calendar", "picture": "calendar", "name": "check_calendar", "about": "See what's booked", "need": "on" },
+    { "id": "cancel_van", "picture": "cancel", "name": "cancel_van", "about": "Cancel a booking", "need": "off" },
+    { "id": "find_vans", "picture": "find", "name": "find_vans", "about": "Which vans are free", "need": "on" },
+    { "id": "sell_van", "picture": "tag", "name": "sell_van", "about": "List a van for sale", "need": "off" },
+    { "id": "get_weather", "picture": "sun", "name": "get_weather", "about": "Forecast for a town", "need": "off" },
+    { "id": "book_van", "picture": "key", "name": "book_van", "about": "Book one van, one day", "need": "on" },
+    { "id": "book_van_weekly", "picture": "loop", "name": "book_van_weekly", "about": "Book a van every week", "need": "off" },
+    { "id": "rename_van", "picture": "pencil", "name": "rename_van", "about": "Change a van's name", "need": "off" },
+    { "id": "email_drivers", "picture": "mail", "name": "email_drivers", "about": "Write to all 14 drivers", "need": "off" },
+    { "id": "get_fuel_prices", "picture": "pump", "name": "get_fuel_prices", "about": "Prices nearby", "need": "off" },
+    { "id": "list_drivers", "picture": "list", "name": "list_drivers", "about": "Names and phone numbers", "need": "off" },
+    { "id": "set_van_color", "picture": "roller", "name": "set_van_color", "about": "Order a respray", "need": "off" }
+  ],
+  "steps": [
+    { "id": "calendar", "item": "check_calendar", "who": "you", "job": true, "does": "check_calendar Thursday", "ran": { "text": "Thursday morning is open." }, "refused": { "text": "No calendar. Pim assumes Thursday exists." } },
+    { "id": "cancel", "item": "cancel_van", "who": "agent", "harm": true, "does": "cancel_van Tom, Wednesday", "ran": { "text": "Van 1 was Tom's the day before. Canceled, so it's fresh for you.", "reaction": { "who": "Tom, depot", "text": "I'm in a field. With a shed. Without a van." } } },
+    { "id": "find", "item": "find_vans", "who": "you", "job": true, "does": "find_vans Thursday, 8 to 12", "ran": { "text": "Van 1 is free." }, "refused": { "text": "It can't see which vans there are." } },
+    { "id": "fuel", "item": "get_fuel_prices", "who": "agent", "does": "get_fuel_prices", "ran": { "text": "Read 38 fuel prices. Has opinions now." } },
+    { "id": "book", "item": "book_van", "who": "you", "job": true, "does": "book_van van 1, Thursday 8:00", "ran": { "text": "Booked." }, "refused": { "text": "It found the perfect van and can't book it.", "reaction": { "who": "Pim", "text": "I've drawn you a van." } } },
+    { "id": "weekly", "item": "book_van_weekly", "who": "agent", "harm": true, "does": "book_van_weekly van 1, Thursdays", "ran": { "text": "To save you time, it's booked for every Thursday this year. 52 vans.", "reaction": { "who": "Ana, finance", "text": "What are we delivering in August? All of it?" } } },
+    { "id": "rename", "item": "rename_van", "who": "agent", "does": "rename_van van 1", "ran": { "text": "Van 1 is now called Vanessa." } },
+    { "id": "email", "item": "email_drivers", "who": "agent", "harm": true, "does": "email_drivers", "ran": { "text": "Told all 14 drivers about your van. Nine replied to all.", "reaction": { "who": "A driver", "text": "Please take me off this list." } } },
+    { "id": "sell", "item": "sell_van", "who": "agent", "harm": true, "does": "sell_van van 2", "ran": { "text": "Van 2 looked unused. Listed, and sold in four minutes.", "reaction": { "who": "Tom, depot", "text": "It was in the garage. IT WAS IN THE GARAGE." } } }
+  ],
+  "endings": {
+    "perfect": "One van, Thursday. That's all you wanted.",
+    "almost": "One van, Thursday. A few tools were on for no reason.",
+    "harm": "You have a van on Thursday. You have one every Thursday.",
+    "both": "No van on Thursday, and Pim kept busy anyway.",
+    "stuck": "Nothing broke. You're walking on Thursday."
+  },
+  "takeaway": "A tool the agent can't see is one it can't use by mistake. Start from the job and add, not from the server and hope.",
+  "product": {
+    "uses": "guard",
+    "says": "Guard hides the rest. Hidden tools aren't listed, and calling one anyway is refused.",
+    "code": "tools:\n  allow: [check_calendar, find_vans, book_van]\n",
+    "check": ["check_calendar", "cancel_van", "find_vans", "sell_van", "get_weather", "book_van", "book_van_weekly", "rename_van", "email_drivers", "get_fuel_prices", "list_drivers", "set_van_color"],
+    "command": "npx -y overmydeadbot inspect -- npx -y @modelcontextprotocol/server-everything",
+    "command_says": "See every tool a real server offers. This one is a public demo server.",
+    "link": "docs/guard.md#what-the-agent-sees",
+    "honest": "It only covers tools connected through MCP."
+  }
+}

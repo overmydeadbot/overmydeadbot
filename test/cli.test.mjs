@@ -16,7 +16,7 @@ test("no command and --help show the commands; a wrong one says so", () => {
   for (const args of [[], ["--help"], ["-h"], ["help"]]) {
     const r = run(...args);
     assert.equal(r.status, 0);
-    for (const c of ["try", "test", "guard", "unguard", "doctor"]) assert.match(r.stdout, new RegExp(`overmydeadbot ${c} `));
+    for (const c of ["try", "test", "guard", "unguard", "doctor", "play"]) assert.match(r.stdout, new RegExp(`overmydeadbot ${c} `));
   }
   const r = run("gaurd");
   assert.equal(r.status, 2);

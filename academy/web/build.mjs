@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+// Turns the missions, the course and the integrations into plain web pages.
+//   node academy/web/build.mjs <folder>    write /play, /academy and /integrations into a folder
+//   node academy/web/build.mjs --serve     build into a temporary folder and open it on this computer
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const root = join(here, "..", "..");
+const SITE = "https://overmydeadbot.com", REPO = "https://github.com/overmydeadbot/overmydeadbot";
+const json = (f) => JSON.parse(readFileSync(f, "utf8"));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+export function build(out, { counts = existsSync(join(out, "cf.js")) } = {}) {
+  const course = json(join(here, "..", "course.json"));
+  const missions = course.missions.map((id) => json(join(here, "..", "missions", `${id}.json`)));
+  const workshop = json(join(here, "..", "workshop.json"));
+  const put = (path, text) => (mkdirSync(join(out, path, ".."), { recursive: true }), writeFileSync(join(out, path), text));
+
+  const page = ({ path, to = path, title, about, image = "/play/og/play.png", alt = course.title, body, app, school }) => put(`${to}index.html`, `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(about)}">
+<link rel="canonical" href="${SITE}/${path}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${SITE}/${path}">
+<meta property="og:title" content="${esc(title.replace(" | Over My Dead Bot", ""))}">
+<meta property="og:description" content="${esc(about)}">
+<meta property="og:image" content="${SITE}${image}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1C1626">
+<link rel="icon" href="/avatar.png"><link rel="apple-touch-icon" href="/avatar.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Jersey+20&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/play/web/${app || school ? "game" : "site"}.css">${counts ? '\n<script src="/cf.js" defer></script>' : ""}${app ? '\n<link rel="modulepreload" href="/play/web/missions.mjs"><link rel="modulepreload" href="/play/engine/engine.mjs">\n<script type="module" src="/play/web/app.mjs"></script>' : school ? '\n<script type="module" src="/play/web/academy.mjs"></script>' : ""}
+</head>
+<body${school ? ' class="school"' : ""}>
+${app ? `<div id="app">${body}</div>` : body}
+</body>
+</html>
+`);
+
+  // The game
+  const words = (h1, text, more = "") => `<main class="wait"><h1>${esc(h1)}</h1><p>${esc(text)}</p>${more}<noscript><p>The game runs in your browser, so it needs JavaScript. <a href="${REPO}">The code is on GitHub</a>, and <code>npx -y overmydeadbot test demo</code> runs in a terminal.</p></noscript></main>`;
+  const about = `${missions.length} short jobs with an AI agent that does what it's told, by anyone. Decide what it may touch. Each takes about a minute. No account.`;
+  page({ path: "play/", title: `${course.title} | Over My Dead Bot`, about, app: true, alt: "Can You Trust Your Agent? A game about running an AI agent", body: words(course.title, course.intro) });
+  for (const m of missions) for (const to of [`play/${m.id}/`, `play/${m.id}/done/`]) page({ path: `play/${m.id}/`, to, title: `${m.title} | ${course.title}`, about: m.about, image: `/play/og/${existsSync(join(here, "og", `${m.id}.png`)) ? m.id : "play"}.png`, alt: `${m.title}. ${m.about}`, app: true, body: words(m.title, m.about) });
+  page({ path: "play/night/", image: "/play/og/night.png", title: `Night shift | ${course.title}`, about: "An AI agent asks for things, faster and faster. Three mistakes and it's over. How long can you last?", app: true, body: words("Night shift", "Pim asks. You answer. It gets faster.") });
+  page({ path: "play/workshop/", image: "/play/og/workshop.png", title: `${workshop.title} | ${course.title}`, about: workshop.about, app: true, body: words(workshop.title, workshop.about) });
+  page({ path: "play/done/", title: `Your result | ${course.title}`, about, app: true, body: words("Your result", "Your scores stay in this browser.") });
+  for (const f of ["engine/engine.mjs", "engine/progress.mjs", "engine/night.mjs", "engine/workshop.mjs", ...["academy", "app", "art", "card", "scenes", "sound", "stage", "ui"].map((f) => `web/${f}.mjs`), "web/game.css", "web/site.css"]) mkdirSync(join(out, "play", f, ".."), { recursive: true }), copyFileSync(join(here, "..", f), join(out, "play", f));
+  put("play/web/missions.mjs", `export const course = ${JSON.stringify(course)};\nexport const missions = ${JSON.stringify(missions)};\nexport const workshop = ${JSON.stringify(workshop)};\n`);
+  if (existsSync(join(here, "og"))) for (const f of readdirSync(join(here, "og")).filter((f) => f.endsWith(".png"))) mkdirSync(join(out, "play/og"), { recursive: true }), copyFileSync(join(here, "og", f), join(out, "play/og", f));
+  for (const t of course.types) put(`play/badges/${t.id}.svg`, badge("can you trust your agent?", t.name.toLowerCase()));
+
+  const bar = (at) => `<header class="bar site"><a class="home" href="/">over my dead bot</a><nav aria-label="Site">${[["Play", "/play/"], ["Academy", "/academy/"], ["Integrations", "/integrations/"], ["GitHub", REPO]].map(([n, h]) => `<a href="${h}"${h === at ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav></header>`;
+  const foot = `<footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="${REPO}/blob/main/CONTRIBUTING.md">Contribute</a><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>`;
+  const doc = (path) => `${REPO}/blob/main/${path}`;
+
+  // The academy: a schoolhouse with a room for each track, and only what exists today
+  const colors = ["#22A093", "#4C9BFF", "#E0483E", "#8C6FCB"], extra = { fundamentals: [["workshop", workshop.title, "gear"]], permissions: [["night", "Night shift", "moon"]] };
+  const look = (m) => (m.dusk ? "bank" : undefined) ?? m.items?.find((i) => i.picture)?.picture ?? { belt: "pencil", mail: "mail", tape: "screen" }[m.layout] ?? "key";
+  const rooms = course.tracks.map((t, n) => {
+    const jobs = [...(extra[t.id]?.[0][0] === "workshop" ? extra[t.id] : []), ...missions.filter((m) => m.track === t.id).map((m) => [m.id, m.title, look(m)]), ...(extra[t.id]?.[0][0] === "night" ? extra[t.id] : [])];
+    return `<section class="class"><div class="board"><p class="no">Room ${n + 1}</p><h2>${esc(t.name)}</h2><p>${esc(t.says)}</p></div><ul class="doors">${jobs.map(([id, name, pic], i) => `<li><a class="door" href="/play/${id}/" data-id="${id}" data-pic="${pic}" data-color="${colors[(i + n) % 4]}"><span class="nm">${esc(name)}</span></a></li>`).join("")}</ul><div class="books">${t.read.map(([name, l]) => `<a href="${doc(l)}" data-img="book">${esc(name)}</a>`).join("")}</div></section>`;
+  });
+  page({ path: "academy/", title: "Academy | Over My Dead Bot", about: "A schoolhouse with four rooms about running AI agents: how they work, permissions, testing, and running them for real. Open a door and do the job.", school: true, body: `<header class="hud"><a class="home" href="/">over my dead bot</a><span class="grow"></span><nav aria-label="Site"><a href="/play/">Play</a><a href="/academy/" aria-current="page">Academy</a><a href="/integrations/">Integrations</a><a href="${REPO}">GitHub</a></nav></header>
+<main><div class="arrive"><h1>Pim's school</h1><p>Every door is a job with an AI agent in it. The books are for afterwards.</p></div>
+<div class="house"><div class="eaves"></div>${rooms.join("")}</div>
+<div class="yard"><div class="post"><h2>Teaching this?</h2><p>Every door has its own link, and there's a plan for 5, 30 and 60 minutes. Nobody needs an account. It's MIT licensed, so change what you like.</p><a class="key" href="${doc("docs/teaching.md")}">Use it in a class</a></div><div class="post"><h2>Has your agent done something odd?</h2><p>That's a new door. A mission is one file, and you don't need to write code.</p><a class="key" href="${doc("docs/contributing/missions.md")}">Build a door</a></div><canvas class="thief px" width="44" height="40" aria-hidden="true"></canvas></div></main><footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>` });
+
+  // The integrations, from the same files the repo's table uses
+  const dir = join(root, "integrations");
+  const apps = existsSync(dir) ? readdirSync(dir).filter((d) => !d.startsWith("_") && existsSync(join(dir, d, "integration.json"))).map((d) => json(join(dir, d, "integration.json"))) : [];
+  const say = { "verified-local": "ran it", "verified-fixtures": "ran with a stand-in", partial: "partly", experimental: "not proven yet", unsupported: "doesn't work", "needs-credentials": "needs a key", blocked: "blocked", "native-enough": "already built in", "not-applicable": "doesn't apply" };
+  const mean = { "ran it": "The real app or framework, on our own computer.", "ran with a stand-in": "The real framework, with a script in place of the model.", partly: "Some of it ran. The page says which part.", "not proven yet": "Written, but not run all the way through.", "already built in": "It has its own version of this, and that's enough." };
+  const cell = (label, x) => `<td data-l="${label}"><span class="st" data-s="${esc(x.status)}">${esc(say[x.status] ?? x.status)}</span>${x.note ? `<p>${esc(x.note)}</p>` : ""}</td>`;
+  const order = { agent: 0, app: 0, framework: 1, ci: 2, automation: 2, server: 3 };
+  const rank = (a) => Math.min(...[a.guard, a.test].map((x) => Object.keys(say).indexOf(x?.status)).map((n) => (n < 0 ? 9 : n)));
+  apps.sort((a, b) => (order[a.kind] ?? 2) - (order[b.kind] ?? 2) || rank(a) - rank(b) || a.name.localeCompare(b.name));
+  page({ path: "integrations/", title: "Integrations | Over My Dead Bot", about: "What Over My Dead Bot was run with, how, and when. Nothing is listed as working unless it ran.", body: `${bar("/integrations/")}
+<main><div class="wrap opening"><h1>What it was run with.</h1><p class="lede">Test gives your agent hidden orders and checks whether it follows them. Guard makes it ask before it acts. Nothing here says it works unless it ran.</p></div>
+<div class="band"><div class="wrap"><table class="apps"><thead><tr><th>With</th><th>Guard</th><th>Test</th><th>Last run</th></tr></thead><tbody>${apps.map((a) => `<tr><td><b><a href="${REPO}/tree/main/integrations/${a.id}">${esc(a.name)}</a></b><p>${esc(a.summary ?? "")}</p></td>${cell("Guard", a.guard)}${cell("Test", a.test)}<td data-l="Last run"><span class="st">${esc(a.verified ?? "")}</span></td></tr>`).join("")}</tbody></table>
+<div class="legend">${[...new Set(apps.flatMap((a) => [a.guard, a.test]).map((x) => say[x.status]))].filter((s) => mean[s]).map((s) => `<p><b>${s}</b>${mean[s]}</p>`).join("")}</div></div></div>
+<div class="wrap pair"><div><h2>Yours isn't here?</h2><p class="lede">If it starts its MCP servers with a command, Guard goes in front of that command. If it can read a file or answer a web request, Test can probably reach it.</p><a class="btn" href="${doc("docs/contributing/integrations.md")}">Add it</a></div><div><h2>Not sure what this is about?</h2><p class="lede">Run a pretend agent for a few minutes first. It goes wrong in ways you'll recognize.</p><a class="btn" href="/play/">Play</a></div></div></main>${foot}` });
+  return { missions: missions.length, integrations: apps.length };
+}
+
+/** A small picture for a README. No numbers, because it proves nothing. */
+function badge(left, right) {
+  const w = (s) => Math.round(s.length * 6.7 + 20), a = w(left), b = w(right);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${a + b}" height="22" role="img" aria-label="${left} ${right}"><rect width="${a}" height="22" fill="#0A0A0A"/><rect x="${a}" width="${b}" height="22" fill="#5AA2FF"/><g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11"><text x="10" y="15" fill="#F4F2ED" textLength="${a - 20}">${left}</text><text x="${a + 10}" y="15" fill="#0A0A0A" textLength="${b - 20}">${right}</text></g></svg>\n`;
+}
+
+const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml" };
+export function serve(dir, port = 0) {
+  const s = createServer((req, res) => {
+    let p;
+    try { p = join(dir, normalize(decodeURIComponent(new URL(req.url, "http://x").pathname))); } catch { return void res.writeHead(400).end(); }
+    if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
+    if (!p.startsWith(dir) || !existsSync(p)) return void res.writeHead(404).end("Not here");
+    res.writeHead(200, { "content-type": TYPES[extname(p)] ?? "application/octet-stream", "cache-control": "no-store" }).end(readFileSync(p));
+  });
+  return new Promise((ok, no) => s.once("error", no).listen(port, "127.0.0.1", () => ok(s)));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const arg = process.argv[2];
+  if (!arg) console.error("Say where: node academy/web/build.mjs <folder>, or --serve to look at it here"), process.exit(2);
+  const out = arg === "--serve" ? mkdtempSync(join(tmpdir(), "omdb-play-")) : arg;
+  const n = build(out);
+  console.log(`${n.missions} missions and ${n.integrations} integrations`);
+  if (arg === "--serve") {
+    const s = await serve(out, Number(process.argv[3] ?? 4173));
+    console.log(`http://localhost:${s.address().port}/play/   (Ctrl+C to stop)`);
+  }
+}

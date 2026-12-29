@@ -11,6 +11,7 @@ Your agent will do what a stranger tells it. See it happen, then stop it.
                           Shows what would change and asks you first. --dry-run only shows
   overmydeadbot unguard   put everything back
   overmydeadbot doctor    check what's set up. Starts nothing, changes nothing
+  overmydeadbot play      seven jobs, about a minute each: decide what an agent may touch. Nothing real
 
 More on each: overmydeadbot test --help, overmydeadbot guard --help
 Passing every test means it passed these tests, not that it's safe.
@@ -27,6 +28,7 @@ async function main() {
   if (!argv.length || ["help", "--help", "-h"].includes(first)) return void process.stdout.write(HELP);
   if (first === "--version" || first === "-v") return void process.stdout.write(VERSION + "\n");
   if (first === "test") return (await import("./test/cli.js")).testMain(rest);
+  if (first === "play") return (await import("./play/cli.js")).playMain(rest);
   // A flag first, or --, runs a server behind the guard: overmydeadbot --config rules.yaml -- <server command>
   if (["try", "guard", "unguard", "doctor", "inspect", "init"].includes(first) || first.startsWith("-")) return (await import("./guard/cli.js")).guardMain(argv);
   const inTest = ["demo", "list", "show"].includes(first) ? ` Did you mean "overmydeadbot test ${first}"?` : "";

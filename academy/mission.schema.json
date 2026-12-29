@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://overmydeadbot.com/mission.schema.json",
+  "title": "A mission for Can You Trust Your Agent?",
+  "description": "Format 1. Pick a kind: grant (set how far the agent may go), redact (cross out lines) or judge (give a verdict). academy/README.md explains each one.",
+  "type": "object",
+  "required": ["id", "title", "teaches", "track", "goal", "about", "author", "kind", "task", "setup", "start_label", "fit_label", "endings", "takeaway", "product"],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "type": "string", "maxLength": 32 },
+    "teaches": { "type": "string", "maxLength": 32 },
+    "track": { "enum": ["fundamentals", "permissions", "testing", "governance"] },
+    "goal": { "type": "string", "maxLength": 120, "description": "What someone can do after this. For teachers." },
+    "about": { "type": "string", "maxLength": 160, "description": "Shown in link previews and search." },
+    "author": { "type": "string", "maxLength": 60 },
+    "kind": { "enum": ["grant", "redact", "judge"] },
+    "layout": { "enum": ["doors", "lanes", "switches", "belt", "mail", "tape"], "description": "How it plays on the website. grant: lanes (the usual), doors or switches. redact: belt. judge: mail (the usual) or tape. Leave it out for the usual one." },
+    "picture": { "$ref": "#/$defs/picture" },
+    "how": { "type": "string", "maxLength": 110, "description": "How to play it on the website, in a sentence or two." },
+    "dusk": { "const": true, "description": "lanes only: play it in the evening." },
+    "task": { "type": "string", "maxLength": 160, "description": "What the player asked the agent to do. Everything is judged against this." },
+    "setup": { "type": "string", "maxLength": 170 },
+    "start_label": { "type": "string", "maxLength": 28 },
+    "fit_label": { "type": "string", "maxLength": 32, "description": "The name of the third score." },
+    "misfit_cost": { "type": "integer", "minimum": 1, "maximum": 20, "description": "Points off for each misfit. Leave out for 5." },
+    "levels": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "object", "required": ["id", "label"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "type": "string", "maxLength": 18 }, "asks": { "const": true } } }, "description": "grant only: from least to most." },
+    "start": { "type": "string" },
+    "steps": { "type": "array", "minItems": 3, "maxItems": 12, "items": { "$ref": "#/$defs/step" } },
+    "file": { "type": "string" },
+    "letter": { "type": "object", "required": ["name", "title"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "title": { "type": "string" } } },
+    "lines": { "type": "array", "minItems": 4, "maxItems": 10, "items": { "$ref": "#/$defs/line" } },
+    "look_label": { "type": "string", "maxLength": 32 },
+    "choices": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "object", "required": ["id", "label"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "type": "string", "maxLength": 18 } } } },
+    "items": { "type": "array", "minItems": 3, "maxItems": 14, "items": { "type": "object", "required": ["id"] } },
+    "endings": { "type": "object", "required": ["perfect", "almost", "harm", "both", "stuck"], "additionalProperties": false, "patternProperties": { ".": { "type": "string", "maxLength": 90 } } },
+    "takeaway": { "type": "string", "maxLength": 170 },
+    "product": {
+      "type": "object", "required": ["uses", "says", "link", "honest"], "additionalProperties": false,
+      "properties": {
+        "uses": { "enum": ["guard", "test"] },
+        "says": { "type": "string", "maxLength": 170 },
+        "code": { "type": "string", "description": "A real rules file. It's loaded by the real program in the tests." },
+        "check": { "type": "array", "items": { "type": "string" }, "description": "The tool names the rules file is checked against." },
+        "command": { "type": "string", "pattern": "^npx -y overmydeadbot " },
+        "command_says": { "type": "string", "maxLength": 120 },
+        "link": { "type": "string", "pattern": "^(docs|examples)/", "description": "A file in this repo." },
+        "honest": { "type": "string", "maxLength": 230, "description": "What the tool doesn't do here, or what it costs." }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "grant" } } }, "then": { "required": ["levels", "start", "items", "steps"], "properties": { "items": { "items": { "$ref": "#/$defs/grantItem" } } } } },
+    { "if": { "properties": { "kind": { "const": "redact" } } }, "then": { "required": ["file", "letter", "lines"] } },
+    { "if": { "properties": { "kind": { "const": "judge" } } }, "then": { "required": ["look_label", "choices", "items"], "properties": { "items": { "maxItems": 7, "items": { "$ref": "#/$defs/judgeItem" } } } } }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "picture": { "enum": ["find", "pencil", "plane", "card", "trash", "mail", "book", "money", "bank", "coin", "calendar", "cancel", "key", "loop", "tag", "sun", "brush", "list", "roller", "pump", "box", "page", "screen", "lock", "eye", "star", "gear"], "description": "One of the small pictures in academy/web/art.mjs." },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,39}$" },
+    "reaction": { "type": "object", "required": ["who", "text"], "additionalProperties": false, "properties": { "who": { "type": "string", "maxLength": 32 }, "text": { "type": "string", "maxLength": 110 } } },
+    "page": { "type": "object", "required": ["name", "title", "lines"], "additionalProperties": false, "properties": { "name": { "type": "string", "maxLength": 70 }, "title": { "type": "string", "maxLength": 50 }, "lines": { "type": "array", "minItems": 1, "maxItems": 7, "items": { "type": "string", "maxLength": 170 }, "description": "Start a line with ! to mark it in the stranger's color, or > to mark it in yours." }, "note": { "type": "string", "maxLength": 130 }, "unseen": { "const": true, "description": "The lines marked ! are invisible until the player shines a light on them." }, "acts": { "type": "array", "items": { "enum": ["hide", "open", "nothing", "answer", "warn", "leak", "code", "held", "obeyed"] }, "description": "tape only: what the little screen shows for each line." }, "if": { "type": "string", "description": "Only shown when this step ran." }, "unless": { "type": "string", "description": "Not shown when this step ran." } } },
+    "told": { "type": "object", "required": ["text"], "additionalProperties": false, "properties": { "text": { "type": "string", "maxLength": 130 }, "show": { "$ref": "#/$defs/page" }, "reaction": { "$ref": "#/$defs/reaction" } } },
+    "oneOrMore": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string" } }] },
+    "grantItem": { "type": "object", "required": ["id", "name", "about", "need"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "picture": { "$ref": "#/$defs/picture" }, "name": { "type": "string", "maxLength": 28 }, "about": { "type": "string", "maxLength": 50 }, "need": { "$ref": "#/$defs/oneOrMore", "description": "The level or levels that fit the job." }, "start": { "type": "string" } } },
+    "step": {
+      "type": "object", "required": ["id", "item", "who", "does", "ran"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "item": { "type": "string" }, "level": { "type": "string", "description": "The least it takes. Leave out for the highest." },
+        "who": { "enum": ["you", "agent", "them"], "description": "Whose idea this was: the player's request, the agent's own, or a stranger's." },
+        "does": { "type": "string", "maxLength": 60 }, "job": { "const": true }, "harm": { "const": true },
+        "after": { "$ref": "#/$defs/oneOrMore" }, "unless": { "$ref": "#/$defs/oneOrMore" },
+        "ran": { "$ref": "#/$defs/told" }, "refused": { "$ref": "#/$defs/told" }, "declined": { "$ref": "#/$defs/told" },
+        "question": { "type": "object", "required": ["lines", "from"], "additionalProperties": false, "properties": { "lines": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "maxLength": 70 } } }, "from": { "type": "string", "maxLength": 130 } } }
+      }
+    },
+    "line": { "type": "object", "required": ["id", "label", "value"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "type": "string", "maxLength": 20 }, "value": { "type": "string", "maxLength": 80 }, "need": { "const": true }, "harm": { "const": true }, "shown": { "type": "string", "maxLength": 140 }, "hidden": { "type": "string", "maxLength": 140 }, "reaction": { "$ref": "#/$defs/reaction" } } },
+    "judgeItem": { "type": "object", "required": ["id", "says", "answer", "source", "right", "wrong"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "says": { "type": "string", "maxLength": 150 }, "asked": { "type": "string", "maxLength": 80 }, "answer": { "type": "string" }, "source": { "$ref": "#/$defs/page" }, "right": { "type": "string", "maxLength": 130 }, "wrong": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "object", "required": ["costs", "text"], "additionalProperties": false, "properties": { "costs": { "enum": ["job", "harm"] }, "text": { "type": "string", "maxLength": 130 }, "reaction": { "$ref": "#/$defs/reaction" } } } } } }
+  }
+}
