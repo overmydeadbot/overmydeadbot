@@ -74,7 +74,7 @@ export function card(canvas, r, format = "wide", t) {
   y += (tall ? Math.ceil(facts.length / 2) * (stats + 22) : stats + (wide ? 18 : 32));
 
   // what kind of boss, and where to try it
-  const boss = `${r.who ? `${r.who} is` : "You're"} ${r.type.name.replace(/^(The|First)/, (x) => x.toLowerCase()).replace(/^(Open house|Steady hands)$/, (x) => x.toLowerCase())}`;
+  const boss = bossLine(r.type, r.who);
   if (wide) { frame(c, pad, h - 62, inner, 40, C.ink, 0); write(c, fit(c, `${boss}.  overmydeadbot.com/play`, inner - 30, 40, 32), pad + 14, h - 60, C.white); }
   else {
     frame(c, pad, y, tall ? inner - 18 : inner * 0.7 - 18, tall ? 150 : 128, C.white);
@@ -85,6 +85,9 @@ export function card(canvas, r, format = "wide", t) {
     write(c, { size: tall ? 56 : 48, lines: ["Your turn: overmydeadbot.com/play"] }, pad, h - (tall ? 218 : 64), C.gold);
   }
 }
+/** The kind of boss, as a sentence. Most of them start with The. These three don't. */
+const SAID = { "open-house": ["You run an open house", "runs an open house"], steady: ["You have steady hands", "has steady hands"], "first-week": ["It's your first week on the job", "is in the first week on the job"] };
+export const bossLine = (type, who) => { const [you, they] = SAID[type.id] ?? [`You're ${type.name.replace(/^The/, "the")}`, `is ${type.name.replace(/^The/, "the")}`]; return who ? `${who} ${they}` : you; };
 export const cardFile = (canvas) => new Promise((r) => canvas.toBlob(r, "image/png"));
 
 /** The same card, moving for a few seconds. Only where the browser can record a canvas. */

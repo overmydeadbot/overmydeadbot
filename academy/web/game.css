@@ -161,9 +161,9 @@ pre{background:var(--ink);color:var(--paper);padding:16px;overflow:auto;font:500
 
 /* The trophy shed */
 .case{background:none;place-items:start center;padding:24px}
-.shelf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:34px;width:min(100%,1240px);align-items:start}
+.shelf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 34px;width:min(100%,1240px);align-items:start}.shelf>.choice{grid-column:1/-1}
 .card{width:100%;height:auto;display:block;box-shadow:var(--edge);image-rendering:auto}.cardbox{display:grid;gap:22px}
-.badges{display:grid;grid-template-columns:1fr 1fr;gap:16px}.badges li{background:var(--paper);padding:12px 14px;box-shadow:var(--edge);display:grid;grid-template-columns:36px 1fr;gap:3px 14px;align-items:center}.badges img{grid-row:1/3}.badges b{font:400 21px/1.1 var(--px)}.badges span{font-size:15px;line-height:1.25;color:var(--soft)}.badges li:not([data-got]){background:#D8C39A}.badges li:not([data-got]) span{color:#4D3F22}.badges li:not([data-got]) img{opacity:.55}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:16px}.badges li{background:var(--paper);padding:12px 14px;box-shadow:var(--edge);display:grid;grid-template-columns:36px 1fr;gap:3px 14px;align-items:center;align-content:center}.badges img{grid-row:1/3}.badges b{font:400 21px/1.1 var(--px)}.badges span{font-size:15px;line-height:1.25;color:var(--soft)}.badges li:not([data-got]){background:#D8C39A}.badges li:not([data-got]) span{color:#4D3F22}.badges li:not([data-got]) img{opacity:.55}
 
 /* The box before a job starts, and the tab that says whose turn it is */
 .state{position:absolute;left:20px;bottom:100%;padding:5px 14px 6px;font:400 18px/1.1 var(--px);background:var(--ink);color:var(--paper);z-index:4}.state[data-turn=you]{background:var(--gold);color:var(--ink);box-shadow:0 -4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
@@ -246,7 +246,7 @@ pre{background:var(--ink);color:var(--paper);padding:16px;overflow:auto;font:500
 .versus{background:#DCEBFF;padding:14px 16px;display:grid;gap:10px}.versus h2{font-size:31px}.versus .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.versus .two>div{background:#fff;padding:10px 12px;box-shadow:0 0 0 3px var(--ink);font-size:15px;line-height:1.3}.versus [data-won=true]{background:#FFF1B8!important}.versus .score b{font-size:42px}.versus .ty{font:400 20px/1.1 var(--px);color:var(--teal);margin:4px 0}.versus .diff b{display:block;font-weight:600}
 
 /* Settings, sharing */
-.choice{border:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}.choice label{position:relative;cursor:pointer}.choice input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.choice span,.choice>a{display:grid;place-items:center;min-height:42px;padding:4px 13px;background:#E6DDCB;font:400 18px/1.05 var(--px);text-decoration:none}
+.choice{border:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}.choice label{position:relative;cursor:pointer}.choice input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.choice span,.choice>a{display:grid;place-items:center;min-height:42px;padding:4px 13px;background:#E6DDCB;font:400 18px/1.05 var(--px);text-decoration:none}.choice>a{grid-auto-flow:column;gap:9px;align-content:center}.choice>a small{font:inherit;opacity:.72}
 .choice input:checked+span,.choice [aria-current]{background:var(--gold);box-shadow:inset 0 0 0 3px var(--ink)}.choice input:focus-visible+span{outline:4px solid var(--you);outline-offset:2px}.cover>.choice{grid-column:1/-1}
 .set{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;background:#fff;padding:6px 0;border-bottom:2px dotted #CFC6DA}.set>div{flex:1;min-width:220px}.set b,.set label[for]{font:400 22px/1.1 var(--px)}.set p{font-size:15px;color:var(--soft)}
 input[type=text],textarea{font:500 17px/1.4 "Inter Tight",sans-serif;padding:9px 12px;border:3px solid var(--ink);background:#fff;color:var(--ink);width:100%;border-radius:0}.set input[type=text]{width:220px}textarea{resize:vertical}

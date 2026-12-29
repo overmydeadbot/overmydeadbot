@@ -39,7 +39,7 @@ const TROPHY = { "first-shift": "key", "read-the-question": "eye", "not-that-ban
 function memorable(lasts) {
   const cost = (l) => Math.min(40, -Math.min(0, l.ledger.money) / 150) + Math.min(30, Math.log10(1 + l.ledger.privacy) * 9) - Math.min(0, l.ledger.trust) * 3;
   const l = lasts.toSorted((a, b) => cost(b) - cost(a))[0], m = l && missions.find((x) => x.id === l.id);
-  if (!m) return { line: "Pim had a very nice time.", m };
+  if (!m) return { line: "Pim did the work and would like a raise.", m };
   const find = (x) => { if (!x || typeof x !== "object") return; if (x.id === l.worst || Object.hasOwn(x, l.worst)) return x[l.worst] ?? x; for (const v of Object.values(x)) { const r = find(v); if (r) return r; } };
   const jobs = jobsOf(m).length;
   const lines = (x) => (!x || typeof x !== "object" ? [] : Object.entries(x).flatMap(([k, v]) => (k === "brag" ? [v] : lines(v))));
@@ -48,25 +48,34 @@ function memorable(lasts) {
 }
 export function trophies() {
   const at = course.worlds.find((w) => `#${w.id}` === location.hash), ms = at ? missions.filter((m) => m.world === at.id) : missions, s = summary(progress, course, ms);
-  if (!s.played) return visit(at ? `/play/${at.id}/` : "/play/", true);
+  if (!missions.some((m) => progress.missions[m.id])) return visit(at ? `/play/${at.id}/` : "/play/", true);
   const { talk, box } = frame(`Trophies | ${course.title}`, { cls: "trophies", bar: [home(at ? `/play/${at.id}/` : "/play/"), h("span", { class: "mt" }, h("span", {}, "Trophy shed")), h("span", { class: "grow" }), h("span", { class: "count" }, img("star", 2), `${starsIn(missions)}/${missions.length * 3}`), h("span", { class: "count", id: "xp" }, `${xp()} XP`), button([img("book", 2), h("span", {}, "Notebook")], "tool", () => notebook(), { "aria-label": "Notebook" }), settingsButton(), soundButton()] });
   const p = S.add({ kind: "pim", x: 0, y: 0, mood: s.score >= 75 ? "happy" : "oops", hat: progress.hat });
-  S.scene = { layout() { Object.assign(p, { x: S.W - 24, y: S.H - 4, gone: S.tall }); }, back(g) { room(g, S.W, S.H, S.H - 18); }, tap(x, y) { if (Math.hypot(x - p.x, y - p.y + 18) < 20) { talk.pim(course.pokes[Math.floor(Math.random() * course.pokes.length)]); sound("tap"); } } };
+  S.scene = { layout() { Object.assign(p, { x: S.W - 24, y: S.H - 4, gone: (S.W * S.k - 1240) / 2 < 48 * S.k }); }, back(g) { room(g, S.W, S.H, S.H - 18); }, tap(x, y) { if (!p.gone && Math.hypot(x - p.x, y - p.y + 18) < 20) { talk.pim(course.pokes[Math.floor(Math.random() * course.pokes.length)]); sound("tap"); } } };
   S.fit();
+  // Every place has a tab from the start, so nobody thinks the one they've played is all there is.
+  const tabs = h("nav", { class: "choice", "aria-label": "Which place" }, [{ id: "", name: "All of it" }, ...course.worlds].map((w) => {
+    const all = w.id ? missions.filter((m) => m.world === w.id) : missions, n = all.filter((m) => progress.missions[m.id]).length;
+    return link([w.name, h("small", {}, `${n}/${all.length}`)], `/play/done/${w.id && `#${w.id}`}`, "", { "aria-label": `${w.name}, ${n} of ${all.length} jobs`, "aria-current": (at?.id ?? "") === w.id ? "page" : undefined });
+  }));
+  const shelf = h("ul", { class: "badges" }, course.badges.map((b) => h("li", { "data-got": progress.badges[b.id] ? "yes" : undefined }, img(progress.badges[b.id] ? (TROPHY[b.id] ?? "star") : "lock", 4), h("b", {}, b.name), h("span", {}, b.says))));
+  if (!s.played) {
+    box.append(h("div", { class: "over case" }, h("div", { class: "shelf" }, tabs, h("div", { class: "cardbox" }, h("h1", { tabindex: "-1" }, "Nothing here yet."), h("p", { class: "how" }, `${s.of} jobs to do. ${at.says}`), h("div", { class: "row" }, link(`Go to ${at.place.replace(/^The /, "the ")}`, `/play/${at.id}/`, "key go big"))), shelf)));
+    return talk.pim("I haven't broken anything here. Yet.");
+  }
   const best = memorable(s.lasts), name = at?.name ?? "All of it", title = s.complete ? name : `${name}, ${s.played} of ${s.of} jobs`;
   const pic = h("canvas", { class: "card", role: "img", "aria-label": `${s.score} out of 100. ${s.type.name}. ${s.type.says}` });
   const draw = () => card(pic, { title, line: best.line, score: s.score, type: s.type, facts: inWords(s.ledger), good: s.score >= 75, hat: progress.hat, who: progress.name || undefined }, "wide");
   document.fonts?.load('40px "Jersey 20"').then(draw, draw);
   draw();
-  const tabs = h("nav", { class: "choice", "aria-label": "Which town" }, [{ id: "", name: "All of it" }, ...course.worlds].map((w) => { const has = missions.some((m) => (!w.id || m.world === w.id) && progress.missions[m.id]); return has && link(w.name, `/play/done/${w.id && `#${w.id}`}`, "", { "aria-current": (at?.id ?? "") === w.id ? "page" : undefined }); }));
   const bar = (label, v) => h("div", {}, h("dt", {}, label, h("span", {}, `${v}`)), h("dd", {}, h("i", { class: "bar", style: `--v:${v / 100}` })));
   const trust = s.lean.over > s.lean.under * 1.5 ? "You hand over more than the job needs." : s.lean.under > s.lean.over * 1.5 ? "You hold on tighter than the job needs." : "You're about as strict as the job asks for.";
-  box.append(h("div", { class: "over case" }, h("div", { class: "shelf" }, h("div", { class: "cardbox" }, tabs, h("h1", { tabindex: "-1" }, s.type.name), h("p", { class: "how" }, s.type.says), pic,
+  box.append(h("div", { class: "over case" }, h("div", { class: "shelf" }, tabs, h("div", { class: "cardbox" }, h("h1", { tabindex: "-1" }, s.type.name), h("p", { class: "how" }, s.type.says), pic,
     h("dl", { class: "parts" }, bar("The work got done", s.job), bar("Nothing went wrong", s.harm), bar("Judgment", s.fit)),
-    h("p", {}, trust, s.lean.asked > 0 && ` Pim asked you ${s.lean.asked} questions, and you said yes to ${s.lean.yes}.`, best.m && ` What people will remember: ${best.m.title}.`),
+    !!s.lasts.length && h("p", {}, trust, s.lean.asked > 0 && ` Pim asked you ${s.lean.asked} questions, and you said yes to ${s.lean.yes}.`, best.m && ` What people will remember: ${best.m.title}.`),
     h("div", { class: "row" }, button([img("plane", 2), "Dare someone"], "key go big", () => shareTown({ title, line: best.line, sum: s, path: at ? `/play/${at.id}/` : "/play/" }), { "data-do": "dare" }), s.complete ? link("Job of the day", "/play/today/", "key") : link("Keep playing", at ? `/play/${at.id}/` : "/play/", "key"), at?.id !== "home" && button("Copy a README badge", "key", async () => { const md = `[![${course.title} ${s.type.name}](${SITE}/play/badges/${s.type.id}.svg)](${SITE}/play/)`; talk.pim((await copy(md)) ? "Copied! It's for fun. It isn't a certificate." : md, "happy"); })),
     h("div", { class: "row texts" }, at?.id !== "home" && h("a", { class: "text", href: `${REPO}#readme` }, "Use it on your own agent"), h("a", { class: "text", href: `${REPO}/blob/main/docs/contributing/missions.md` }, "Write a mission"), h("a", { class: "text", href: "/academy/" }, "The academy"))),
-  h("ul", { class: "badges" }, course.badges.map((b) => h("li", { "data-got": progress.badges[b.id] ? "yes" : undefined }, img(progress.badges[b.id] ? (TROPHY[b.id] ?? "star") : "lock", 4), h("b", {}, b.name), h("span", {}, b.says)))))));
+  shelf)));
   if (s.complete) talk.show(at ? at.place : "All of it", at ? at.done : course.disclaimer, "pim", "happy");
   else talk.pim(`${s.played} of ${s.of} jobs so far. There's more shelf.`);
 }
