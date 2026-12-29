@@ -92,7 +92,7 @@ export function load(names = folders(), dir = HERE) {
   return { entries, errors };
 }
 
-const cell = (s) => s.replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
+const cell = (s) => s.replace(/\s+/g, " ").replace(/[\\|]/g, "\\$&").trim();
 const result = (r) => cell(`\`${r.status}\` ${r.note}`);
 
 export function table(entries) {

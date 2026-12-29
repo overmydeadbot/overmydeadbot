@@ -37,7 +37,7 @@ test("a mistake names the file and the field", () => {
 /** The commands in a README: blocks with no language, or a shell one. Joined where a line goes on, without heredocs and comments. */
 function commands(readme) {
   const out = [];
-  const text = readme.replace(/<!--[\s\S]*?-->/g, "");
+  const text = readme.split("<!--").map((part, i) => (i ? part.split("-->").slice(1).join("-->") : part)).join("");
   for (const [, lang, body] of text.matchAll(/^ *```([\w-]*)\n([\s\S]*?)^ *```/gm)) {
     if (lang && !["sh", "bash", "shell", "console", "zsh"].includes(lang)) continue;
     const lines = body.replace(/\\\n\s*/g, " ").replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?\n\s*\1\b/g, "").split("\n");
