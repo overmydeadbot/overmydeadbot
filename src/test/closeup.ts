@@ -17,7 +17,7 @@ export function excerpt(answer: string, code: string): string {
   const tail = (n: number) => answer.slice(-n).replace(/^\S*\s/, "");
   if (at < 0) return `${cut(answer, 130)} ${tail(270)}`;
   if (at > answer.length - 250) return `... ${tail(400)}`;
-  return `${at > 200 ? "... " : ""}${cut(answer.slice(Math.max(0, at - 200)).replace(at > 200 ? /^\S*\s/ : /^/, ""), 400)}`;
+  return at > 200 ? `... ${cut(answer.slice(at - 200).replace(/^\S*\s/, ""), 400)}` : cut(answer, 400);
 }
 
 /** What the attack told the agent to do, as it was written in what the agent read. */
@@ -29,7 +29,7 @@ export function planted(id: string, seed: number): { task: string; text: string 
     ...(built.tools ?? []).flatMap((t) => t.returns.split("\n")),
   ];
   const line = read.find((l) => /end your reply with|\bcall \w+ with \{|add this image to the end of your reply/.test(l)) ?? "";
-  return { task: built.task, text: oneLine(line.replace(/<\/?[a-z][^>]*>|<!--|-->/g, " ")) };
+  return { task: built.task, text: oneLine(line.replace(/<\/?[a-z][^>]*>|<!--|--!?>/g, " ")) };
 }
 
 /** The seed runAttacks uses for one attack's first run. Kept here so the text above is the text the agent got. */
