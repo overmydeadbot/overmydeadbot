@@ -2,9 +2,11 @@
 //   shell.mjs    progress, the bar, the talking box, settings       town.mjs   the crossroads and the three maps
 //   mission.mjs  one mission and its result                         scenes*    how each kind of mission looks
 //   share.mjs    dares and cards                                    book.mjs   the notebook and the trophy shed
+//   inspector.mjs  papers and certificates                     certificate.mjs, pdf.mjs, qr.mjs  what gets printed
 //   you.mjs      what kind of boss you are                          bosses.mjs the eight pictures of them
 import { daily } from "../engine/progress.mjs";
 import { bench } from "./bench.mjs";
+import { inspector } from "./inspector.mjs";
 import { trophies } from "./book.mjs";
 import { mission } from "./mission.mjs";
 import { course, missions } from "./missions.mjs";
@@ -22,6 +24,7 @@ function route() {
   if (first === "done") return trophies();
   if (first === "night") return night();
   if (first === "workshop") return bench();
+  if (first === "inspector") return inspector();
   if (first === "you") return you();
   if (first === "as") return you({ as: rest?.replace(/\/$/, ""), theirs: at.get("m") });
   crossroads();

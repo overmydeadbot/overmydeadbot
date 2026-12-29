@@ -1,5 +1,6 @@
 // The way in: a crossroads with three places, and a map for each of them.
 import { dare, daily, rankOf, starsOf, streakOf, summary, xpOf } from "../engine/progress.mjs";
+import { standing } from "../engine/exam.mjs";
 import { box, bush, C, meadow, picture, rect, shed, tree, van } from "./art.mjs";
 import { notebook } from "./book.mjs";
 import { course, missions, workshop } from "./missions.mjs";
@@ -59,7 +60,7 @@ export function crossroads() {
   const at = (i) => (S.tall ? { x: [S.W * 0.3, S.W * 0.68, S.W * 0.32][i], y: 118 + i * 96 } : { x: S.W * [0.19, 0.5, 0.81][i], y: S.H * [0.6, 0.57, 0.6][i] });
   const step = (i) => ({ x: at(i).x + (S.tall ? (i === 1 ? -44 : 48) : 0), y: at(i).y + (S.tall ? 8 : 12) });
   const p = S.add({ kind: "pim", x: 0, y: 0, mood: "happy", hat: progress.hat });
-  const rest = () => (S.tall ? { x: S.W * 0.84, y: 122 } : { x: S.W * 0.345, y: S.H * 0.68 });
+  const rest = () => (S.tall ? { x: S.W * 0.84, y: 122 } : { x: S.W * 0.5, y: S.H * 0.94 });
   const walk = walkers(p, step);
   S.pin(h("div", { class: "title" }, h("h1", { tabindex: "-1" }, course.title), beat !== undefined && h("p", { class: "dare" }, `Someone scored ${beat}. Your turn.`)), () => [S.W / 2, S.tall ? 6 : S.H * 0.05]);
   course.worlds.forEach((w, i) => {
@@ -68,13 +69,15 @@ export function crossroads() {
     walk(a, i, `/play/${w.id}/`);
     S.pin(a, () => { const q = at(i); return S.tall ? [q.x + (i === 1 ? -4 : 4), q.y + 5, 118] : [q.x, q.y + 5, Math.min(118, S.W / 3 - 10)]; });
   });
-  // Three smaller things to do, along the bottom
+  // Four smaller things to do, along the bottom
+  const papers = Object.values(standing(course, missions, progress)).filter((s) => s.passed).length;
   const extra = [
     link([h("span", { class: "nm" }, img("calendar", 2), "Job of the day"), h("span", { class: "new" }, fresh !== undefined ? `Done: ${fresh}${run > 1 ? `, ${run} days in a row` : ""}` : job.title)], "/play/today/", "place small today"),
     link([h("span", { class: "nm" }, img("moon", 2), "Night shift"), progress.night > 0 && h("span", { class: "new" }, `Best: ${progress.night}`)], "/play/night/", "place small night"),
     link([h("span", { class: "nm" }, img("gear", 2), workshop.title), progress.workshop.length > 0 && h("span", { class: "new" }, `${progress.workshop.length}/${workshop.endings.length} endings`)], "/play/workshop/", "place small shop"),
+    link([h("span", { class: "nm" }, img("page", 2), "The inspector"), h("span", { class: "new" }, papers ? `${papers} of ${course.papers.length} stamped` : "Get certified")], "/play/inspector/", "place small desk"),
   ];
-  extra.forEach((a, i) => S.pin(a, () => (S.tall ? [S.W * [0.5, 0.27, 0.73][i], 372 + (i ? 26 : 0), i ? 84 : 110] : [S.W * [0.25, 0.5, 0.75][i], S.H - 21, 84])));
+  extra.forEach((a, i) => S.pin(a, () => (S.tall ? [S.W * [0.27, 0.73][i % 2], 372 + (i > 1 ? 27 : 0), 88] : [S.W * [0.155, 0.385, 0.615, 0.845][i], S.H - 21, 84])));
   let poke = 0;
   S.scene = {
     layout() { Object.assign(p, rest()); },
@@ -172,5 +175,5 @@ export function map(w) {
   if (!s.played) talk.pim(w.hello, "happy");
   else if (next) talk.show(rank ? `Pim, to you: ${rank.name}` : "Pim", `Next: ${next.title.replace(/[^?!.]$/, "$&.")} I'll go first!`, "pim", "happy");
   else talk.pim(w.done, "happy");
-  talk.on.replaceWith(next ? link([s.played ? "Next job" : "Play", h("i", { "aria-hidden": "true" }, "→")], `/play/${next.id}/`, "key go big") : link("How you did →", `/play/done/#${w.id}`, "key go big"));
+  talk.on.replaceWith(next ? link([s.played ? "Next job" : "Play", h("i", { "aria-hidden": "true" }, "→")], `/play/${next.id}/`, "key go big") : link("The inspector →", "/play/inspector/", "key go big"));
 }

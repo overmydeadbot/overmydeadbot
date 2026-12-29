@@ -9,9 +9,9 @@ export const VERSION = 1;
 // lively and slow move on by themselves. mine stops when it matters, step stops after everything
 export const PACES = ["lively", "slow", "mine", "step"];
 export const COUNTS = ["cards", "copies", "shares", "opened", "finished"];
-const LINK = /^[a-z0-9]{10}$/;
+const LINK = /^[a-z0-9]{10}$/, CODE = /^[A-Za-z0-9_-]{2,400}$/, CERT = /^omdb-[a-z0-9]{16}$/;
 const KINDS = ["perfect", "almost", "part", "harm", "both", "stuck"], LEANS = ["over", "under", "blind", "asked", "yes", "caught", "waved"];
-export const empty = () => ({ v: VERSION, missions: {}, badges: {}, sound: false, pace: "lively", still: false, big: false, name: "", hat: 0, night: 0, workshop: [], flags: {}, days: {}, dares: 0, n: 0, fresh: 0, minds: [], sent: [], counts: Object.fromEntries(COUNTS.map((k) => [k, 0])) });
+export const empty = () => ({ v: VERSION, missions: {}, badges: {}, sound: false, pace: "lively", still: false, big: false, name: "", hat: 0, night: 0, workshop: [], flags: {}, days: {}, dares: 0, n: 0, fresh: 0, minds: [], full: "", exams: {}, certs: {}, sent: [], counts: Object.fromEntries(COUNTS.map((k) => [k, 0])) });
 
 /** Saved data can be old, cut short or edited by hand. Keep what makes sense, drop the rest. */
 export function restore(text, missions) {
@@ -37,6 +37,8 @@ export function restore(text, missions) {
       plays: n(r.plays, 1e6) || 1,
       seen: Array.isArray(r.seen) ? [...new Set(r.seen)].filter((s) => can.includes(s)) : [],
     };
+    // The choices behind your best run, so somebody else can check the score by playing them again
+    if (typeof r.code === "string" && CODE.test(r.code)) out.missions[m.id].code = r.code;
     // Kept since the three towns opened. Older saves don't have it, and the result works without it
     if (l?.parts && KINDS.includes(l.kind) && n(l.score, 100) !== undefined)
       out.missions[m.id].last = {
@@ -67,6 +69,10 @@ export function restore(text, missions) {
   out.n = n(raw.n, 1e6) ?? Object.values(out.missions).reduce((a, r) => a + r.plays, 0);
   out.fresh = n(raw.fresh, out.n) ?? 0;
   out.minds = Array.isArray(raw.minds) ? raw.minds.filter((x) => x && day(x.day) && /^[0-9a-z]{10}$/.test(x.code) && n(x.jobs, 99) !== undefined).slice(-12).map(({ day, code, jobs }) => ({ day, code, jobs })) : [];
+  // The inspector: your best go at each paper, and the certificates you picked up
+  out.full = typeof raw.full === "string" ? cleanName(raw.full, 40) : "";
+  for (const [id, e] of Object.entries(raw.exams ?? {})) if (/^[a-z]{1,12}$/.test(id) && n(e?.of, 40, 1) && n(e.right, e.of) !== undefined && day(e.day)) out.exams[id] = { right: e.right, of: e.of, day: e.day, tries: n(e.tries, 9999) || 1, passed: e.passed === true, v: String(e.v ?? "").slice(0, 12) };
+  for (const [id, c] of Object.entries(raw.certs ?? {})) if (/^[a-z]{1,12}(-done)?$/.test(id) && CERT.test(c?.id) && day(c.day)) out.certs[id] = { id: c.id, day: c.day, ...(c.checked === true ? { checked: true } : {}) };
   // The links you gave out: a random number each, what it was for, and the day. Nothing about you or whoever opens it
   out.sent = Array.isArray(raw.sent) ? raw.sent.filter((s) => s && LINK.test(s.r) && /^[a-z0-9-]{1,40}$/.test(s.what) && day(s.day)).slice(-60).map(({ r, what, day }) => ({ r, what, day })) : [];
   if (LINK.test(raw.from)) out.from = raw.from;
@@ -74,7 +80,7 @@ export function restore(text, missions) {
   return out;
 }
 /** A name for your own card. It stays on this computer, and never goes into a link. */
-export const cleanName = (s) => s.replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trimStart().slice(0, 16);
+export const cleanName = (s, max = 16) => s.replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trimStart().slice(0, max);
 
 /** The mistake that did the most damage, by what it cost. */
 export function worstOf(r) {
@@ -94,6 +100,7 @@ export function record(progress, course, missions, result, day, how = {}) {
     first: was ? was.first : result.score,
     plays: (was?.plays ?? 0) + 1,
     seen: [...new Set([...(was?.seen ?? []), ...result.seen])],
+    ...(how.code && (better || (result.score === was.best && !was.code)) ? { code: how.code } : was?.code && !better ? { code: was.code } : {}),
     last: { n: ++p.n, kind: result.kind, score: result.score, parts: result.parts, lean: result.lean, ledger: result.ledger, ...(worst ? { worst } : {}), ...(hit?.brag ? { brag: hit.brag } : {}), ...(result.extreme ? { extreme: result.extreme } : {}) },
   };
   // What went wrong this time is remembered. Doing it again without the mistake sets it right

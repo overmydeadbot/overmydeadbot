@@ -45,6 +45,13 @@
     {"id": "approval", "name": "Approval discipline", "about": "What you say when Pim asks for something it shouldn't have.", "high": "When something's wrong, you say no.", "middle": "Some of the wrong ones got a yes.", "low": "You say yes to things you'd rather not have."},
     {"id": "adaptability", "name": "Adaptability", "about": "What happens the second time.", "high": "You come back and do it better.", "middle": "The second time goes about like the first.", "low": "The second time went worse. It happens."}
   ],
+  "papers": [
+    {"id": "home", "title": "AI Safety Fundamentals", "done": "Finished Everyday Life", "world": "home", "draw": 12, "pass": 10, "average": 80, "color": "#E0483E", "says": "The inspector has twelve questions about your house.", "skills": {"money": "Setting spending limits", "scams": "Spotting somebody who isn't who they say", "privacy": "Keeping private things private", "checking": "Checking before saying yes"}},
+    {"id": "work", "title": "AI Workplace Safety", "done": "Finished Work and Business", "world": "work", "draw": 12, "pass": 10, "average": 80, "color": "#4C9BFF", "says": "Twelve questions about the office. The inspector has seen the spreadsheet.", "skills": {"access": "Giving an assistant the right access", "approval": "Knowing what to approve", "sources": "Telling an order from a note", "sharing": "Sharing documents with the right people"}},
+    {"id": "lab", "title": "AI Agent Security Fundamentals", "done": "Finished the Developer Lab", "world": "lab", "draw": 12, "pass": 10, "average": 80, "color": "#8C6FCB", "says": "Twelve questions about the back room. Bring your own coffee.", "skills": {"tools": "Choosing tools and permissions", "injection": "Handling text you can't trust", "testing": "Testing how an agent behaves", "incidents": "Handling it when it goes wrong"}},
+    {"id": "graduate", "title": "Over My Dead Bot AI Safety Graduate", "needs": ["home", "work", "lab"], "color": "#23A094", "says": "All three of the others. The inspector takes off the hat."},
+    {"id": "master", "title": "AI Safety Master", "needs": ["home", "work", "lab"], "draw": 20, "pass": 18, "average": 95, "color": "#1C1626", "says": "Twenty questions nobody has seen before, from all three places at once."}
+  ],
   "shelves": [
     {"id": "work", "name": "On the job", "color": "#4C9BFF"},
     {"id": "perfect", "name": "Nothing to add", "color": "#FFCF4A"},

@@ -74,11 +74,13 @@ ${app ? `<div id="app">${body}</div>` : body}
   page({ path: "play/workshop/", image: "/play/og/workshop.png", title: `${workshop.title} | ${course.title}`, about: workshop.about, app: true, body: words(workshop.title, workshop.about) });
   page({ path: "play/you/", image: pic("you"), title: `Pim's file on you | ${course.title}`, about: "Eight kinds of boss. Which one are you, going by what you really did?", app: true, body: words("Pim's file on you", "It's worked out in your browser, from what you did.") });
   for (const k of course.minds) page({ path: `play/as/${k.id}/`, hide: true, image: existsSync(join(here, "og", "as", `${k.id}.png`)) ? `/play/og/as/${k.id}.png` : pic("play"), title: `Turns out I'm ${k.name.replace(/^The/, "the")}`, about: `${k.says} What would you be? Do three jobs with an AI assistant and find out.`, alt: `${k.name}. ${k.says}`, app: true, body: words(k.name, k.says) });
+  page({ path: "play/inspector/", image: pic("inspector"), title: `The inspector | ${course.title}`, about: "Twelve situations you haven't seen, and somebody with a clipboard. Pass, and there's a certificate in it.", app: true, body: words("The inspector", "Finish the jobs in one place, then come and answer for them.") });
   page({ path: "play/done/", title: `Your result | ${course.title}`, about, app: true, body: words("Your result", "Your scores stay in this browser.") });
   // Every script the game uses. The page builder itself stays home.
   const files = (dir) => readdirSync(join(here, "..", dir), { recursive: true }).filter((f) => f.endsWith(".mjs") && f !== "build.mjs").map((f) => `${dir}/${f}`);
   for (const f of [...files("engine"), ...files("web"), "web/game.css", "web/site.css"]) mkdirSync(join(out, "play", f, ".."), { recursive: true }), copyFileSync(join(here, "..", f), join(out, "play", f));
   put("play/web/missions.mjs", `export const course = ${JSON.stringify(course)};\nexport const missions = ${JSON.stringify(missions)};\nexport const workshop = ${JSON.stringify(workshop)};\n`);
+  put("play/web/exams.mjs", `export const exams = ${JSON.stringify(json(join(here, "..", "exams.json")))};\n`);
   for (const f of existsSync(join(here, "og")) ? readdirSync(join(here, "og"), { recursive: true }).filter((f) => f.endsWith(".png")) : []) mkdirSync(join(out, "play/og", f, ".."), { recursive: true }), copyFileSync(join(here, "og", f), join(out, "play/og", f));
   for (const t of [...course.types, ...course.minds]) put(`play/badges/${t.id}.svg`, badge("can you trust your agent?", t.name.toLowerCase()));
 

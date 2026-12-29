@@ -15,6 +15,7 @@ import { calm, count, frame, home, link, paceButton, progress, REPO, S, save, se
 import { shareResult } from "./share.mjs";
 import { img } from "./stage.mjs";
 import { collect, gains } from "./medals.mjs";
+import { office, pickUp } from "./inspector.mjs";
 import { button, copier, h, sheet } from "./ui.mjs";
 import { poster, refile } from "./you.mjs";
 
@@ -177,11 +178,11 @@ export async function mission(written, how = {}) {
     talkBox.classList.remove("prep");
     talk.turn("pim", "");
     const was = progress.missions[m.id]?.best, before = street.every((x) => progress.missions[x.id]);
-    const got = record(progress, course, missions, r, today(), { daily: !!how.daily, dare: !!dare });
+    const got = record(progress, course, missions, r, today(), { daily: !!how.daily, dare: !!dare, code: pack(m, d, seed) });
     if (dare) got.progress.counts.finished++;
     const file = refile(got.progress);
     save(file.progress);
-    const later = collect();
+    const later = collect(), papers = pickUp();
     const won = starsOf(r.score), worst = worstOf(r), type = typeOfRun(course, r), line = bragOf(m, r, worst), good = !r.harms.length && won > 0;
     sound(won ? "win" : "lose");
     talk.rest();
@@ -206,6 +207,7 @@ export async function mission(written, how = {}) {
       scene.letter && h("details", { class: "kept" }, h("summary", {}, "Read the letter Pim sent"), scene.letter.cloneNode(true)),
       file.news && h("div", { class: "gain filed" }, poster(file.mind.kind.id), h("div", {}, h("p", { class: "small" }, file.was ? "Pim changed its mind about you" : "Pim has worked out what you are"), h("b", {}, file.mind.kind.name), h("p", {}, file.mind.kind.says), link("Read your file →", "/play/you/", "text"))),
       ...gains([...got.gained, ...later]),
+      ...office(papers),
       got.rank && h("p", { class: "gain rank" }, img("key", 2), h("span", {}, h("b", {}, got.rank.name), "That's what they call you now.")),
       h("div", { class: "row" }, first, button("Again", "key", again)),
       h("div", { class: "learn" }, h("p", { class: "small" }, "Worth remembering"), h("h2", {}, m.takeaway), m.term && h("details", {}, h("summary", {}, `There's a name for that: ${m.term.name}`), h("p", {}, m.term.says), m.term.more && h("p", {}, m.term.more))),
