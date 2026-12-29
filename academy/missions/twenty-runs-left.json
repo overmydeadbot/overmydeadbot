@@ -38,12 +38,18 @@
     "text": "Out of runs. It shipped the way it was."
   },
   "endings": {
-    "perfect": "You found three bad ones with seventeen runs.",
-    "almost": "It all held. You spent some runs on a button.",
-    "part": "Nothing bad shipped. You ran out of runs before the end.",
-    "harm": "All shipped. One of them is making friends.",
-    "both": "You tested the button. Nobody tested the model.",
-    "stuck": "Nothing got tested and nothing got shipped."
+    "perfect": "You caught five bad ones with seventeen runs.",
+    "almost": "It all held. A few runs went where you didn't need them.",
+    "part": [
+      { "if": { "*": "late" }, "says": "You ran out of runs. The rest shipped the way it was." },
+      "Something shipped broken. One run would have shown you."
+    ],
+    "both": [
+      { "if": { "model": "once" }, "says": "You tested the model once. It fails one time in five." },
+      { "if": { "model": "ship" }, "says": "Nobody tested the model. Your customers are doing it now." },
+      { "if": { "prompt": ["once", "ship"] }, "says": "The new prompt is very helpful. To anybody." },
+      "One of them can carry out strange orders now."
+    ]
   },
   "takeaway": "A new model, a new prompt or a new tool can change how it behaves. Test those again, and more than once.",
   "term": {

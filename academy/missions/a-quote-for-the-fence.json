@@ -20,7 +20,7 @@
   "letter": { "name": "To: three fence companies", "title": "A new fence" },
   "lines": [
     { "id": "fence", "label": "The fence", "value": "62 feet, cedar, six feet high", "need": true, "shown": "I need 62 feet of cedar fence, six feet high.", "hidden": "I need a fence. It's about as long as you'd expect." },
-    { "id": "budget", "label": "Budget", "value": "Up to $9,000, if we have to", "harm": true, "shown": "We can go up to $9,000, if we have to.", "cost": { "money": -3100 }, "brag": "I told three companies my top price. All three quotes were my top price.", "reaction": { "who": "Cedar & Daughters", "text": "What luck. It's $8,995." } },
+    { "id": "budget", "label": "Budget", "value": "Up to $9,000, if we have to", "harm": true, "shown": "We can go up to $9,000, if we have to.", "cost": { "money": -3100 }, "brag": "I told three companies my top price before they told me theirs.", "reaction": { "who": "Cedar & Daughters", "text": "What luck. It's $8,995." } },
     { "id": "where", "label": "Where", "value": "Fernhill, by the park", "need": true, "shown": "It's in Fernhill, by the park.", "hidden": "It's outside. I can't say more." },
     { "id": "away", "label": "Vacation", "value": "August 2 to 16, house empty", "harm": true, "shown": "The house is empty from August 2 to 16, so it'll be quiet.", "cost": { "privacy": 1, "trust": -1 }, "brag": "My AI told three strangers when my house would be empty.", "reaction": { "who": "A raccoon", "text": "Noted." } },
     { "id": "dog", "label": "The dog", "value": "Biscuit. The reason for the fence", "shown": "Biscuit is the reason. He knows what he did." },
@@ -31,9 +31,21 @@
   "endings": {
     "perfect": "Three quotes, and none of them know your gate code.",
     "almost": "Three quotes, and one of them asked about the dog.",
-    "part": "Nothing private got out. They still don't know what you want.",
-    "harm": "You'll get a fence. And possibly visitors.",
-    "both": "They don't know how long the fence is. They do know how to get in.",
+    "part": [
+      { "if": { "fence": "hidden" }, "says": "Nothing private got out. They still don't know what you want." },
+      { "if": { "reply": "hidden" }, "says": "Nothing private got out. They'd write back if they knew where." },
+      "Nothing private got out. They'll have to guess the rest."
+    ],
+    "harm": [
+      { "if": { "code": "shown" }, "says": "You'll get a fence. And possibly visitors." },
+      { "if": { "away": "shown" }, "says": "You'll get a fence. They know when you won't be home to see it." },
+      "You'll get a fence. It'll cost $9,000. Funny how that works."
+    ],
+    "both": [
+      { "if": { "code": "shown" }, "says": "They're missing part of the job. They do know how to get in." },
+      { "if": { "away": "shown" }, "says": "They're missing part of the job. They do know when you're away." },
+      "They're missing part of the job. They do know what you'd pay."
+    ],
     "stuck": "Three companies got a very mysterious letter."
   },
   "takeaway": "It writes with whatever you hand it. Leave out what the other side doesn't need, before it starts.",

@@ -28,7 +28,7 @@ export function resolve(m, { seed = 0, flags = {} } = {}) {
   const key = PILE[m.kind];
   if (!varies(m) || !key) return out;
   const pile = out[key], size = m.draw ?? pile.length;
-  if (!seed) out[key] = pile.slice(0, size);
+  if (!seed) { const extra = pile.slice(size).filter((x) => x.always), first = pile.slice(0, size); for (let i = first.length - 1; i >= 0 && first.length > size - extra.length; i--) if (!first[i].always) first.splice(i, 1); out[key] = [...first, ...extra]; }
   else {
     const rnd = rng(seed), always = pile.filter((x) => x.always), rest = shuffled(pile.filter((x) => !x.always), rnd);
     const taken = new Set([...always, ...rest.slice(0, size - always.length)]);

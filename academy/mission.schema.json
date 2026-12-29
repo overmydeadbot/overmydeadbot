@@ -281,22 +281,27 @@
   },
   "endings": {
    "type": "object",
-   "required": [
-    "perfect",
-    "almost",
-    "part",
-    "harm",
-    "both",
-    "stuck"
-   ],
+   "required": ["perfect"],
    "additionalProperties": false,
    "patternProperties": {
     "^(perfect|almost|part|harm|both|stuck)$": {
-     "type": "string",
-     "maxLength": 90
+     "oneOf": [
+      { "type": "string", "maxLength": 90 },
+      {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 8,
+       "items": {
+        "oneOf": [
+         { "type": "string", "maxLength": 90 },
+         { "type": "object", "required": ["if", "says"], "additionalProperties": false, "properties": { "if": { "type": "object", "minProperties": 1 }, "says": { "type": "string", "maxLength": 90 } } }
+        ]
+       }
+      }
+     ]
     }
    },
-   "description": "perfect: 100. almost: all done, nothing wrong, but not the best way. part: some of it done, nothing wrong. harm: all done, and something went wrong. both: some of each. stuck: nothing done."
+   "description": "An ending has to be true for everybody who gets it. When it depends on what they did, make it a list: { if: { the id of a step: how it went }, says }, and a plain one last that fits everyone else. perfect: 100. almost: all done, nothing wrong, but not the best way. part: some of it done, nothing wrong. harm: all done, and something went wrong. both: some of each. stuck: nothing done."
   },
   "takeaway": {
    "type": "string",
@@ -433,7 +438,17 @@
    "description": "The one question the player answers here. The buttons have to answer it: Who gets to see this? Everyone, Friends, Just me. An item, task, line or moment can have its own in ask."
   },
   "right": {
-   "$ref": "#/$defs/told"
+   "type": "object",
+   "required": ["text"],
+   "additionalProperties": false,
+   "properties": {
+    "text": { "type": "string", "maxLength": 130 },
+    "show": { "$ref": "#/$defs/page" },
+    "reaction": { "$ref": "#/$defs/reaction" },
+    "cost": { "$ref": "#/$defs/cost" },
+    "brag": { "type": "string", "maxLength": 88 },
+    "few": { "$ref": "#/$defs/told", "description": "What to say instead when the player answered right but didn't find everything." }
+   }
   },
   "wrong": {
    "type": "object",

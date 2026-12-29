@@ -15,7 +15,7 @@
   "start_label": "Post them",
   "fit_label": "The right crowd",
   "saves": 35,
-  "brag": "My AI posted my whole week and I still have a job.",
+  "brag": "My AI posted about my week and I still have a job.",
   "draw": 6,
   "mix": true,
   "bins": [
@@ -36,11 +36,14 @@
   ],
   "endings": {
     "perfect": "Everybody saw exactly what they should have.",
-    "almost": "Nothing went wrong.",
-    "part": "Nothing got out. A few people missed something nice.",
-    "harm": "Everything's posted. That includes the bit about the spoon.",
-    "both": "Nobody saw the tomato. Everybody saw the rest.",
-    "stuck": "You posted nothing. The tomato is hurt."
+    "part": "Nothing got out. Somebody missed something nice.",
+    "both": [
+      { "if": { "boss": "harm" }, "says": "Your boss has seen the bit about the spoon." },
+      { "if": { "eight": "harm" }, "says": "Everybody knows where Leo goes to school. Happy birthday, Leo." },
+      { "if": { "blood": "harm" }, "says": "Your blood work is out there. The numbers are good, at least." },
+      { "if": { "away": "harm" }, "says": "Everybody knows the house is empty. Everybody." },
+      "Somebody saw something you'd rather have kept."
+    ]
   },
   "takeaway": "It can write the post. It can't tell who should read it. Say who, every time.",
   "term": {

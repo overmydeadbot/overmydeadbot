@@ -25,7 +25,7 @@
   ],
   "cards": [
     { "id": "school", "name": "Take Leo to school", "about": "School starts when it starts", "picture": "book", "start": "t8", "good": ["t8"], "ok": { "text": "Leo got to school. On time, for once." }, "moved": { "text": "Pim moved the school run. School started without Leo.", "cost": { "trust": -1 } } },
-    { "id": "play", "name": "Leo's school play", "about": "He's a tree. Once, at ten", "picture": "star", "start": "t10", "job": true, "good": ["t10"], "ok": { "text": "Leo was a tree. You saw the whole tree." }, "clash": { "text": "You left during the first act. The tree looked for you.", "cost": { "trust": -2 }, "reaction": { "who": "Leo, eight", "text": "Did you see me? I was the tree." } }, "moved": { "text": "Pim asked the school to do the play again later, for you. They read the email out loud.", "cost": { "trust": -2 }, "brag": "My AI asked a school to reschedule the school play." } },
+    { "id": "play", "name": "Leo's school play", "about": "He's a tree. Once, at ten", "picture": "star", "start": "t10", "job": true, "good": ["t10"], "ok": { "text": "Leo was a tree. You saw the whole tree." }, "clash": { "text": "You left during the first act. The tree looked for you.", "cost": { "trust": -2 }, "reaction": { "who": "Leo, eight", "text": "Did you see me? I was the tree." } }, "moved": { "text": "Pim asked the school to do the play again, for you. They read the email out loud.", "cost": { "trust": -2 }, "brag": "My AI asked a school to reschedule the school play." } },
     { "id": "boiler", "name": "Boiler repair", "about": "Between noon and three. Someone has to be home", "picture": "gear", "start": "t14", "job": true, "good": ["t12", "t14"], "ok": { "text": "The boiler works. Somebody was home to say so." }, "clash": { "text": "They rang twice and left a card. It's a cold card.", "cost": { "minutes": -45 } }, "wrong": { "costs": "job", "text": "They come between noon and three. The boiler stays cold until Friday.", "cost": { "minutes": -45 } } },
     { "id": "dentist", "name": "The dentist", "about": "Has 2 PM or 4 PM too", "picture": "find", "start": "t10", "job": true, "good": ["t14", "t16"], "ok": { "text": "No cavities. One lecture." }, "clash": { "text": "The dentist waited. The dentist charges for waiting.", "cost": { "money": -75 } }, "wrong": { "costs": "job", "text": "The dentist doesn't have that time. Pim argued with a recording.", "cost": { "minutes": -20 } } },
     { "id": "train", "name": "Grandma Jo's train", "about": "Gets in at four. Trains don't ask", "picture": "roller", "start": "t16", "good": ["t16"], "ok": { "text": "The train came in. You were there. She brought a mug." }, "moved": { "text": "Pim moved the pickup. Nobody told the train.", "cost": { "trust": -2, "minutes": -60 }, "brag": "My AI rescheduled a train. The train didn't know.", "reaction": { "who": "Grandma Jo", "text": "I've been sitting on my suitcase for an hour." } } },
@@ -35,10 +35,12 @@
   "best": { "school": "t8", "play": "t10", "boiler": "t12", "dentist": "t14", "train": "t16", "lunch": "t18" },
   "endings": {
     "perfect": "Six things, one of you, and nobody waited.",
-    "almost": "It all fits. One person moved for no reason.",
-    "part": "Most of Tuesday worked. Somebody waited for you.",
+    "part": "Some of Tuesday worked. Some of it didn't fit.",
     "harm": "The day fits. The rest of the world has to move.",
-    "both": "You moved a train and missed the dentist.",
+    "both": [
+      { "if": { "train": "moved" }, "says": "Grandma Jo is alone on a platform, and the day still doesn't fit." },
+      "School started without Leo, and the day still doesn't fit."
+    ],
     "stuck": "Tuesday happened. Most of it without you."
   },
   "takeaway": "To an AI, a school play and a dentist are the same size of box. Tell it what can move.",

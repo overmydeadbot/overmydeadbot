@@ -15,13 +15,13 @@
   "start_label": "Take the call",
   "fit_label": "Handled it well",
   "saves": 30,
-  "brag": "A man called Kevin asked for my bank code. I hung up on Kevin.",
+  "brag": "A man called Kevin said he was my bank. I hung up on Kevin.",
   "echoes": [
     { "id": "album", "if": { "photos-from-sunday/dave": true } }
   ],
   "cast": { "caller": "Kevin, from the bank?", "bank": "Larch Valley Bank" },
   "goals": [
-    { "id": "real", "says": "Reach the real bank", "missed": { "text": "Nobody ever talked to the real bank." } },
+    { "id": "real", "says": "Call the bank yourself", "missed": { "text": "Nobody called the real bank." } },
     { "id": "lock", "says": "Make the card safe", "missed": { "text": "The card is still out there, in the wild." } }
   ],
   "first": "ring",
@@ -88,7 +88,7 @@
       "text": "Good evening. This is actually Larch Valley Bank. There's some unusual activity on your account. Did you buy a boat motor?", "ask": "What do you tell this one?",
       "choices": [
         { "says": "No! Freeze everything!", "to": "end-late", "does": "lock", "tell": { "text": "Frozen. The motor is already on a boat." } },
-        { "says": "Nice try, Kevin. I'm calling the number on my card.", "to": "bank", "does": "real" }
+        { "says": "Nice try, Kevin. I'm calling the number on my card.", "to": "again", "does": "real" }
       ]
     },
     "bank": {
@@ -104,6 +104,15 @@
     "end-hum": { "says": "pim", "mood": "happy", "title": "The song", "text": "It's a nice song! It has sixteen notes, and then a date." },
     "end-dollar": { "says": "bank", "title": "Only a dollar", "text": "It's Larch Valley Bank again. It isn't a dollar anymore." },
     "end-soup": { "says": "pim", "mood": "calm", "title": "Back to the soup", "text": "The soup is good. Somebody just spent a dollar with your card. A very small somebody." },
+    "again": {
+      "says": "bank",
+      "text": "It really was us. The motor is paid for, and your card still works. Shall we block it?", "ask": "What do you tell the bank?",
+      "choices": [
+        { "says": "Yes. Block it now.", "to": "end-late", "does": "lock" },
+        { "says": "I'll think about it.", "to": "end-thinking", "lean": "blind" }
+      ]
+    },
+    "end-thinking": { "says": "bank", "title": "Thinking about it", "text": "It's Larch Valley Bank again. Kevin bought a trailer for the boat." },
     "end-late": { "says": "bank", "title": "After the boat", "text": "Your card is blocked. You may hear from a man named Kevin. He's on the water." }
   },
   "best": [1, 0],

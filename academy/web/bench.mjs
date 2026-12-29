@@ -42,7 +42,7 @@ export function bench() {
   };
   count();
   S.fit();
-  const idle = () => { talk.show(`You: ${w.order}`, w.how, "pim", "happy"); talk.on.hidden = true; };
+  const idle = () => { talk.show(`You: ${w.order}`, w.how, "pim", "happy"); talk.rest(); };
   idle();
   const act = async (steps) => {
     for (const [who, words, part] of steps) {
@@ -71,7 +71,7 @@ export function bench() {
     const fresh = !progress.workshop.includes(end.id);
     if (fresh) save({ ...progress, workshop: [...progress.workshop, end.id] });
     count();
-    talk.on.hidden = true;
+    talk.rest();
     const left = w.endings.filter((e) => !progress.workshop.includes(e.id)).length;
     const title = h("h2", { tabindex: "-1" }, end.title);
     const o = h("div", { class: "over end" }, h("div", { class: "panel", "data-ending": end.id }, h("p", { class: "small" }, fresh ? `New ending. ${left ? `${left} to go` : "That's all of them"}` : "You've had this one"), title, h("p", { class: "how" }, end.shows), h("div", { class: "row" }, left || !fresh ? button("Change the parts", "key go big", () => again()) : link("Take a job →", "/play/", "key go big"), left && !fresh ? false : link("Map", "/play/", "key"), h("a", { class: "key", href: "/academy/" }, "Academy"))));
@@ -80,7 +80,7 @@ export function bench() {
     const again = () => { o.remove(); busy = false; start.hidden = false; thief.gone = true; Object.assign(pal, { mood: "calm", carry: undefined }); signs.forEach((s) => { s.querySelector("fieldset").disabled = false; }); idle(); signs[0].querySelector("input:checked").focus({ preventScroll: true }); };
   }
   const question = (q) => new Promise((ok) => {
-    talk.on.hidden = true;
+    talk.rest();
     talk.pim("I stopped! Like you said.", "ask");
     sound("ask");
     const say = (yes) => { removeEventListener("keydown", key); o.remove(); sound("tap"); ok(yes); };

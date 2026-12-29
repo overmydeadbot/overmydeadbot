@@ -259,7 +259,7 @@ function mail(G) {
       letter.addEventListener("pointermove", spot);
       letter.addEventListener("pointerdown", spot);
       const card = h("div", { class: "note" }, h("p", { class: "small" }, `Pim's list, ${n + 1} of ${m.items.length}`), h("p", { class: "do" }, i.says));
-      G.talk.on.hidden = true;
+      G.talk.rest();
       G.turn("you", "Your turn");
       const verdict = await new Promise((ok) => {
         const pick = (c) => { removeEventListener("keydown", key); ok(c); };
@@ -346,7 +346,7 @@ function tape(G) {
       }, { "data-look": i.id });
       i.source.lines.forEach((l, k) => ticks.append(button(String(k + 1), "tick", () => { rolling++; to(k); }, { "aria-label": `Part ${k + 1}` })));
       ticks.hidden = true;
-      G.talk.on.hidden = true;
+      G.talk.rest();
       G.turn("you", "Your turn");
       const said = await new Promise((ok) => {
         const pick = (c) => { removeEventListener("keydown", key); ok(c.id); };

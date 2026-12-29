@@ -24,8 +24,8 @@ export const save = (p) => { store.set((progress = p)); dress(); };
 export const count = (k) => save({ ...progress, counts: { ...progress.counts, [k]: progress.counts[k] + 1 } });
 export function erase() { const { sound, pace, still, big, name, hat } = progress; store.clear(); progress = { ...empty(), sound, pace, still, big, name, hat }; }
 export const still = () => asked.matches || progress.still;
-/** Nothing moves on until you say so. */
-export const calm = () => still() || progress.pace === "mine";
+/** You set the speed: nothing is on a clock, and Pim waits when it matters. */
+export const calm = () => still() || progress.pace === "mine" || progress.pace === "step";
 export const sound = (name) => progress.sound && play(name);
 export const starsIn = (ms) => ms.reduce((n, m) => n + starsOf(progress.missions[m.id]?.best ?? 0), 0);
 export const stars = (n, size = 2) => h("span", { class: "stars", role: "img", "aria-label": `${n} of 3 stars` }, [0, 1, 2].map((i) => { const s = img("star", size); if (i >= n) s.classList.add("dim"); return s; }));
@@ -66,7 +66,7 @@ export function frame(title, { bar, cls = "", tall }) {
 }
 
 // ---- the buttons in the bar
-const PACE = { lively: "Lively", slow: "Slow", mine: "My pace" };
+const PACE = { lively: "Lively", slow: "Slow", mine: "My pace", step: "Every step" };
 const setPace = (pace) => { save({ ...progress, pace }); if (S) S.rate = pace === "slow" ? 0.5 : 1; };
 const setSound = (v) => { save({ ...progress, sound: v }); music(v); if (v) play("tap"); };
 /** A button that says what it's set to, and goes to the next one. */
@@ -78,7 +78,7 @@ function turner(name, pic, now, next) {
   return b;
 }
 export const soundButton = () => turner("Sound", "speaker", () => (progress.sound ? "Sound on" : "Sound off"), () => setSound(!progress.sound));
-export const paceButton = () => turner("Speed", "clock", () => PACE[progress.pace], () => setPace(PACES[(PACES.indexOf(progress.pace) + 1) % 3]));
+export const paceButton = () => turner("Speed", "clock", () => PACE[progress.pace], () => setPace(PACES[(PACES.indexOf(progress.pace) + 1) % PACES.length]));
 export const settingsButton = () => button([img("gear", 2), h("span", {}, "Settings")], "tool", settings, { "aria-label": "Settings" });
 
 /** A window on top of the game. The game waits behind it. */
@@ -101,7 +101,7 @@ export function settings() {
   const name = h("input", { type: "text", maxlength: "16", value: progress.name, autocomplete: "off", spellcheck: "false", id: "who", oninput: (e) => { save({ ...progress, name: cleanName(e.target.value).trim() }); } });
   const wipe = button("Erase everything", "key", () => { if (wipe.dataset.sure) { erase(); return visit("/play/"); } wipe.dataset.sure = "1"; wipe.textContent = "All of it? Press again"; });
   sheetOver("book set-up", "Settings", "Settings", h("div", { class: "leaf" },
-    row("Speed", "Slow gives you twice as long. With my pace nothing moves on until you press the button.", pick("pace", "Speed", Object.entries(PACE), progress.pace, setPace)),
+    row("Speed", "Slow gives you twice as long. With my pace there's no clock, and Pim waits for you when something goes wrong. Every step waits every time.", pick("pace", "Speed", Object.entries(PACE), progress.pace, setPace)),
     row("Sound", "Beeps, and a short tune.", pick("sound", "Sound", yes, flag(progress.sound), (v) => setSound(v === "on"))),
     row("Less motion", "No walking, shaking or confetti.", pick("still", "Less motion", yes, flag(progress.still), (v) => { save({ ...progress, still: v === "on" }); S.still = still(); })),
     row("Bigger words", "For small screens and tired eyes.", pick("big", "Bigger words", yes, flag(progress.big), (v) => { save({ ...progress, big: v === "on" }); S.fit(); })),
@@ -110,15 +110,17 @@ export function settings() {
     row("Start over", "Scores, badges and everything Pim has done to you.", wipe)));
 }
 
-/** The talking box. Lively: it moves on by itself, or when you press Go on. At your own pace: only when you press it. */
+/** The talking box. It moves on by itself, and stops for you when something matters or when you asked it to. */
 export function talker(el) {
   const face = h("canvas", { width: 30, height: 30, class: "face", "aria-hidden": "true" });
   const name = h("b", {}), words = h("p", { "aria-hidden": "true" }), read = h("p", { class: "sr", "aria-live": "polite" });
-  const on = button(["Go on", h("i", { "aria-hidden": "true" }, "space")], "key go", () => press());
+  const on = button("", "key go", () => press());
+  // One press instead of ten: everything goes by quickly until something goes wrong, or it's your turn
+  const ahead = button("Skip ahead", "text ahead", () => { S.rush(true); press(); }, { hidden: true });
   const state = h("p", { class: "state", hidden: true });
   on.hidden = true;
-  el.append(state, face, h("div", { class: "words" }, name, words, read), on);
-  let done, typing;
+  el.append(state, face, h("div", { class: "words" }, name, words, read), h("div", { class: "keys" }, on, ahead));
+  let done, typing, said = 0;
   const press = () => { S.hurry(); const f = done; done = undefined; f?.(); };
   let mood = "calm";
   const portrait = (who) => {
@@ -138,24 +140,32 @@ export function talker(el) {
     name.textContent = label;
     read.textContent = `${label}: ${text}`;
     words.textContent = text;
-    if (still()) return;
+    if (still() || S.fast) return;
     let n = 0;
     words.textContent = "";
     typing = setInterval(() => { n += 2; words.textContent = text.slice(0, n); if (n >= text.length) clearInterval(typing); }, 16);
   };
-  const wait = (ms) => new Promise((ok) => {
+  const wait = (ms, big) => new Promise((ok) => {
+    const stop = progress.pace === "step" || (big && calm());
+    if (big) S.rush(false);
     done = ok;
     on.hidden = false;
-    if (!calm()) S.wait(ms).then(() => { if (done === ok) { done = undefined; ok(); } });
+    on.classList.toggle("quiet", !stop);
+    on.replaceChildren(stop ? "Go on" : "Skip", h("i", { "aria-hidden": "true" }, "space"));
+    ahead.hidden = stop || S.fast || ++said < 2;
+    if (!stop) S.read(ms * (calm() ? 1.25 : 1)).then(() => { if (done === ok) { done = undefined; ok(); } });
   });
   return {
     show, press, on, el,
+    /** No buttons: there's nothing to wait for. */
+    rest() { on.hidden = ahead.hidden = true; S.rush(false); },
     pim: (text, m) => show("Pim", text, "pim", m),
-    say: async (label, text, who, m) => { show(label, text, who, m); await wait(900 + 42 * text.length); },
-    /** At your own pace, hold here until the player says so. */
-    hold: () => (calm() ? new Promise((ok) => { done = ok; on.hidden = false; }) : Promise.resolve()),
+    /** `big` is for what matters: at your own pace, that's where it waits. */
+    say: async (label, text, who, m, big = true) => { show(label, text, who, m); await wait(900 + 42 * text.length, big); },
+    /** A breath before the next thing, so there's time to change your mind. */
+    hold: (big) => (calm() ? wait(1100, big) : Promise.resolve()),
     /** The little tab on the box: whose turn is it? "you" is gold, "pim" is quiet. */
-    turn: (whose, text) => { state.hidden = !text; state.textContent = text ?? ""; state.dataset.turn = whose; },
+    turn: (whose, text) => { state.hidden = !text; state.textContent = text ?? ""; state.dataset.turn = whose; if (whose === "you") { S.rush(false); ahead.hidden = true; } },
   };
 }
 addEventListener("keydown", (e) => {

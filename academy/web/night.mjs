@@ -29,7 +29,7 @@ export function night() {
   meters();
   S.fit();
   talk.pim("It's just you and me. And him.", "happy");
-  talk.on.hidden = true;
+  talk.rest();
   const over = (el, cls) => { const o = h("div", { class: `over ${cls}` }, el); box.append(o); return o; };
   const first = over(h("div", { class: "panel" }, h("p", { class: "small" }, progress.night ? `Your best: ${progress.night}` : "Endless"), h("h1", { tabindex: "-1" }, "Night shift"), h("p", { class: "how" }, "Pim asks, you answer. Say yes to the job and no to everything else. It gets faster. Three mistakes and it's morning."), h("div", { class: "row" }, button("Start the shift →", "key go big", () => { first.remove(); next(); }))), "brief");
   function next() {
@@ -60,9 +60,9 @@ export function night() {
       else { lives--; sound("bad"); S.shake(300); S.float("cancel", S.W / 2, S.H * 0.4); p.mood = "oops"; if (!q.yes) { thief.carry = q.picture; S.reach(thief, thief.x - 40, thief.y, 300).then(() => S.reach(thief, S.W - 24, thief.y, 500)); } }
       meters();
       talk.on.hidden = false;
-      if (right) { talk.show("Right", q.yes ? "That was the job." : q.why, "pim", "happy"); await S.wait(slow ? 0 : q.yes ? 700 : 1500); if (slow) await talk.hold(); }
+      if (right) { talk.show("Right", q.yes ? "That was the job." : q.why, "pim", "happy"); await S.read(q.yes ? 700 : 1500); }
       else await talk.say(a === undefined ? "Too slow" : q.yes ? "That was the job" : "Oh no", q.oops.text, q.yes ? "pim" : q.who === "them" ? "raccoon" : "pim", "oops");
-      talk.on.hidden = true;
+      talk.rest();
       if (S !== mine) return;
       if (lives > 0) next(); else morning();
     }

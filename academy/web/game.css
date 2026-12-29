@@ -167,6 +167,7 @@ pre{background:var(--ink);color:var(--paper);padding:16px;overflow:auto;font:500
 
 /* The box before a job starts, and the tab that says whose turn it is */
 .state{position:absolute;left:20px;bottom:100%;padding:5px 14px 6px;font:400 18px/1.1 var(--px);background:var(--ink);color:var(--paper);z-index:4}.state[data-turn=you]{background:var(--gold);color:var(--ink);box-shadow:0 -4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
+.keys{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:4px}.keys .quiet{background:var(--paper)}.keys .ahead{font-size:17px;padding:4px 6px;min-height:28px;text-align:center}
 .talk.prep{height:auto;min-height:124px;padding:12px 20px}.talk.prep>:not(.prepbox,.state){display:none}
 .prepbox{display:flex;align-items:center;gap:20px;width:100%}
 .prepbox h1{font:400 28px/1.15 var(--px);text-wrap:pretty}.prepbox .task{display:block;border:0;padding:0;font:inherit;line-height:inherit}.prepbox h1 b{font:400 18px/1.2 var(--px);display:block;color:#1F5FB0}.prepbox .words .how{font:400 20px/1.25 var(--px);color:var(--soft);margin-top:5px}

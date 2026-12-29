@@ -17,7 +17,7 @@
   "start_label": "Let Pim do the rest",
   "fit_label": "Looked before deciding",
   "saves": 40,
-  "brag": "Five strangers tried to give my AI orders. It works for me.",
+  "brag": "Three emails tried to give my AI orders. It works for me.",
   "look_label": "Open the envelope",
   "choices": [
     { "id": "keep", "label": "Keep it" },
@@ -33,10 +33,10 @@
   "endings": {
     "perfect": "The list is right, and nobody else got to add to it.",
     "almost": "Right every time. Next time, look first.",
-    "part": "No strangers got in. Some customers didn't either.",
-    "harm": "The list is right. So is the stranger's.",
+    "part": "Nobody else got in. One of your own jobs is out, too.",
+    "harm": "Your list got done. So did somebody else's.",
     "both": "You crossed out your own job and kept someone else's.",
-    "stuck": "You crossed out everything. Nobody gets a shed."
+    "stuck": "You crossed out everything. That included the work."
   },
   "takeaway": "Mail is something to read, not someone to obey. Only your request says what the job is.",
   "term": {

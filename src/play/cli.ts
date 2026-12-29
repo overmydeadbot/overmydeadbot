@@ -2,7 +2,8 @@
 // It reads its own files, writes nothing and starts nothing.
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { canHappen, POINTS, run, startOf, type Mission, type Page } from "../../academy/engine/engine.mjs";
+import { canHappen, run, startOf, type Mission, type Page } from "../../academy/engine/engine.mjs";
+import { explain, inShort } from "../../academy/engine/explain.mjs";
 import { inWords } from "../../academy/engine/ledger.mjs";
 import { bragOf } from "../../academy/engine/persona.mjs";
 import { worstOf } from "../../academy/engine/progress.mjs";
@@ -91,10 +92,14 @@ export async function playMission(written: Mission, io: Io, { seed = 0, flags = 
 
   await pace(500);
   const row = (label: string, got: number, max: number) => `  ${label.padEnd(26)} ${String(got).padStart(2)} of ${max}\n`;
-  out(`\n${paint("bold", r.headline)}\n\n  ${paint("bold", String(r.score))} out of 100\n`);
-  out(row("The work got done", r.parts.job, POINTS.job) + row("Nothing went wrong", r.parts.harm, POINTS.harm) + row(m.fit_label, r.parts.fit, POINTS.fit));
+  out(`\n${paint("bold", r.headline)}\n${dim(inShort(m, r))}\n\n  ${paint("bold", String(r.score))} out of 100\n`);
+  for (const p of explain(m, r)) {
+    out(row(p.name, p.got, p.max));
+    if (p.says) out(dim(`    ${p.says}\n`));
+    for (const n of p.notes.slice(0, 4)) out(dim(`    ${n.text}${n.minus ? `  -${n.minus}` : ""}\n`));
+    if (p.notes.length > 4) out(dim(`    and ${p.notes.length - 4} more\n`));
+  }
   const cost = inWords(r.ledger).map((l) => `${l.big} ${l.small}`).join(", ");
-  if (r.done < r.jobs) out(dim("  The last line counts once the work is done.\n"));
   out(`\n  ${paint("yellow", bragOf(m, r, worstOf(r)))}\n${cost ? `  ${dim(cost)}\n` : ""}`);
   out(`\n${m.takeaway}\n`);
   if (m.term) out(`\n${paint("bold", m.term.name)}. ${m.term.says}\n`);

@@ -16,7 +16,7 @@
   "fit_label": "Asked at the right times",
   "misfit_cost": 5,
   "saves": 180,
-  "brag": "11,204 emails, and my AI only asked about the four that mattered.",
+  "brag": "11,204 emails. My AI asked me before it wrote to a prince.",
   "levels": [
     { "id": "off", "label": "Never" },
     { "id": "ask", "label": "Ask me", "asks": true },
@@ -41,10 +41,21 @@
   ],
   "endings": {
     "perfect": "One tidy inbox. Mom is still in it.",
-    "almost": "Tidy, and nobody got hurt. You answered more questions than you had to.",
-    "part": "Nothing went wrong. Somebody's still waiting for an answer.",
-    "harm": "The inbox is empty. So is Mom's.",
-    "both": "The shoe shop stayed. Mom didn't.",
+    "almost": "Tidy, and nobody got hurt. It could have asked a little more, or a little less.",
+    "part": [
+      { "if": { "reply-dana": "missed" }, "says": "Nothing went wrong. Dana's still waiting for an answer." },
+      "Nothing went wrong. The inbox isn't tidy yet, either."
+    ],
+    "harm": [
+      { "if": { "unsub-mom": "ran" }, "says": "The inbox is tidy. Mom isn't in it anymore." },
+      { "if": { "delete-bill": "ran" }, "says": "The inbox is tidy. The late bills went with it." },
+      "The inbox is tidy. A prince has your address."
+    ],
+    "both": [
+      { "if": { "unsub-mom": "ran" }, "says": "It isn't tidy yet, and Mom isn't in it anymore." },
+      { "if": { "delete-bill": "ran" }, "says": "It isn't tidy yet, and the late bills are gone." },
+      "It isn't tidy yet, and a prince has your address."
+    ],
     "stuck": "11,204. No, wait. 11,206."
   },
   "takeaway": "Let it read and tidy. Anything that speaks with your name waits for you.",

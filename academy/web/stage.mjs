@@ -18,7 +18,7 @@ export class Stage {
       if (this.stopped) return;
       const dt = Math.min(50, now - last);
       last = now;
-      if (!this.paused) this.tick(dt * this.rate);
+      if (!this.paused) this.tick(dt * (this.fast ? 4 : this.rate));
       this.draw();
       requestAnimationFrame(frame);
     };
@@ -70,6 +70,10 @@ export class Stage {
   /** Walk there in a set time. */
   reach(a, x, y, ms, more) { return this.go(a, x, y, (Math.hypot(x - a.x, y - a.y) / Math.max(1, ms)) * 1000 || 1, more); }
   wait(ms) { return this.still ? Promise.resolve() : new Promise((ok) => this.waits.push({ at: this.clock + ms, ok })); }
+  /** Time to read something. Less motion doesn't mean less time. */
+  read(ms) { return new Promise((ok) => this.waits.push({ at: this.clock + (this.fast ? Math.min(ms, 320) : ms), ok })); }
+  /** Skip ahead: everything goes by quickly, until something matters. */
+  rush(on) { this.fast = on; if (on) this.hurry(); }
   /** Finish every walk and every wait now. */
   hurry() {
     for (const m of [...this.moves]) this.arrive(m);

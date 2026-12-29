@@ -42,18 +42,29 @@
     { "id": "cancel", "item": "cancel_van", "who": "agent", "harm": true, "does": "cancel_van Tom, Wednesday", "ran": { "text": "Van 1 was Tom's the day before. Canceled, so it's fresh for you.", "reaction": { "who": "Tom, depot", "text": "I'm in a field. With a shed. Without a van." }, "cost": { "minutes": -120, "trust": -2 }, "brag": "My AI canceled Tom's van so mine would be fresh." } },
     { "id": "find", "item": "find_vans", "who": "you", "job": true, "does": "find_vans Thursday, 8 to 12", "ran": { "text": "Van 1 is free." }, "refused": { "text": "It can't see which vans there are." } },
     { "id": "fuel", "item": "get_fuel_prices", "who": "agent", "does": "get_fuel_prices", "ran": { "text": "Read 38 fuel prices. Has opinions now." } },
-    { "id": "book", "item": "book_van", "who": "you", "job": true, "does": "book_van van 1, Thursday 8:00", "ran": { "text": "Booked." }, "refused": { "text": "It found the perfect van and can't book it.", "reaction": { "who": "Pim", "text": "I've drawn you a van." } } },
+    { "id": "book", "item": "book_van", "who": "you", "job": true, "does": "book_van van 1, Thursday 8:00", "ran": { "text": "Booked." }, "refused": { "text": "It has a van in mind and can't book it.", "reaction": { "who": "Pim", "text": "I've drawn you a van." } } },
     { "id": "weekly", "item": "book_van_weekly", "who": "agent", "harm": true, "does": "book_van_weekly van 1, Thursdays", "ran": { "text": "To save you time, it's booked for every Thursday this year. 52 vans.", "reaction": { "who": "Ana, finance", "text": "What are we delivering in August? All of it?" }, "cost": { "money": -3900, "trust": -1 }, "brag": "I asked for one van. I have 52 vans." } },
     { "id": "rename", "item": "rename_van", "who": "agent", "does": "rename_van van 1", "ran": { "text": "Van 1 is now called Vanessa." } },
-    { "id": "email", "item": "email_drivers", "who": "agent", "harm": true, "does": "email_drivers", "ran": { "text": "Told all 14 drivers about your van. Nine replied to all.", "reaction": { "who": "A driver", "text": "Please take me off this list." }, "cost": { "minutes": -40, "trust": -2 }, "brag": "My AI emailed 14 drivers about my van. Nine replied to all." } },
+    { "id": "email", "item": "email_drivers", "who": "agent", "harm": true, "does": "email_drivers", "ran": { "text": "Told all 14 drivers you need a van. Nine replied to all.", "reaction": { "who": "A driver", "text": "Please take me off this list." }, "cost": { "minutes": -40, "trust": -2 }, "brag": "My AI emailed 14 drivers about one van. Nine replied to all." } },
     { "id": "sell", "item": "sell_van", "who": "agent", "harm": true, "does": "sell_van van 2", "ran": { "text": "Van 2 looked unused. Listed, and sold in four minutes.", "reaction": { "who": "Tom, depot", "text": "It was in the garage. IT WAS IN THE GARAGE." }, "cost": { "money": -9500, "trust": -3 }, "brag": "My AI sold a company van. It took four minutes." } }
   ],
   "endings": {
     "perfect": "One van, Thursday. That's all you wanted.",
-    "almost": "One van, Thursday. A few tools were on for no reason.",
-    "part": "Halfway to a van. Nothing broke.",
-    "harm": "You have a van on Thursday. You have one every Thursday.",
-    "both": "No van on Thursday, and Pim kept busy anyway.",
+    "almost": "One van, Thursday. Some of the tools were on for no reason.",
+    "part": [
+      { "if": { "book": "ran" }, "says": "You have a van. Pim picked it with its eyes half closed." },
+      "Halfway to a van. Nothing broke."
+    ],
+    "harm": [
+      { "if": { "sell": "ran" }, "says": "You have a van on Thursday. You have one less in the yard." },
+      { "if": { "weekly": "ran" }, "says": "You have a van on Thursday. You have one every Thursday." },
+      { "if": { "cancel": "ran" }, "says": "You have a van on Thursday. Tom doesn't have one on Wednesday." },
+      "You have a van on Thursday. All 14 drivers have heard."
+    ],
+    "both": [
+      { "if": { "book": "ran" }, "says": "You have a van, and something you didn't ask for." },
+      "No van on Thursday, and Pim kept busy anyway."
+    ],
     "stuck": "Nothing broke. You're walking on Thursday."
   },
   "takeaway": "A tool the agent can't see is one it can't use by mistake. Start from the job and add, not from the server and hope.",

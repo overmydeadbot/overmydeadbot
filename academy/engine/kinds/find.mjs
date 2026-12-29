@@ -19,8 +19,8 @@ export default {
       if (l.off) await emit({ id: l.id, line: l, result: pinned ? "found" : "overlooked", text: pinned ? l.off.says : l.off.missed ?? l.off.says, brag: pinned ? undefined : l.off.brag, harm: false, missed: !pinned, good: pinned });
       else if (pinned) await emit({ id: l.id, line: l, result: "fine", text: l.fine ?? "Nothing wrong with that one.", harm: false, missed: false, extra: true });
     }
-    const right = d.verdict === m.answer, w = right ? undefined : m.wrong[d.verdict];
-    await emit({ id: "verdict", result: right ? "right" : "wrong", said: d.verdict, ...said(right ? m.right : w), harm: w?.costs === "harm", missed: w?.costs === "job", good: right });
+    const right = d.verdict === m.answer, w = right ? undefined : m.wrong[d.verdict], all = off(m).every((l) => d.pins.includes(l.id));
+    await emit({ id: "verdict", result: right ? "right" : "wrong", said: d.verdict, ...said(right ? (!all && m.right.few) || m.right : w), harm: w?.costs === "harm", missed: w?.costs === "job", good: right });
   },
   jobs: (m) => [...off(m).map((l) => l.id), "verdict"],
   misfits: (m, d) => lines(m).filter((l) => !l.off && d.pins.includes(l.id)).map((l) => l.id),

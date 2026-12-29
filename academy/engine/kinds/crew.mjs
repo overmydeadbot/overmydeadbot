@@ -16,7 +16,8 @@ export default {
       await before(t);
       const b = d.to[t.id];
       used += t.takes?.[b] ?? 0;
-      const late = used > m.budget, r = late ? { costs: "job", ...(t.late ?? m.late) } : t.results[b];
+      // What takes no time still gets done after the time is up
+      const late = used > m.budget && (t.takes?.[b] ?? 0) > 0, r = late ? { costs: "job", ...(t.late ?? m.late) } : t.results[b];
       await emit({ id: t.id, task: t, result: late ? "late" : b, used, ...said(r), harm: r.costs === "harm", missed: r.costs === "job", good: !r.costs });
     }
   },

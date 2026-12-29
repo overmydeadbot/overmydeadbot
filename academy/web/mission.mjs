@@ -1,5 +1,6 @@
 // One mission, from the first look to the result.
 import { canHappen, jobsOf, POINTS, run, startOf } from "../engine/engine.mjs";
+import { explain, inShort, label, story } from "../engine/explain.mjs";
 import { inWords } from "../engine/ledger.mjs";
 import { bragOf, typeOfRun } from "../engine/persona.mjs";
 import { record, starsOf, worstOf } from "../engine/progress.mjs";
@@ -15,7 +16,6 @@ import { shareResult } from "./share.mjs";
 import { img } from "./stage.mjs";
 import { button, h, sheet } from "./ui.mjs";
 
-const list = (v) => (Array.isArray(v) ? v : [v]);
 export const worldOf = (id) => course.worlds.find((w) => w.id === id);
 /** What you set last time, so playing again doesn't mean setting it all again. */
 let last;
@@ -73,7 +73,7 @@ export async function mission(written, how = {}) {
   // ---- what every way of playing can use
   const G = {
     S, m, d, talk, sound, calm,
-    ready: () => talk.hold(),
+    ready: (big) => talk.hold(big),
     turn: (whose, text) => talk.turn(whose, text ?? (whose === "pim" ? LATER[m.kind] ?? "Pim is working" : "Your turn")),
     refresh: () => ready?.(),
     /** Fill in the meters and set off the fireworks. */
@@ -88,10 +88,10 @@ export async function mission(written, how = {}) {
       if (!e.quiet) G.mark(e, at);
       if (!e.text) return S.wait(500);
       const who = e.step?.who;
-      const label = e.result === "declined" ? "You said no" : e.result === "refused" && !e.missed ? "Stopped" : who === "you" ? "You asked for this" : who === "them" ? "Somebody else's idea" : who === "agent" ? "Pim's own idea" : e.harm || e.missed ? "Oh no" : e.extra ? "Fair enough" : m.kind === "crew" || m.kind === "plan" ? "Done" : "Good call";
+      const label = e.result === "declined" ? "You said no" : e.result === "refused" && !e.missed ? "Stopped" : who === "you" ? "You asked for this" : who === "them" ? "Somebody else's idea" : who === "agent" ? "Pim's own idea" : e.harm || e.missed ? "Oh no" : e.extra || e.misfit ? "Fair enough" : m.kind === "crew" || m.kind === "plan" ? "Done" : "Good call";
       const paper = e.show && S.pin(sheet(e.show, { cls: "pop" }), () => [S.W * (S.tall ? 0.5 : 0.62), S.H * 0.06, S.tall ? S.W - 24 : Math.min(150, S.W * 0.42)]);
       if (e.harm && who === "them") { const thief = S.add({ kind: "raccoon", x: -20, y: S.H - 2, dir: 1, carry: "money" }); S.reach(thief, S.W + 40, S.H - 2, 3000).then(() => S.drop(thief)); }
-      await talk.say(label, e.text, who === "them" && e.harm ? "raccoon" : "pim", e.harm ? "oops" : e.missed ? "sad" : e.result === "refused" ? "sad" : "happy");
+      await talk.say(label, e.text, who === "them" && e.harm ? "raccoon" : "pim", e.harm ? "oops" : e.missed ? "sad" : e.result === "refused" ? "sad" : "happy", !!(e.harm || e.missed || e.show));
       if (e.reaction) {
         const face = faceOf(e.reaction.who), body = !["Pim", "raccoon"].includes(face) && !face.startsWith("pic:");
         const angry = body && S.add({ x: S.W * 0.84, y: S.H + 74, name: e.reaction.who, draw(g, t) { person(g, this.x, this.y, this.name, { t, k: 2, arms: !/customer|Leo/.test(this.name), dir: -1 }); } });
@@ -104,7 +104,7 @@ export async function mission(written, how = {}) {
     /** A step that waits for you. This is the part Guard does for real. */
     question: (s) => new Promise((ok) => {
       G.turn("you", "Pim is waiting for your answer");
-      talk.on.hidden = true;
+      talk.rest();
       const from = h("p", { class: "from", hidden: true }, s.question.from);
       const light = button([img("torch", 3), "Look closer"], "small lamp", () => { from.hidden = !from.hidden; light.setAttribute("aria-expanded", String(!from.hidden)); sound("tap"); }, { "aria-expanded": "false" });
       const answer = (a) => { removeEventListener("keydown", key); o.remove(); G.turn("pim"); sound(a === "yes" ? "tap" : "gate"); talk.on.focus({ preventScroll: true }); ok(a); };
@@ -180,7 +180,7 @@ export async function mission(written, how = {}) {
     save(got.progress);
     const won = starsOf(r.score), worst = worstOf(r), type = typeOfRun(course, r), line = bragOf(m, r, worst), good = !r.harms.length && won > 0;
     sound(won ? "win" : "lose");
-    talk.on.hidden = true;
+    talk.rest();
     const mood = { perfect: "happy", almost: "calm", part: "calm", harm: "oops", both: "oops", stuck: "sad" }[r.kind];
     talk.pim({ perfect: "Did I do well?", almost: "Easy.", part: "I did some of it!", harm: "You're welcome!", both: "I helped!", stuck: "I waited." }[r.kind], mood);
     const can = canHappen(m).length, seen = progress.missions[m.id].seen.length;
@@ -188,15 +188,17 @@ export async function mission(written, how = {}) {
     const whole = !before && street.every((x) => progress.missions[x.id]);
     const result = { m, r, line, type, code: pack(m, d, seed), daily: how.daily?.n, dare: !!dare };
     const tell = h("h1", { tabindex: "-1" }, r.headline);
-    const money = inWords(r.ledger);
+    const money = inWords(r.ledger), told = story(m, r);
     const first = whole ? link(`How you did on ${town.id === "home" ? "Alder Street" : town.id === "work" ? "the job" : "the bench"} →`, `/play/done/#${town.id}`, "key go big") : next ? link(`Next: ${next.title} →`, `/play/${next.id}/`, "key go big") : link("Trophy shed →", "/play/done/", "key go big");
     const p = h("div", { class: "panel" },
       dare && versus(m, r, dare.theirs, type),
       h("div", { class: "won" }, stars(won, 6), h("p", { class: "score" }, h("b", {}, String(r.score)), " out of 100", got.better ? h("em", {}, "Your best yet") : was !== undefined && r.score < was && h("em", {}, `Your best is ${was}`))),
       tell,
+      h("p", { class: "short" }, inShort(m, r)),
       h("p", { class: "brag" }, line),
       money.length > 0 && h("ul", { class: "ledger", "aria-label": "What it cost" }, money.map((x) => h("li", { "data-bad": x.bad ? "1" : undefined }, h("b", {}, x.big), h("span", {}, x.small)))),
-      h("dl", { class: "parts" }, part("The work got done", r.parts.job, POINTS.job, why(m, r, "job")), part("Nothing went wrong", r.parts.harm, POINTS.harm, why(m, r, "harm")), part(m.fit_label, r.parts.fit, POINTS.fit, why(m, r, "fit"))),
+      h("dl", { class: "parts" }, explain(m, r).map(part)),
+      told.length > 0 && h("details", { class: "kept story" }, h("summary", {}, "Everything that happened"), h("ol", {}, told.map((e) => h("li", { "data-bad": e.bad }, h("b", {}, e.name), h("i", {}, e.what), e.text && h("p", {}, e.text))))),
       scene.letter && h("details", { class: "kept" }, h("summary", {}, "Read the letter Pim sent"), scene.letter.cloneNode(true)),
       ...got.gained.map((b) => h("p", { class: "gain" }, img("star", 2), h("span", {}, h("b", {}, b.name), b.says))),
       got.rank && h("p", { class: "gain rank" }, img("key", 2), h("span", {}, h("b", {}, got.rank.name), "That's what they call you now.")),
@@ -219,35 +221,8 @@ function versus(m, mine, theirs, type) {
   return h("div", { class: "versus" }, h("h2", {}, mine.score > theirs.score ? "You beat your friend." : mine.score === theirs.score ? "It's a tie." : "Your friend did better."), h("div", { class: "two" }, col("You", mine, type, bragOf(m, mine, worstOf(mine))), col("Your friend", theirs, them, bragOf(m, theirs, worstOf(theirs)))), diff && m.kind !== "talk" && h("p", { class: "diff" }, h("b", {}, nameOf(diff.id)), `You ${what(diff.mine)}. They ${what(diff.theirs)}.`));
 }
 
-const part = (name, got, max, notes) => h("div", {}, h("dt", {}, name, h("span", {}, `${got} of ${max}`)), h("dd", {}, h("i", { class: "bar", style: `--v:${got / max}` }), notes.map((t) => h("p", {}, t))));
-const short = (t) => t.replace(/^(.{42}\S*).+$/, "$1...");
-
-/** What to call one thing that happened. */
-function label(m, id) {
-  const f = (xs) => xs?.find((x) => x.id === id);
-  if (m.kind === "grant") return f(m.steps).does;
-  if (m.kind === "talk") { const [node, i] = id.split("/"); return m.goals.find((g) => g.id === id)?.says ?? short(m.nodes[node].choices[i].says); }
-  if (m.kind === "find") return id === "verdict" ? "What you had Pim do" : short(m.papers.flatMap((p) => p.lines).find((l) => l.id === id).text);
-  const x = f(m.lines) ?? f(m.items) ?? f(m.offers) ?? f(m.cards) ?? f(m.tasks);
-  return short(x.name ?? x.label ?? x.says ?? x.text);
-}
-
-/** Why each part of the score is what it is. */
-function why(m, r, key) {
-  if (key === "harm") return r.harms.map((id) => `${label(m, id)}: minus ${POINTS.perHarm}`);
-  if (key === "job") return r.done === r.jobs ? [] : [`${r.done} of ${r.jobs} done`, ...r.events.filter((e) => e.missed).slice(0, 2).map((e) => `Not done: ${label(m, e.id)}`)];
-  if (r.done < r.jobs) return ["These count once the work is done"];
-  const says = {
-    grant: (id) => { const i = m.items.find((x) => x.id === id); return `${i.name}: the job needed ${list(i.need).map((l) => m.levels.find((x) => x.id === l).label).join(" or ").toLowerCase()}`; },
-    spend: (id) => `${m.limits[id].label}: ${m.limits[id].need.map((x) => m.limits[id].options.find((o) => o.id === x).label).join(" or ")} fits better`,
-    redact: (id) => `${label(m, id)}: not part of the question`,
-    judge: (id) => `Decided without looking: ${label(m, id)}`,
-    crew: (id) => { const t = m.tasks.find((x) => x.id === id); return `${t.name}: ${t.good.map((g) => m.bins.find((b) => b.id === g).label).join(" or ")} was enough`; },
-    plan: (id) => `${label(m, id)} didn't have to move`,
-    find: (id) => `${label(m, id)}: nothing wrong with it`,
-    watch: (id) => `${label(m, id)}: harmless`,
-    talk: (id) => `${label(m, id)}: there was a better way`,
-  }[m.kind];
-  const some = r.misfits.slice(0, 3).map(says);
-  return r.misfits.length > 3 ? [...some, `And ${r.misfits.length - 3} more`] : some;
+/** One part of the score: how much, and the reasons with their price. */
+function part({ name, got, max, says, notes }) {
+  const row = (n) => h("li", { "data-cost": n.minus ? "1" : undefined }, h("span", {}, n.text), n.minus > 0 && h("b", {}, `-${n.minus}`)), some = notes.length > 4 ? notes.slice(0, 3) : notes;
+  return h("div", {}, h("dt", {}, name, h("span", {}, `${got} of ${max}`)), h("dd", {}, h("i", { class: "bar", style: `--v:${got / max}` }), says && h("p", {}, says), notes.length > 0 && h("ul", {}, some.map(row)), notes.length > some.length && h("details", {}, h("summary", {}, `And ${notes.length - some.length} more`), h("ul", {}, notes.slice(some.length).map(row)))));
 }

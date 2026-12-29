@@ -44,7 +44,7 @@ function memorable(lasts) {
   const jobs = jobsOf(m).length;
   const lines = (x) => (!x || typeof x !== "object" ? [] : Object.entries(x).flatMap(([k, v]) => (k === "brag" ? [v] : lines(v))));
   const [node, i] = l.worst?.split("/") ?? [], hit = l.worst && (i !== undefined ? m.nodes?.[node]?.choices[i] : l.worst === "verdict" ? m.wrong : find({ ...m, brag: undefined }));
-  return { m, line: lines(hit)[0] ?? (l.kind === "perfect" ? m.brag : bragOf(m, { ...l, done: Math.round((l.parts.job / POINTS.job) * jobs), jobs, harms: Array(Math.round((POINTS.harm - l.parts.harm) / POINTS.perHarm)).fill("") })) };
+  return { m, line: l.brag ?? lines(hit)[0] ?? (l.kind === "perfect" ? m.brag : bragOf(m, { ...l, done: Math.round((l.parts.job / POINTS.job) * jobs), jobs, harms: Array(Math.round((POINTS.harm - l.parts.harm) / POINTS.perHarm)).fill("") })) };
 }
 export function trophies() {
   const at = course.worlds.find((w) => `#${w.id}` === location.hash), ms = at ? missions.filter((m) => m.world === at.id) : missions, s = summary(progress, course, ms);

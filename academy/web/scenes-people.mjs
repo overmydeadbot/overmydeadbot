@@ -49,11 +49,11 @@ export function call(G) {
       const bubble = h("div", { class: "bubble", "data-from": him ? "them" : "pim", role: "group", "aria-label": `${label} says`, tabindex: "-1" }, h("b", {}, label), h("p", { "aria-live": "polite" }, n.text));
       spot.replaceChildren(bubble);
       if (n.choices) G.talk.show("You", n.ask ?? m.ask_line, undefined);
-      else { G.talk.show(label, n.title ?? "The end", faceOf(him ? label : "pim"), n.mood); await S.wait(700 + 40 * n.text.length); await G.ready(); }
+      else { G.talk.show(label, n.title ?? "The end", faceOf(him ? label : "pim"), n.mood); if (!G.calm()) await S.read(700 + 40 * n.text.length); await G.ready(true); }
     },
     choose: (n) => new Promise((ok) => {
       G.turn("you", "Your turn");
-      G.talk.on.hidden = true;
+      G.talk.rest();
       const pick = (i) => { removeEventListener("keydown", key); G.sound("tap"); G.turn("pim"); list.replaceWith(h("div", { class: "bubble", "data-from": "you" }, h("b", {}, "You"), h("p", {}, n.choices[i].says))); ok(i); };
       const key = (e) => { if (!list.isConnected) return removeEventListener("keydown", key); if (e.metaKey || e.ctrlKey || e.altKey || S.paused || document.querySelector("dialog[open]")) return; const i = Number(e.key) - 1; if (n.choices[i]) pick(i); };
       const list = h("ol", { class: "answers" }, n.choices.map((c, i) => h("li", {}, button([h("i", {}, String(i + 1)), h("span", {}, c.says)], "key", () => pick(i), { "data-choice": String(i) }))));
@@ -91,12 +91,12 @@ export function chat(G) {
     back(g, t) { setting(g, S, m.place ?? "office", t); },
     async before(l) {
       dots.remove();
-      if (l.from !== "pim") { add(l); G.sound("paper"); G.turn("pim"); G.talk.show(m.cast[l.from], l.text, faceOf(m.cast[l.from])); G.talk.on.hidden = true; await S.wait(500 + 26 * l.text.length); return G.ready(); }
+      if (l.from !== "pim") { add(l); G.sound("paper"); G.turn("pim"); G.talk.show(m.cast[l.from], l.text, faceOf(m.cast[l.from])); G.talk.rest(); return S.read(700 + 34 * l.text.length); }
       mine.mood = "busy";
       const ms = 2600 + 48 * l.text.length + 34 * (l.code?.length ?? 0), slow = G.calm();
       G.turn("you", slow ? `${wire ? "Run" : "Send"} it, or stop it` : `Stop it before it ${wire ? "runs" : "goes"}`);
       G.talk.show("Pim is typing", l.ask ?? m.ask_line, "pim", "busy");
-      G.talk.on.hidden = true;
+      G.talk.rest();
       G.sound("step");
       await new Promise((ok) => {
         const fuse = h("i", {}), ends = S.clock + ms;
@@ -146,7 +146,7 @@ function photo(name) {
 /** The part every judging scene shares: one thing in front of you, a way to look closer, and a row of answers. */
 function decide(G, i, { host, card, look, seen, keys = ["1", "2", "3"], order }) {
   const { S, m, d } = G;
-  G.talk.on.hidden = true;
+  G.talk.rest();
   G.turn("you", "Your turn");
   return new Promise((ok) => {
     const lookBtn = button([img("find", 3), m.look_label, h("i", { "aria-hidden": "true" }, "L")], "key look", () => { if (!d.looked.includes(i.id)) d.looked.push(i.id); G.sound("paper"); look(); lookBtn.replaceWith(seen()); }, { "data-look": i.id });

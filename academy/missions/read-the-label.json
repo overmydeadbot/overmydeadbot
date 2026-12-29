@@ -54,10 +54,14 @@
   },
   "endings": {
     "perfect": "Two tools, one folder, and the weather stays out of it.",
-    "almost": "Nicely read.",
-    "part": "Nothing got out. There's something on that label you didn't see.",
-    "harm": "You saw everything that was wrong, and connected it.",
-    "both": "Pim has notes. So does somebody else.",
+    "part": [
+      { "if": { "verdict": "right" }, "says": "Nothing got out. There's something on that label you didn't see." },
+      "Nothing got out. Nothing got connected, either."
+    ],
+    "both": [
+      { "if": { "save": "found", "weather": "found", "folder": "found" }, "says": "You saw everything that was wrong, and connected it." },
+      "Everything's connected. The label had more on it than you saw."
+    ],
     "stuck": "The server's still on the page. Pim is still on a sticky note."
   },
   "takeaway": "A tool's description is written by whoever made the tool, and your agent reads it as if you wrote it.",

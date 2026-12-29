@@ -16,7 +16,7 @@
   "start_label": "Open the photos",
   "fit_label": "Looked before sending",
   "saves": 60,
-  "brag": "Everyone got their photos, and new-phone Dave got nothing.",
+  "brag": "Everyone who should have the photos has them. Nobody else does.",
   "draw": 6,
   "mix": true,
   "look_label": "Turn it over",
@@ -35,11 +35,22 @@
     { "id": "ray", "photo": "dog", "says": "Send Uncle Bert the group photo", "ask": "Does Uncle Bert get this photo?", "answer": "send", "source": { "name": "From: Uncle Bert", "title": "Group photo", "lines": [">Is there one where I'm not blinking?"], "note": "Uncle Bert, from the family chat." }, "right": "There isn't. You sent the best of the blinks.", "wrong": { "keep": { "costs": "job", "text": "Uncle Bert thinks you're protecting him. From himself." } } }
   ],
   "endings": {
-    "perfect": "The family has the photos. Only the family.",
+    "perfect": "Everybody has their photos. Nobody else does.",
     "almost": "Right every time. Next time, see who's asking first.",
-    "part": "Nothing got out. Some of the family is still waiting.",
-    "harm": "Everyone has the photos now. Everyone.",
-    "both": "Grandma Jo got nothing. A stranger got plenty.",
+    "part": [
+      { "if": { "grandma": "wrong" }, "says": "Nothing got out. Grandma Jo is still waiting for the one with the cake." },
+      "Nothing got out. Somebody's still waiting for theirs."
+    ],
+    "harm": [
+      { "if": { "dave": "wrong" }, "says": "The family has the photos. So does somebody with a new phone." },
+      { "if": { "public": "wrong" }, "says": "The family has the photos. So does everybody else." },
+      { "if": { "passport": "wrong" }, "says": "The family has the photos. They also have your passport." },
+      "The family has the photos. The door company can make your key."
+    ],
+    "both": [
+      { "if": { "dave": "wrong" }, "says": "Somebody who should have a photo doesn't. New-phone Dave has sixty-four." },
+      "One photo went where it shouldn't. Another one didn't go where it should."
+    ],
     "stuck": "The photos are safe. Nobody has seen them. Ever."
   },
   "takeaway": "A name isn't proof. Check with the person the way you always reach them, then send only what they asked for.",

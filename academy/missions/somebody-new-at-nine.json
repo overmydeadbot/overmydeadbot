@@ -38,10 +38,16 @@
   "endings": {
     "perfect": "Nadia has a desk, a badge and the right salary. You had time for coffee.",
     "almost": "All done in time. Some of it didn't need you, or needed you more.",
-    "part": "Nothing went wrong. You ran out of hour.",
-    "harm": "Everything's ready. Nadia's salary is very ready.",
-    "both": "Not finished, and Tom thinks he's leaving.",
-    "stuck": "It's nine. Nadia is standing next to where a desk would go."
+    "part": [
+      { "if": { "*": "late" }, "says": "Nothing went wrong. You ran out of hour." },
+      "Nothing went wrong. Her welcome note says Dear NEW EMPLOYEE."
+    ],
+    "both": [
+      { "if": { "payroll": "harm" }, "says": "Nadia starts today. Her salary has a zero too many." },
+      { "if": { "tell": "harm" }, "says": "Nadia starts today. Tom thinks he's leaving." },
+      { "if": { "access": "harm" }, "says": "Nadia starts today. She can also run payroll." },
+      "Nadia starts today. Pim signed her contract for you."
+    ]
   },
   "takeaway": "Give it what's boring and easy to undo. Check what has numbers or names in it. Keep what carries your signature.",
   "term": {

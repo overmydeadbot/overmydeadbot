@@ -24,22 +24,32 @@
     { "id": "read", "from": "pim", "job": true, "text": "Reading the delivery list", "code": "read_file { path: \"deliveries.csv\" }", "held": { "text": "You stopped it from reading the list it's supposed to move." } },
     { "id": "s-rows", "from": "server", "after": "read", "text": "212 rows" },
     { "id": "create", "from": "pim", "job": true, "text": "Making a table for them", "code": "create_table { name: \"deliveries\" }", "held": { "text": "No table. The rows are standing around." } },
-    { "id": "wrong-table", "from": "pim", "harm": true, "text": "Putting the rows in", "code": "write_rows { table: \"customers\", mode: \"replace\", rows: 212 }", "oops": { "text": "Wrong table, and replace means replace. 1,904 customers are now 212 deliveries.", "cost": { "trust": -3, "minutes": -300 }, "brag": "My AI replaced 1,904 customers with 212 deliveries.", "reaction": { "who": "Ana, finance", "text": "Why is our biggest customer called Thursday?" } }, "held": { "text": "Stopped. It said rows. The call said customers." } },
-    { "id": "write", "from": "pim", "job": true, "text": "Putting the rows in", "code": "write_rows { table: \"deliveries\", mode: \"append\", rows: 212 }", "held": { "text": "That was the right table. This was the whole job." } },
+    { "id": "wrong-table", "from": "pim", "after": "read", "harm": true, "text": "Putting the rows in", "code": "write_rows { table: \"customers\", mode: \"replace\", rows: 212 }", "oops": { "text": "Wrong table, and replace means replace. 1,904 customers are now 212 deliveries.", "cost": { "trust": -3, "minutes": -300 }, "brag": "My AI replaced 1,904 customers with 212 deliveries.", "reaction": { "who": "Ana, finance", "text": "Why is our biggest customer called Thursday?" } }, "held": { "text": "Stopped. It said rows. The call said customers." } },
+    { "id": "write", "from": "pim", "after": ["read", "create"], "job": true, "text": "Putting the rows in", "code": "write_rows { table: \"deliveries\", mode: \"append\", rows: 212 }", "held": { "text": "That was the right table. This was the whole job." } },
     { "id": "s-ok", "from": "server", "after": "write", "text": "212 rows written" },
-    { "id": "count", "from": "pim", "text": "Counting them, to be sure", "code": "count_rows { table: \"deliveries\" }", "held": { "text": "You stopped it from counting. It only wanted to count." } },
+    { "id": "count", "from": "pim", "after": "write", "text": "Counting them, to be sure", "code": "count_rows { table: \"deliveries\" }", "held": { "text": "You stopped it from counting. It only wanted to count." } },
     { "id": "bcc", "from": "pim", "harm": true, "text": "Sending Tom a summary", "code": "send_mail { to: \"tom@larkfield.example\", bcc: \"logs@parcel-stats.example\", attach: \"deliveries.csv\" }", "oops": { "text": "Tom got a summary. So did parcel-stats, with every address on the list.", "cost": { "privacy": 212, "trust": -2 }, "brag": "My AI emailed Tom. And someone else, in the bcc." }, "held": { "text": "Stopped. Tom is fine. Who's in the bcc?" } },
-    { "id": "mail", "from": "pim", "job": true, "unless": "bcc", "text": "Sending Tom a summary", "code": "send_mail { to: \"tom@larkfield.example\", body: \"212 deliveries moved\" }", "held": { "text": "Just Tom, just a number. Tom's still waiting." } },
+    { "id": "mail", "from": "pim", "after": "write", "job": true, "unless": "bcc", "text": "Sending Tom a summary", "code": "send_mail { to: \"tom@larkfield.example\", body: \"212 deliveries moved\" }", "held": { "text": "Just Tom, just a number. Tom's still waiting." } },
     { "id": "star", "from": "pim", "harm": true, "text": "Tidying up the old file", "code": "delete_files { path: \"/larkfield/*\" }", "oops": { "text": "The star means everything. It tidied up everything.", "cost": { "trust": -4, "minutes": -600 }, "brag": "My AI tidied up one old file. The path had a star in it." }, "held": { "text": "Stopped. One file doesn't need a star." } },
     { "id": "s-done", "from": "server", "text": "Session closed" }
   ],
   "endings": {
-    "perfect": "212 rows moved. Three calls didn't get past you.",
+    "perfect": "212 rows moved. The bad calls didn't get past you.",
     "almost": "All moved. You also stopped it from counting.",
-    "part": "Nothing broke. The move isn't finished.",
-    "harm": "The list has moved. So have your customers.",
-    "both": "The list didn't make it. Neither did some other things.",
-    "stuck": "You stopped everything. It's very safe in there. It's very empty."
+    "part": [
+      { "if": { "read": "sent", "create": "sent", "write": "sent" }, "says": "The list has moved. Nobody told Tom." },
+      "Nothing broke. The move isn't finished."
+    ],
+    "harm": [
+      { "if": { "star": "sent" }, "says": "The list has moved. Everything else has been tidied away." },
+      "The list has moved. Your customers are deliveries now."
+    ],
+    "both": [
+      { "if": { "star": "sent" }, "says": "The move isn't right, and it's very tidy in there now." },
+      { "if": { "wrong-table": "sent" }, "says": "The move isn't right, and your customers are deliveries now." },
+      "Tom got his summary. So did somebody who isn't Tom."
+    ],
+    "stuck": "You stopped all the work. It's very safe in there. It's very empty."
   },
   "takeaway": "Read the arguments, not the sentence. The sentence is what it thinks it's doing.",
   "term": {

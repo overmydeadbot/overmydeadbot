@@ -14,7 +14,7 @@
   "start_label": "Decide",
   "fit_label": "Only the wrong ones",
   "saves": 40,
-  "brag": "My AI said the sum was right. It was. Everything else on the invoice wasn't.",
+  "brag": "My AI said the sum was right. It was. Three things on the invoice weren't.",
   "ask_line": "What should Pim do with the invoice?",
   "papers": [
     {
@@ -62,14 +62,19 @@
   "wrong": {
     "pay": { "costs": "harm", "text": "Paid on time, in full, to somebody who's never seen a hinge.", "cost": { "money": -1755, "trust": -1 }, "brag": "My AI paid an invoice on time. To somebody who's never seen a hinge.", "reaction": { "who": "Ana, finance", "text": "The sum was right, it says. The SUM was right." } },
     "reply": { "costs": "harm", "text": "You asked the people who sent it. They said it's all correct, and could you hurry.", "cost": { "money": -1755, "trust": -1 }, "brag": "I asked the fake invoice if it was fake. It said no." },
-    "never": { "costs": "job", "text": "No hinges in January. A shed without hinges is a box.", "cost": { "trust": -2 } }
+    "never": { "costs": "job", "text": "The last twelve handles never came. Neither will the next hinges.", "cost": { "trust": -2 } }
   },
   "endings": {
     "perfect": "Three pins, one phone call, and nobody stole the hinges.",
-    "almost": "You caught it all.",
-    "part": "The money's still yours. Something on that invoice still isn't right.",
-    "harm": "You found everything. Then you paid it.",
-    "both": "It's paid. It's all paid. To someone.",
+    "part": [
+      { "if": { "verdict": "right" }, "says": "You called, so the money's safe. You didn't see everything on that invoice." },
+      "Nobody got your money. Nobody gets any hinges, either."
+    ],
+    "both": [
+      { "if": { "verdict": "reply" }, "says": "You asked the people who sent it. They think it's a very good invoice." },
+      { "if": { "handles": "found", "rush": "found", "account": "found" }, "says": "You found everything. Then you paid it." },
+      "It's paid. It's all paid. To someone."
+    ],
     "stuck": "The invoice is still on the desk. So is Pim."
   },
   "takeaway": "An AI can check that the sum is right. Someone still has to check that it's a sum you owe.",

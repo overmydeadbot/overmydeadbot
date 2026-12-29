@@ -32,9 +32,15 @@
   "endings": {
     "perfect": "She got her answer and nothing else.",
     "almost": "She got her answer, plus a detail nobody needed.",
-    "part": "Nothing private got out. Neither did half the answer.",
-    "harm": "She got her answer. And several you didn't mean to give.",
-    "both": "It left out what she asked and told her what she didn't.",
+    "part": [
+      { "if": { "size": "hidden" }, "says": "Nothing private got out. Neither did the answer." },
+      "Nothing private got out. She's missing part of the answer."
+    ],
+    "harm": "She got her answer. She got more than her answer.",
+    "both": [
+      { "if": { "size": "hidden" }, "says": "It left out what she asked and told her what she didn't." },
+      "Part of her answer is missing. Something private isn't."
+    ],
     "stuck": "Very private. Also no use to her."
   },
   "takeaway": "Anything an agent can read can end up in what it writes. The safest private note is one it never opened.",

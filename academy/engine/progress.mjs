@@ -6,7 +6,8 @@ import { metricsOf, typeFor } from "./persona.mjs";
 import { varies } from "./seed.mjs";
 
 export const VERSION = 1;
-export const PACES = ["lively", "slow", "mine"];
+// lively and slow move on by themselves. mine stops when it matters, step stops after everything
+export const PACES = ["lively", "slow", "mine", "step"];
 export const COUNTS = ["cards", "copies", "shares", "opened", "finished"];
 const KINDS = ["perfect", "almost", "part", "harm", "both", "stuck"], LEANS = ["over", "under", "blind", "asked", "yes"];
 export const empty = () => ({ v: VERSION, missions: {}, badges: {}, sound: false, pace: "lively", still: false, big: false, name: "", hat: 0, night: 0, workshop: [], flags: {}, days: {}, dares: 0, counts: Object.fromEntries(COUNTS.map((k) => [k, 0])) });
@@ -43,6 +44,7 @@ export function restore(text, missions) {
         lean: Object.fromEntries(LEANS.map((k) => [k, n(l.lean?.[k], 99) ?? 0])),
         ledger: Object.fromEntries(KEYS.map((k) => [k, n(l.ledger?.[k], 1e7, -1e7) ?? 0])),
         ...(typeof l.worst === "string" && can.includes(`${l.worst}:harm`) ? { worst: l.worst } : {}),
+        ...(typeof l.brag === "string" && l.worst && l.brag.length <= 90 ? { brag: l.brag } : {}),
         ...(["open", "shut"].includes(l.extreme) ? { extreme: l.extreme } : {}),
       };
   }
@@ -76,14 +78,14 @@ export function record(progress, course, missions, result, day, how = {}) {
   const p = structuredClone(progress);
   const was = p.missions[result.mission];
   const better = !was || result.score > was.best;
-  const worst = worstOf(result)?.id;
+  const hit = worstOf(result), worst = hit?.id;
   p.missions[result.mission] = {
     best: better ? result.score : was.best,
     parts: better ? result.parts : was.parts,
     first: was ? was.first : result.score,
     plays: (was?.plays ?? 0) + 1,
     seen: [...new Set([...(was?.seen ?? []), ...result.seen])],
-    last: { kind: result.kind, score: result.score, parts: result.parts, lean: result.lean, ledger: result.ledger, ...(worst ? { worst } : {}), ...(result.extreme ? { extreme: result.extreme } : {}) },
+    last: { kind: result.kind, score: result.score, parts: result.parts, lean: result.lean, ledger: result.ledger, ...(worst ? { worst } : {}), ...(hit?.brag ? { brag: hit.brag } : {}), ...(result.extreme ? { extreme: result.extreme } : {}) },
   };
   // What went wrong this time is remembered. Doing it again without the mistake sets it right
   for (const k of Object.keys(p.flags)) if (k.startsWith(`${result.mission}/`)) delete p.flags[k];

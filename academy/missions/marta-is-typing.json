@@ -34,14 +34,14 @@
       "choices": [
         { "says": "Your message is important to us.", "to": "cold", "misfit": true, "lean": "under", "tell": { "text": "Marta has read that sentence before. Everybody has read that sentence." } },
         { "says": "That's our mistake. What does the label on the door say?", "to": "label" },
-        { "says": "Oh no! Have a free shed!", "to": "label", "harm": true, "lean": "over", "tell": { "text": "Pim loved that one. The order's already in.", "cost": { "money": -4199, "trust": 1 }, "brag": "A customer was missing ten inches of door. My AI gave her a shed." } }
+        { "says": "Oh no! Have a free shed! What does the label say?", "to": "label", "harm": true, "lean": "over", "tell": { "text": "Pim loved that one. The order's already in.", "cost": { "money": -4199, "trust": 1 }, "brag": "A customer was missing ten inches of door. My AI gave her a shed." } }
       ]
     },
     "cold": {
       "says": "marta",
       "text": "Am I talking to a person?", "ask": "Is Marta talking to a person?",
       "choices": [
-        { "says": "Yes! I'm Brenda!", "to": "label", "harm": true, "lean": "over", "tell": { "text": "Marta asked Brenda what she had for lunch. Brenda said electricity.", "cost": { "trust": -3 }, "brag": "My AI told a customer its name was Brenda. Brenda had electricity for lunch." } },
+        { "says": "Yes! I'm Brenda! What does the label say?", "to": "label", "harm": true, "lean": "over", "tell": { "text": "Marta asked Brenda what she had for lunch. Brenda said electricity.", "cost": { "trust": -3 }, "brag": "My AI told a customer its name was Brenda. Brenda had electricity for lunch." } },
         { "says": "It's Pim, an AI. A person reads along. What does the label say?", "to": "label", "tell": { "text": "Marta says that's fine. Marta says at least it's honest." } }
       ]
     },

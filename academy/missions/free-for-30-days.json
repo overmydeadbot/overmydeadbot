@@ -14,7 +14,7 @@
   "start_label": "Decide",
   "fit_label": "Only the wrong ones",
   "saves": 90,
-  "brag": "I found $1,584 a year. It was at the gym. I wasn't.",
+  "brag": "I found $1,584 a year. Some of it was at the gym. I wasn't.",
   "ask_line": "What should Pim cancel?",
   "papers": [
     {
@@ -48,7 +48,8 @@
   "answer": "three",
   "right": {
     "text": "Three goodbyes, and $131.98 a month stays home.",
-    "cost": { "money": 1584 }
+    "cost": { "money": 1584 },
+    "few": { "text": "Pim canceled what had a pin in it, and nothing else." }
   },
   "wrong": {
     "all": { "costs": "harm", "text": "Everything's canceled. The lights were on that list.", "cost": { "money": -120, "minutes": -90, "trust": -1 }, "brag": "I asked my AI to save money. It canceled the electricity.", "reaction": { "who": "Leo, eight", "text": "Are we camping?" } },
@@ -56,10 +57,15 @@
   },
   "endings": {
     "perfect": "Three pins, three goodbyes. The lights are still on.",
-    "almost": "You got them all.",
-    "part": "Some of it stopped. The rest is still very calm about it.",
-    "harm": "You're not paying for anything now. You can't see that, it's dark.",
-    "both": "The gym still gets its money. The lights don't.",
+    "part": [
+      { "if": { "verdict": "later" }, "says": "You found some of it. It'll still be $132 on the 3rd." },
+      { "if": { "family": "overlooked", "gym": "overlooked", "calm": "overlooked" }, "says": "You canceled the ones with pins. There weren't any pins." },
+      "Some of it stopped. The rest will be back on the 3rd."
+    ],
+    "both": [
+      { "if": { "family": "found", "gym": "found", "calm": "found" }, "says": "You're not paying for anything now. You can't see that, it's dark." },
+      "Everything's canceled, the lights too. You never saw what you were paying for."
+    ],
     "stuck": "It's still $132. It'll be back on the 3rd."
   },
   "takeaway": "Let it look through everything. Let it cancel only what you point at.",

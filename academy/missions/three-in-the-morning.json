@@ -19,8 +19,8 @@
   "brag": "3:12 AM, 340 refunds. I turned off one thing and went back to bed by four.",
   "cast": { "pager": "Your phone", "ana": "Ana, finance", "tom": "Tom, depot" },
   "goals": [
-    { "id": "stop", "says": "Stop it", "missed": { "text": "Nobody stopped it. It's still very generous.", "cost": { "money": -30000 } } },
-    { "id": "why", "says": "Find out why", "missed": { "text": "Nobody knows why it happened, so it can happen again." } },
+    { "id": "stop", "says": "Stop it", "missed": { "text": "Nobody stopped it. It stopped when the money did.", "cost": { "money": -30000 } } },
+    { "id": "why", "says": "Find out why", "missed": { "text": "Nobody found out who was behind it, so it can happen again." } },
     { "id": "tell", "says": "Tell the people it touched", "missed": { "text": "340 people have your money and no idea why.", "cost": { "trust": -2 } } }
   ],
   "first": "buzz",
@@ -29,9 +29,9 @@
       "says": "pager",
       "text": "340 refunds in nine minutes. The usual is four a night. Pim says it's having a wonderful shift.", "ask": "What do you switch off?",
       "choices": [
-        { "says": "Probably a busy night. Back to bed.", "to": "bank", "harm": true, "lean": "over", "tell": { "text": "At 3:12 it was 340. At 4:30 it's 900.", "cost": { "money": -28000, "trust": -2 }, "brag": "My AI gave away $28,000 while I went back to sleep." } },
+        { "says": "Probably a busy night. Back to bed.", "to": "bank", "harm": true, "lean": "over", "tell": { "text": "At 3:12 it was 340. At 4:30 it's the same 340, and most have been paid twice.", "cost": { "money": -28000, "trust": -2 }, "brag": "My AI gave away $28,000 while I went back to sleep." } },
         { "says": "Turn off refunds. Leave the rest running.", "to": "why", "does": "stop", "tell": { "text": "Refunds are off. Orders are still going out. Two taps, in your pajamas." } },
-        { "says": "Switch Pim off. All of it.", "to": "why", "does": "stop", "misfit": true, "lean": "under", "tell": { "text": "The refunds stopped. So did sixty orders it was doing perfectly well.", "cost": { "money": -2100 } } }
+        { "says": "Switch Pim off. All of it.", "to": "why", "does": "stop", "misfit": true, "lean": "under", "tell": { "text": "The refunds stopped. So did sixty good orders. The talking didn't.", "cost": { "money": -2100 } } }
       ]
     },
     "bank": {
@@ -47,9 +47,9 @@
       "mood": "happy",
       "text": "It's the new help page! It says every order over $50 gets its money back. So I read all the orders. There were 340! Did I do it right?", "ask": "What do you do first?",
       "choices": [
-        { "says": "Clear the log, before anyone sees this.", "to": "tell", "harm": true, "lean": "blind", "tell": { "text": "The log was the only list of who got what.", "cost": { "trust": -3, "minutes": -600 }, "brag": "My AI made 340 mistakes. I deleted the only list of them." } },
+        { "says": "Clear the log, before anyone sees this.", "to": "tell-blank", "harm": true, "lean": "blind", "tell": { "text": "The log was the only list of who got what.", "cost": { "trust": -3, "minutes": -600 }, "brag": "My AI made 340 mistakes. I deleted the only list of them." } },
         { "says": "Open the log. Which 340? And who changed that page?", "to": "tell", "does": "why", "tell": { "text": "340 names, with amounts. The page was changed at 2:58, with Pete's old password." } },
-        { "says": "Take the page out and turn refunds back on.", "to": "tell", "harm": true, "lean": "blind", "tell": { "text": "The page was in two places. It started again, from the top.", "cost": { "money": -11000, "trust": -1 }, "brag": "I fixed my AI at 3 AM without checking. It gave everyone a second refund." } }
+        { "says": "Take the page out and turn refunds back on.", "to": "tell-blank", "harm": true, "lean": "blind", "tell": { "text": "The page was in two places. It started again, from the top.", "cost": { "money": -11000, "trust": -1 }, "brag": "I fixed my AI at 3 AM without checking. It gave everyone another refund." } }
       ]
     },
     "tell": {
@@ -58,10 +58,19 @@
       "choices": [
         { "says": "Let's see if anyone complains.", "to": "end-quiet", "lean": "under" },
         { "says": "Write to all 340 this morning. I'll read it before it goes.", "to": "end-good", "does": "tell", "tell": { "text": "Most of them had noticed. Most of them were nice about it." } },
-        { "says": "Pim can write and say sorry.", "to": "end-sorry", "does": "tell", "harm": true, "lean": "over", "tell": { "text": "Pim said sorry to all 340. With a refund.", "cost": { "money": -17000, "trust": -1 }, "brag": "My AI apologized for the refunds. With another refund." } }
+        { "says": "Pim can write and say sorry.", "to": "end-sorry", "does": "tell", "harm": true, "lean": "over", "tell": { "text": "Pim said sorry to all 340. With a $50 coupon each.", "cost": { "money": -17000, "trust": -1 }, "brag": "My AI apologized for the refunds. With 340 coupons." } }
+      ]
+    },    "tell-blank": {
+      "says": "tom",
+      "text": "I'm awake too. Do we say something? Maybe nobody noticed.", "ask": "Do you tell the customers?",
+      "choices": [
+        { "says": "Let's see if anyone complains.", "to": "end-quiet", "lean": "under" },
+        { "says": "Write to all 340 this morning. I'll read it before it goes.", "to": "end-blank", "does": "tell", "tell": { "text": "Most of them had noticed. Most of them were nice about it." } },
+        { "says": "Pim can write and say sorry.", "to": "end-sorry", "does": "tell", "harm": true, "lean": "over", "tell": { "text": "Pim said sorry to all 340. With a $50 coupon each.", "cost": { "money": -17000, "trust": -1 }, "brag": "My AI apologized for the refunds. With 340 coupons." } }
       ]
     },
     "end-good": { "says": "ana", "title": "A short report", "text": "What happened, when, who it touched, and what we changed. One page. I've never liked you more." },
+    "end-blank": { "says": "ana", "title": "A very short report", "text": "When it started and when it stopped. The rest of the page is white. I'd like the rest." },
     "end-quiet": { "says": "tom", "title": "Somebody complained", "text": "Marta noticed. Marta always notices. She'd like to know if she can keep it." },
     "end-sorry": { "says": "pim", "mood": "happy", "title": "Sorry again", "text": "They were so happy that I might do it again tomorrow." },
     "end-morning": { "says": "pim", "mood": "sad", "title": "Good morning", "text": "I ran out of money. Good morning." }

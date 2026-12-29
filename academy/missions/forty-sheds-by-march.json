@@ -15,11 +15,11 @@
   "start_label": "Hear Pim out",
   "fit_label": "Handled it well",
   "saves": 120,
-  "brag": "My AI said yes with four exclamation marks. I asked about the wood.",
+  "brag": "My AI said yes with four exclamation marks. I asked what it would take.",
   "cast": { "ana": "Ana, finance", "tom": "Tom, depot", "lena": "Lena, Riverside Park" },
   "goals": [
     { "id": "sums", "says": "Know what it really takes", "missed": { "text": "Nobody checked what it takes to build forty sheds.", "cost": { "trust": -1 } } },
-    { "id": "answer", "says": "Give an answer you can keep", "missed": { "text": "Riverside never got an answer that held.", "cost": { "trust": -1 } } }
+    { "id": "answer", "says": "Give an answer you can keep", "missed": { "text": "There was a better answer, and Riverside never got it.", "cost": { "trust": -1 } } }
   ],
   "first": "yes",
   "nodes": {

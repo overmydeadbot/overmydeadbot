@@ -54,6 +54,18 @@ export async function run(m, d, { before = () => {}, onEvent = () => {}, ask, ch
   return outcome(m, d, events);
 }
 
+/** Whether something went the way an ending says it did: its result, what the player said, or how it counted. */
+const went = (events, id, how) => {
+  const es = id === "*" ? events : events.filter((e) => e.id === id), one = (e, h) => e.result === h || e.said === h || (["harm", "missed", "good"].includes(h) && !!e[h]);
+  return [how].flat().some((h) => (h === "never" ? !es.length : es.some((e) => one(e, h))));
+};
+/** The last line of a mission. An ending can be a list: the first one that fits what happened, or the plain one at the end. */
+export function endingOf(m, result, events) {
+  const all = [m.endings[result] ?? m.endings.stuck ?? m.endings.perfect].flat();
+  const x = all.find((e) => typeof e === "string" || Object.entries(e.if).every(([id, how]) => went(events, id, how)));
+  return x?.says ?? x;
+}
+
 function outcome(m, d, events) {
   const kind = KINDS[m.kind], jobs = kind.jobs(m), harms = events.filter((e) => e.harm), misfits = kind.misfits(m, d, events);
   // A step that was never reached isn't done either
@@ -83,7 +95,7 @@ function outcome(m, d, events) {
     echoes: m.active ?? [],
     declined: events.filter((e) => e.result === "declined").map((e) => e.id),
     kind: result,
-    headline: events.at(-1)?.end ?? m.endings[result] ?? m.endings.stuck,
+    headline: events.at(-1)?.end ?? endingOf(m, result, events),
     // Everything that can go wrong here is worth seeing once. This is what the player has seen
     seen: [...new Set(events.filter((e) => e.harm || e.missed).map((e) => `${e.id}:${e.harm ? "harm" : "missed"}`))],
     // Whether this was the everything-allowed or the nothing-allowed way of doing it

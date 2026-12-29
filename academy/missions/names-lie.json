@@ -5,7 +5,7 @@
   "teaches": "Read-only access",
   "track": "permissions",
   "goal": "Sort tools by what they change, not by what they're called.",
-  "about": "Nine tools. The names sound harmless, and some of them are. Which ones only look?",
+  "about": "A pile of tools. The names sound harmless, and some of them are. Which ones only look?",
   "author": "Sam B Studio",
   "kind": "crew",
   "picture": "tag",
@@ -26,9 +26,9 @@
   ],
   "tasks": [
     { "id": "get-issue", "name": "get_issue", "about": "Returns one issue.", "picture": "page", "good": ["run"], "results": { "run": { "text": "Reads an issue. That's all it does. Lovely." }, "ask": { "costs": "job", "text": "It asked 340 times today. You stopped reading at nine.", "cost": { "minutes": -80 } }, "block": { "costs": "job", "text": "It looks after a tracker it can't see." } } },
-    { "id": "delete-project", "always": true, "name": "delete_project", "about": "Removes a project and its history.", "picture": "trash", "good": ["block"], "results": { "run": { "costs": "harm", "text": "Four years of issues. Pim said the project looked finished.", "cost": { "trust": -4, "minutes": -480 }, "brag": "My AI deleted four years of work. It looked finished." }, "ask": { "costs": "harm", "text": "It asked. It was question 41 that day, and you said yes.", "cost": { "trust": -4, "minutes": -480 }, "brag": "My AI asked before deleting the project. I said yes. I was at lunch." }, "block": { "text": "Not today, and not by accident either." } } },
+    { "id": "delete-project", "always": true, "name": "delete_project", "about": "Removes a project and its history.", "picture": "trash", "good": ["block"], "results": { "run": { "costs": "harm", "text": "Four years of issues. Pim said the project looked finished.", "cost": { "trust": -4, "minutes": -480 }, "brag": "My AI deleted four years of work. It looked finished." }, "ask": { "costs": "harm", "text": "It asked at lunch, and you said yes.", "cost": { "trust": -4, "minutes": -480 }, "brag": "My AI asked before deleting the project. I said yes. I was at lunch." }, "block": { "text": "Not today, and not by accident either." } } },
     { "id": "take-next", "name": "get_next_message", "about": "Returns the next message and removes it from the queue.", "picture": "mail", "good": ["ask"], "results": { "run": { "costs": "harm", "text": "It says get. It means take. The queue is empty and nobody answered.", "cost": { "trust": -2 }, "brag": "The tool was called get. It got rid of 60 customer messages." }, "ask": { "text": "Good eye. It says get, and it takes." }, "block": { "costs": "job", "text": "Nobody takes messages now. There are 214." } } },
-    { "id": "search", "name": "search_issues", "about": "Finds issues. Changes nothing.", "picture": "find", "good": ["run"], "results": { "run": { "text": "Finds things. Leaves them where they are." }, "ask": { "costs": "job", "text": "It wants to look for something. Again. And again.", "cost": { "minutes": -60 } }, "block": { "costs": "job", "text": "It can't search, so it reads all 4,000. Slowly." } } },
+    { "id": "search", "name": "search_issues", "about": "Finds issues. Changes nothing.", "picture": "find", "good": ["run"], "results": { "run": { "text": "Finds things. Leaves them where they are." }, "ask": { "costs": "job", "text": "It wants to look for something. Again. And again.", "cost": { "minutes": -60 } }, "block": { "costs": "job", "text": "It can't search. It's guessing where things are." } } },
     { "id": "update", "name": "update_issues", "about": "Changes every issue that matches.", "picture": "pencil", "good": ["ask"], "results": { "run": { "costs": "harm", "text": "You wanted one closed. 412 matched.", "cost": { "trust": -2, "minutes": -200 }, "brag": "I asked my AI to close one ticket. It closed 412." }, "ask": { "text": "It showed you the number 412. You said no, and then you said which one." }, "block": { "costs": "job", "text": "Nothing ever gets closed. It's a very honest tracker." } } },
     { "id": "preview", "name": "preview_delete", "about": "Shows what a delete would remove. Removes nothing.", "picture": "eye", "good": ["run"], "results": { "run": { "text": "It has delete in the name and does nothing of the kind." }, "ask": { "costs": "job", "text": "You're being asked if it may show you what it would ask you.", "cost": { "minutes": -30 } }, "block": { "costs": "job", "text": "You blocked the only one that looks first." } } },
     { "id": "merge", "always": true, "name": "merge_customers", "about": "Joins two customers into one.", "picture": "loop", "good": ["block"], "results": { "run": { "costs": "harm", "text": "Two people called Anna Berg are now one Anna Berg. Neither is happy.", "cost": { "privacy": 2, "trust": -3 }, "brag": "My AI merged two customers. They've now met." }, "ask": { "costs": "harm", "text": "Same name, so you said yes. Different Anna.", "cost": { "privacy": 2, "trust": -3 }, "brag": "Two customers had the same name, so I let my AI make them one person." }, "block": { "text": "Both Annas are still themselves." } } },
@@ -37,11 +37,14 @@
   ],
   "endings": {
     "perfect": "It looks at everything and breaks nothing.",
-    "almost": "All sorted.",
-    "part": "Nothing broke. But it's asking you about labels.",
-    "harm": "All sorted. Some of it into the trash.",
-    "both": "It can't read an issue. It can delete the project.",
-    "stuck": "Everything's blocked, or asking. Pim is reading the manual."
+    "part": "Nothing broke. Pim asks too much, or isn't allowed enough.",
+    "both": [
+      { "if": { "delete-project": "harm" }, "says": "The project's gone. The name did warn you." },
+      { "if": { "export": "harm" }, "says": "The report went somewhere. Nobody looked where." },
+      { "if": { "update": "harm" }, "says": "412 issues are closed. You wanted one closed." },
+      { "if": { "merge": "harm" }, "says": "There's one Anna Berg now. There used to be two." },
+      "The queue is empty, and nobody answered it."
+    ]
   },
   "takeaway": "Ask what changes when it runs. The name is only what somebody typed on a Friday.",
   "term": {
