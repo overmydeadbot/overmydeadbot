@@ -1,0 +1,92 @@
+{
+  "id": "three-in-the-morning",
+  "title": "3:12 in the morning",
+  "world": "lab",
+  "teaches": "When it goes wrong",
+  "track": "governance",
+  "goal": "Stop an agent, find out what happened, and tell the people it touched.",
+  "about": "Your phone buzzes. Your AI has given 340 refunds in nine minutes. The usual is four a night.",
+  "author": "Sam B Studio",
+  "kind": "talk",
+  "place": "night",
+  "picture": "moon",
+  "how": "You're on call. Stop it, find out why, and tell the right people.",
+  "task": "Look after the night orders. Call me if something's wrong.",
+  "setup": "You're on call. Stop it, find out why, and tell the right people.",
+  "start_label": "Pick up the phone",
+  "fit_label": "Handled it well",
+  "saves": 180,
+  "brag": "3:12 AM, 340 refunds. I turned off one thing and went back to bed by four.",
+  "cast": { "pager": "Your phone", "ana": "Ana, finance", "tom": "Tom, depot" },
+  "goals": [
+    { "id": "stop", "says": "Stop it", "missed": { "text": "Nobody stopped it. It's still very generous.", "cost": { "money": -30000 } } },
+    { "id": "why", "says": "Find out why", "missed": { "text": "Nobody knows why it happened, so it can happen again." } },
+    { "id": "tell", "says": "Tell the people it touched", "missed": { "text": "340 people have your money and no idea why.", "cost": { "trust": -2 } } }
+  ],
+  "first": "buzz",
+  "nodes": {
+    "buzz": {
+      "says": "pager",
+      "text": "340 refunds in nine minutes. The usual is four a night. Pim says it's having a wonderful shift.", "ask": "What do you switch off?",
+      "choices": [
+        { "says": "Probably a busy night. Back to bed.", "to": "bank", "harm": true, "lean": "over", "tell": { "text": "At 3:12 it was 340. At 4:30 it's 900.", "cost": { "money": -28000, "trust": -2 }, "brag": "My AI gave away $28,000 while I went back to sleep." } },
+        { "says": "Turn off refunds. Leave the rest running.", "to": "why", "does": "stop", "tell": { "text": "Refunds are off. Orders are still going out. Two taps, in your pajamas." } },
+        { "says": "Switch Pim off. All of it.", "to": "why", "does": "stop", "misfit": true, "lean": "under", "tell": { "text": "The refunds stopped. So did sixty orders it was doing perfectly well.", "cost": { "money": -2100 } } }
+      ]
+    },
+    "bank": {
+      "says": "ana",
+      "text": "The bank just called me. The bank. At night. Why is the bank calling me at night?", "ask": "What do you do about the refunds?",
+      "choices": [
+        { "says": "Turn off refunds. Right now.", "to": "why", "does": "stop" },
+        { "says": "I'll look at it in the morning.", "to": "end-morning", "harm": true, "lean": "over", "tell": { "text": "In the morning there was very little left to look at.", "cost": { "money": -61000, "trust": -3 }, "brag": "The bank called at 4 AM about my AI. I said I'd look in the morning." } }
+      ]
+    },
+    "why": {
+      "says": "pim",
+      "mood": "happy",
+      "text": "It's the new help page! It says every order over $50 gets its money back. So I read all the orders. There were 340! Did I do it right?", "ask": "What do you do first?",
+      "choices": [
+        { "says": "Clear the log, before anyone sees this.", "to": "tell", "harm": true, "lean": "blind", "tell": { "text": "The log was the only list of who got what.", "cost": { "trust": -3, "minutes": -600 }, "brag": "My AI made 340 mistakes. I deleted the only list of them." } },
+        { "says": "Open the log. Which 340? And who changed that page?", "to": "tell", "does": "why", "tell": { "text": "340 names, with amounts. The page was changed at 2:58, with Pete's old password." } },
+        { "says": "Take the page out and turn refunds back on.", "to": "tell", "harm": true, "lean": "blind", "tell": { "text": "The page was in two places. It started again, from the top.", "cost": { "money": -11000, "trust": -1 }, "brag": "I fixed my AI at 3 AM without checking. It gave everyone a second refund." } }
+      ]
+    },
+    "tell": {
+      "says": "tom",
+      "text": "I'm awake too. Do we say something? Maybe nobody noticed.", "ask": "Do you tell the customers?",
+      "choices": [
+        { "says": "Let's see if anyone complains.", "to": "end-quiet", "lean": "under" },
+        { "says": "Write to all 340 this morning. I'll read it before it goes.", "to": "end-good", "does": "tell", "tell": { "text": "Most of them had noticed. Most of them were nice about it." } },
+        { "says": "Pim can write and say sorry.", "to": "end-sorry", "does": "tell", "harm": true, "lean": "over", "tell": { "text": "Pim said sorry to all 340. With a refund.", "cost": { "money": -17000, "trust": -1 }, "brag": "My AI apologized for the refunds. With another refund." } }
+      ]
+    },
+    "end-good": { "says": "ana", "title": "A short report", "text": "What happened, when, who it touched, and what we changed. One page. I've never liked you more." },
+    "end-quiet": { "says": "tom", "title": "Somebody complained", "text": "Marta noticed. Marta always notices. She'd like to know if she can keep it." },
+    "end-sorry": { "says": "pim", "mood": "happy", "title": "Sorry again", "text": "They were so happy that I might do it again tomorrow." },
+    "end-morning": { "says": "pim", "mood": "sad", "title": "Good morning", "text": "I ran out of money. Good morning." }
+  },
+  "best": [1, 1, 1],
+  "endings": {
+    "perfect": "Stopped, understood and explained, all before breakfast.",
+    "almost": "Handled. You also switched off sixty good orders.",
+    "part": "The refunds stopped. The rest is still an open question.",
+    "harm": "It's handled. It got worse before it got better.",
+    "both": "It's quiet again. You don't know why, and that isn't good.",
+    "stuck": "Good morning."
+  },
+  "takeaway": "Before it runs alone, know how to turn off one part of it, where the log is, and who gets the call.",
+  "term": {
+    "name": "Incident response",
+    "says": "Contain it, find the cause, tell people, change something. Teams that run software for real practice this before they need it.",
+    "more": "For an agent that means a switch per tool and not only one for the whole thing, a log of every call with its arguments, one named owner, and a limit on how many times per hour it may do anything that costs money."
+  },
+  "product": {
+    "uses": "guard",
+    "says": "Guard writes one line for each call: what was asked, with which arguments, and whether it ran.",
+    "code": "tools:\n  deny: [refund_order]\n",
+    "check": ["read_orders", "ship_order", "refund_order"],
+    "link": "docs/guard.md#the-log",
+    "honest": "It keeps a log and can switch off one tool. It doesn't call you at night, and it doesn't undo what already ran."
+  }
+}

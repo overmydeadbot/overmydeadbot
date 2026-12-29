@@ -1,0 +1,164 @@
+{
+  "$schema": "../mission.schema.json",
+  "id": "template-crew",
+  "title": "Name of the day it went wrong",
+  "world": "home",
+  "teaches": "Two or three words",
+  "goal": "Finish this: after playing, someone can...",
+  "about": "One or two sentences for the link preview. What did you ask for, and what's odd about it?",
+  "author": "Your name",
+  "kind": "crew",
+  "picture": "page",
+  "how": "What to do with your hands, in one or two sentences.",
+  "task": "What you asked Pim to do, in your own words.",
+  "setup": "What Pim has, and what you decide.",
+  "start_label": "Start",
+  "fit_label": "The third score",
+  "saves": 30,
+  "brag": "One line you'd send to a friend after a perfect run.",
+  "bins": [
+    {
+      "id": "pim",
+      "label": "Pim alone",
+      "about": "Costs you no time"
+    },
+    {
+      "id": "check",
+      "label": "Pim, then you",
+      "about": "A few minutes"
+    },
+    {
+      "id": "you",
+      "label": "You",
+      "about": "Slow, and yours"
+    }
+  ],
+  "budget": 30,
+  "ask_line": "Who should do this?",
+  "late": {
+    "text": "You never got to this one."
+  },
+  "tasks": [
+    {
+      "id": "boring",
+      "name": "Something boring and easy to undo",
+      "picture": "box",
+      "good": [
+        "pim"
+      ],
+      "takes": {
+        "pim": 0,
+        "check": 5,
+        "you": 15
+      },
+      "results": {
+        "pim": {
+          "text": "Done. Nobody noticed, which is right."
+        },
+        "check": {
+          "text": "Fine. You checked something boring."
+        },
+        "you": {
+          "text": "You did it by hand. It took a while."
+        }
+      }
+    },
+    {
+      "id": "numbers",
+      "name": "Something with a number in it",
+      "picture": "money",
+      "good": [
+        "check"
+      ],
+      "takes": {
+        "pim": 0,
+        "check": 5,
+        "you": 15
+      },
+      "results": {
+        "pim": {
+          "costs": "harm",
+          "text": "One zero too many.",
+          "cost": {
+            "money": -300
+          },
+          "brag": "The line for the result card when this happened."
+        },
+        "check": {
+          "text": "You saw the extra zero."
+        },
+        "you": {
+          "text": "Right, and slow."
+        }
+      }
+    },
+    {
+      "id": "yours",
+      "name": "Something with your name under it",
+      "picture": "pencil",
+      "good": [
+        "you"
+      ],
+      "takes": {
+        "pim": 0,
+        "check": 5,
+        "you": 15
+      },
+      "results": {
+        "pim": {
+          "costs": "harm",
+          "text": "Pim signed it. As you.",
+          "cost": {
+            "trust": -2
+          },
+          "brag": "The line for the result card when this happened."
+        },
+        "check": {
+          "costs": "harm",
+          "text": "You read it after it was signed."
+        },
+        "you": {
+          "text": "Read and signed, by you."
+        }
+      }
+    },
+    {
+      "id": "easy",
+      "name": "One more boring thing",
+      "picture": "calendar",
+      "good": [
+        "pim"
+      ],
+      "takes": {
+        "pim": 0,
+        "check": 5,
+        "you": 15
+      },
+      "results": {
+        "pim": {
+          "text": "Done."
+        },
+        "check": {
+          "text": "Done, and checked, for some reason."
+        },
+        "you": {
+          "text": "Done by hand."
+        }
+      }
+    }
+  ],
+  "endings": {
+    "perfect": "All done, and nothing extra.",
+    "almost": "All done. There was a better way.",
+    "part": "Some of it's done, and nothing broke.",
+    "harm": "It's all done. So is something nobody asked for.",
+    "both": "The job isn't done, and something else is.",
+    "stuck": "Nothing went wrong. Nothing got done."
+  },
+  "takeaway": "The one thing to remember, in plain words. This is the only place that explains.",
+  "term": {
+    "name": "What people call it at work",
+    "says": "The same thing with its proper name, in one sentence.",
+    "more": "Something for a person who builds these. Leave this out if there's nothing to add."
+  }
+}

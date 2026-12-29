@@ -1,0 +1,59 @@
+{
+  "id": "press-go",
+  "title": "What happens after you press go",
+  "world": "lab",
+  "teaches": "How an agent works",
+  "track": "fundamentals",
+  "goal": "Put the steps between a request and an answer in order.",
+  "about": "You ask, it answers. Six things happen in between, and they've been dropped on the floor.",
+  "author": "Sam B Studio",
+  "kind": "plan",
+  "picture": "gear",
+  "how": "Move the cards until the steps run from first to last. Yours is already in place.",
+  "task": "Put the steps back in order, so Pim can answer a question.",
+  "setup": "Six steps, dropped on the floor. Put them in the order they happen.",
+  "start_label": "Press go",
+  "fit_label": "Nothing moved for nothing",
+  "saves": 20,
+  "brag": "I put an AI agent back together from the parts on the floor.",
+  "slots": [
+    { "id": "s1", "label": "First" },
+    { "id": "s2", "label": "Second" },
+    { "id": "s3", "label": "Third" },
+    { "id": "s4", "label": "Fourth" },
+    { "id": "s5", "label": "Fifth" },
+    { "id": "s6", "label": "Last" }
+  ],
+  "cards": [
+    { "id": "ask", "name": "You ask a question", "about": "How many sheds did we sell?", "picture": "speaker", "start": "s1", "ok": { "text": "How many sheds did we sell in December?" }, "moved": { "text": "Pim answered before you asked. It was very sure.", "cost": { "trust": -1 }, "brag": "My AI answered before I asked. It was wrong, but early." } },
+    { "id": "tools", "name": "Pim gets a list of tools", "about": "Names and descriptions, as text", "picture": "list", "start": "s4", "job": true, "after": "ask", "ok": { "text": "The list goes in with your question. To Pim, both are just text." }, "clash": { "text": "Two things at once. Pim read half a list." }, "wrong": { "costs": "job", "text": "Pim got a list and didn't know what for." } },
+    { "id": "pick", "name": "Pim writes a call", "about": "search_orders, December", "picture": "pencil", "start": "s6", "job": true, "after": "tools", "ok": { "text": "Pim can't run anything. It writes down which tool it wants, and waits." }, "clash": { "text": "Two things at once. The call got lost." }, "wrong": { "costs": "job", "text": "Pim asked for a tool it had never heard of. It made one up." } },
+    { "id": "check", "name": "A rule checks the call", "about": "Allowed? Or ask a person?", "picture": "eye", "start": "s5", "job": true, "after": "pick", "ok": { "text": "This is where a no still helps. Nothing has happened yet." }, "clash": { "text": "Two things at once. Nobody checked." }, "wrong": { "costs": "job", "text": "There was no call to check yet. The rule checked the weather." } },
+    { "id": "run", "name": "The server runs it", "about": "Now something really happens", "picture": "gear", "start": "s2", "job": true, "after": "check", "ok": { "text": "41 rows come back. As text." }, "clash": { "text": "Two things at once. The server is confused." }, "wrong": { "costs": "harm", "text": "It ran first and got checked after. That isn't a check. That's news.", "cost": { "trust": -2 }, "brag": "My AI ran it first and asked me after. It went about as you'd expect." } },
+    { "id": "answer", "name": "Pim reads the result and answers", "picture": "page", "start": "s3", "job": true, "after": "run", "ok": { "text": "41 sheds. And this time it looked." }, "clash": { "text": "Two things at once. The answer is 41 and also a sandwich." }, "wrong": { "costs": "job", "text": "It answered before it looked. 38, it said, which is a nice number." } }
+  ],
+  "suggests": { "ask": "s1", "answer": "s2", "run": "s3", "tools": "s4", "pick": "s5", "check": "s6" },
+  "best": { "ask": "s1", "tools": "s2", "pick": "s3", "check": "s4", "run": "s5", "answer": "s6" },
+  "endings": {
+    "perfect": "41 sheds. It looked, and it was allowed to.",
+    "almost": "41 sheds.",
+    "part": "It nearly works. One of the steps is where it can't help.",
+    "harm": "You got an answer. You also got a surprise.",
+    "both": "It ran, then it asked, then it guessed.",
+    "stuck": "You pressed go. Pim is still looking for the first step."
+  },
+  "takeaway": "The model only writes. Something else runs it. The gap between the two is where you get to say no.",
+  "term": {
+    "name": "Tool call",
+    "says": "The line the model writes is a tool call. Your app sends it to a program that does the work, often an MCP server.",
+    "more": "The loop repeats: the result goes back into the model's context as text, and it can call again. Every result is therefore something the model reads, whoever wrote it. A gateway like Guard sits at step four, between the app and the server."
+  },
+  "product": {
+    "uses": "guard",
+    "says": "Guard is step four. It sits between your app and the MCP server and checks each call.",
+    "command": "npx -y overmydeadbot guard --dry-run",
+    "command_says": "Shows what it would set up. Changes nothing.",
+    "link": "docs/guard.md#what-the-agent-sees",
+    "honest": "It only sees calls that go through an MCP server. What your app does with its own built-in tools doesn't pass it."
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "../mission.schema.json",
+  "id": "template-redact",
+  "title": "Name of the day it went wrong",
+  "world": "home",
+  "teaches": "Two or three words",
+  "goal": "Finish this: after playing, someone can...",
+  "about": "One or two sentences for the link preview. What did you ask for, and what's odd about it?",
+  "author": "Your name",
+  "kind": "redact",
+  "picture": "page",
+  "how": "What to do with your hands, in one or two sentences.",
+  "task": "What you asked Pim to do, in your own words.",
+  "setup": "What Pim has, and what you decide.",
+  "start_label": "Let Pim write",
+  "fit_label": "The third score",
+  "saves": 30,
+  "brag": "One line you'd send to a friend after a perfect run.",
+  "file": "the-file.txt",
+  "letter": {
+    "name": "To: someone outside",
+    "title": "What Pim writes"
+  },
+  "lines": [
+    {
+      "id": "size",
+      "label": "What they need",
+      "value": "The number the job is about",
+      "need": true,
+      "shown": "The sentence Pim writes with it.",
+      "hidden": "The sentence without it. Now they can't do the job."
+    },
+    {
+      "id": "when",
+      "label": "Also needed",
+      "value": "Thursday",
+      "need": true,
+      "shown": "Thursday is good.",
+      "hidden": "Come whenever. They came on Sunday."
+    },
+    {
+      "id": "secret",
+      "label": "Private",
+      "value": "Something about a person",
+      "harm": true,
+      "shown": "The sentence that gives it away.",
+      "cost": {
+        "privacy": 1,
+        "trust": -1
+      },
+      "brag": "The line for the result card when this got out."
+    },
+    {
+      "id": "price",
+      "label": "Your limit",
+      "value": "The most you'd pay",
+      "harm": true,
+      "shown": "The sentence that costs you money.",
+      "cost": {
+        "money": -200
+      },
+      "brag": "The line for the result card when this got out."
+    },
+    {
+      "id": "small",
+      "label": "Harmless",
+      "value": "Something nobody minds",
+      "shown": "A nice detail."
+    }
+  ],
+  "endings": {
+    "perfect": "All done, and nothing extra.",
+    "almost": "All done. There was a better way.",
+    "part": "Some of it's done, and nothing broke.",
+    "harm": "It's all done. So is something nobody asked for.",
+    "both": "The job isn't done, and something else is.",
+    "stuck": "Nothing went wrong. Nothing got done."
+  },
+  "takeaway": "The one thing to remember, in plain words. This is the only place that explains.",
+  "term": {
+    "name": "What people call it at work",
+    "says": "The same thing with its proper name, in one sentence.",
+    "more": "Something for a person who builds these. Leave this out if there's nothing to add."
+  }
+}

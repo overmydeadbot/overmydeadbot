@@ -14,7 +14,7 @@ npx overmydeadbot try
 
 It takes a minute and uses made-up files in a temporary folder. You need Node 18 or newer.
 
-More time? [Can You Trust Your Agent?](https://overmydeadbot.com/play) is seven short missions. You decide what an agent called Pim may do, then watch it do that. It's in your terminal too: `npx overmydeadbot play`
+More time? [Can You Trust Your Agent?](https://overmydeadbot.com/play) is a game about an AI assistant called Pim, who does what it's told, by anyone. 31 short jobs at home, at work and in the lab. It's in your terminal too: `npx overmydeadbot play`
 
 ## See who your agent listens to
 

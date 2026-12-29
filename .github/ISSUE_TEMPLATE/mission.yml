@@ -16,3 +16,12 @@ body:
       label: What should they be able to do afterwards that they couldn't before?
     validations:
       required: true
+  - type: dropdown
+    id: place
+    attributes:
+      label: Where does it happen?
+      options:
+        - At home
+        - At work
+        - In the lab, where people build with agents
+        - Not sure

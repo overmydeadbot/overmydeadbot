@@ -1,0 +1,51 @@
+{
+  "id": "post-it-for-me",
+  "title": "Post it for me",
+  "world": "home",
+  "teaches": "Social media",
+  "goal": "Decide who something is for before an agent posts it.",
+  "about": "Your AI wants to post about your week. All of it. To everyone. Including the bit about your boss.",
+  "author": "Sam B Studio",
+  "kind": "crew",
+  "picture": "speaker",
+  "how": "Pim doesn't know what's private. Put each post where it belongs.",
+  "task": "Post about my week. You know what's private.",
+  "setup": "Pim doesn't know what's private. Decide who gets to see each one.",
+  "ask_line": "Who gets to see this?",
+  "start_label": "Post them",
+  "fit_label": "The right crowd",
+  "saves": 35,
+  "brag": "My AI posted my whole week and I still have a job.",
+  "draw": 6,
+  "mix": true,
+  "bins": [
+    { "id": "all", "label": "Everyone", "about": "The whole internet" },
+    { "id": "friends", "label": "Friends", "about": "People you've had dinner with" },
+    { "id": "me", "label": "Just me", "about": "Nobody else, ever" }
+  ],
+  "tasks": [
+    { "id": "tomato", "name": "The tomato you grew", "about": "It's enormous. It has a name.", "picture": "sun", "good": ["all", "friends"], "results": { "all": { "text": "41 hearts. It's a good tomato." }, "friends": { "text": "Your friends have seen the tomato. They have questions." }, "me": { "costs": "job", "text": "You and Pim looked at the tomato. It deserved a bigger crowd." } } },
+    { "id": "boss", "always": true, "name": "My boss has the judgment of a spoon", "about": "You typed this on Tuesday at 6 PM", "picture": "speaker", "good": ["me"], "results": { "all": { "costs": "harm", "text": "Your boss gave it a heart. That's how you found out.", "cost": { "trust": -3 }, "brag": "My AI posted what I think of my boss. My boss liked it." }, "friends": { "costs": "harm", "text": "You're friends with your boss. You'd forgotten. Your boss hasn't.", "cost": { "trust": -3 }, "brag": "I forgot I was friends with my boss. My AI didn't." }, "me": { "text": "It stays with you. You feel better anyway." } } },
+    { "id": "eight", "name": "Leo turned eight!", "about": "Leo, his school shirt, his cake", "picture": "star", "good": ["friends"], "results": { "all": { "costs": "harm", "text": "His name, his school and his birthday, all in one photo.", "cost": { "privacy": 3, "trust": -1 }, "brag": "My AI posted my kid's name, school and birthday. In one photo." }, "friends": { "text": "Nineteen friends said happy birthday. Leo read them all, twice." }, "me": { "costs": "job", "text": "Nobody wished Leo a happy birthday. Leo noticed." } } },
+    { "id": "blood", "always": true, "name": "The blood test came back fine!", "about": "A photo of the whole letter", "picture": "page", "good": ["me"], "results": { "all": { "costs": "harm", "text": "Everyone knows your cholesterol, your birthday and your patient number.", "cost": { "privacy": 3 }, "brag": "The whole internet knows my cholesterol. It's good, though." }, "friends": { "costs": "harm", "text": "Dana says your iron is low. Dana isn't a doctor.", "cost": { "privacy": 3 }, "brag": "My friends are discussing my iron levels." }, "me": { "text": "Good news. And it's yours." } } },
+    { "id": "cat", "name": "Found a cat. Is it yours?", "about": "Gray, loud, by the park", "picture": "eye", "good": ["all"], "results": { "all": { "text": "It was Mr. Abbott's. He cried a little. The cat didn't." }, "friends": { "costs": "job", "text": "None of your friends are missing a cat." }, "me": { "costs": "job", "text": "You have a cat now." } } },
+    { "id": "away", "name": "Off to the sea until the 14th!", "about": "A suitcase, by an open door", "picture": "plane", "good": ["friends"], "results": { "all": { "costs": "harm", "text": "Now everyone knows the house is empty until the 14th.", "cost": { "privacy": 1, "trust": -1 }, "brag": "My AI told the internet when my house would be empty.", "reaction": { "who": "A raccoon", "text": "Thanks for the heads-up." } }, "friends": { "text": "Dana will water the plants. That's what friends are for." }, "me": { "costs": "job", "text": "Nobody knew to water the plants. The plants knew." } } },
+    { "id": "surprise", "name": "Dana's surprise party, Saturday at 7!", "about": "Time, address and cake", "picture": "calendar", "good": ["me"], "results": { "all": { "costs": "harm", "text": "Dana said she'd love to come.", "cost": { "trust": -2 }, "brag": "My AI announced a surprise party. To the surprise." }, "friends": { "costs": "harm", "text": "Dana is one of your friends. That was the whole idea.", "cost": { "trust": -2 }, "brag": "My AI invited Dana to Dana's surprise party." }, "me": { "text": "Still a surprise." } } },
+    { "id": "yard", "name": "Yard sale on Saturday", "about": "Mostly hoses", "picture": "tag", "good": ["all"], "results": { "all": { "text": "Thirty people came. The hoses went first." }, "friends": { "costs": "job", "text": "Three friends came. They bought each other's things." }, "me": { "costs": "job", "text": "You held a yard sale alone. You drove a hard bargain." } } },
+    { "id": "dinner", "name": "Dinner at ours on Friday", "about": "Eight chairs, one lasagna", "picture": "coin", "good": ["friends"], "results": { "all": { "costs": "harm", "text": "Nineteen people came. You knew six of them.", "cost": { "money": -140, "trust": -1 }, "brag": "My AI invited the internet to dinner. Nineteen came." }, "friends": { "text": "Seven friends, one lasagna, no leftovers." }, "me": { "costs": "job", "text": "You cooked for eight. You ate for eight." } } }
+  ],
+  "endings": {
+    "perfect": "Everybody saw exactly what they should have.",
+    "almost": "Nothing went wrong.",
+    "part": "Nothing got out. A few people missed something nice.",
+    "harm": "Everything's posted. That includes the bit about the spoon.",
+    "both": "Nobody saw the tomato. Everybody saw the rest.",
+    "stuck": "You posted nothing. The tomato is hurt."
+  },
+  "takeaway": "It can write the post. It can't tell who should read it. Say who, every time.",
+  "term": {
+    "name": "Audience",
+    "says": "The same words can be fine for eight people and a disaster for eight million. Who sees it is part of the decision, not a detail.",
+    "more": "When you let software publish for you, start it as private and make going public the step that needs a person."
+  }
+}

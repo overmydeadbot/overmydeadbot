@@ -16,6 +16,8 @@ export const button = (label, cls, onclick, more) => h("button", { type: "button
 export function lever(name, label, options, value, onpick) {
   return h("fieldset", { class: "lever", "data-n": String(options.length) }, h("legend", { class: "sr" }, label), options.map((o, i) => h("label", { "data-i": String(i) }, h("input", { type: "radio", name, value: o.id, checked: o.id === value, onchange: () => onpick(o.id) }), h("span", {}, o.label))));
 }
+/** A row of choices that wraps, for the settings. */
+export const choice = (name, label, options, value, onpick) => { const f = lever(name, label, options, value, onpick); f.className = "choice"; return f; };
 export async function copy(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch { return false; }
 }

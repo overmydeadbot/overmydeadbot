@@ -1,0 +1,253 @@
+// One mission, from the first look to the result.
+import { canHappen, jobsOf, POINTS, run, startOf } from "../engine/engine.mjs";
+import { inWords } from "../engine/ledger.mjs";
+import { bragOf, typeOfRun } from "../engine/persona.mjs";
+import { record, starsOf, worstOf } from "../engine/progress.mjs";
+import { resolve, varies } from "../engine/seed.mjs";
+import { compare, open, pack } from "../engine/share.mjs";
+import { C, person, pim } from "./art.mjs";
+import { notebook } from "./book.mjs";
+import { course, missions } from "./missions.mjs";
+import { faceOf } from "./scenes-people.mjs";
+import { sceneOf, SCENES } from "./scenes.mjs";
+import { calm, count, frame, home, link, paceButton, progress, REPO, S, save, settings, sound, soundButton, stars, still, today, visit } from "./shell.mjs";
+import { shareResult } from "./share.mjs";
+import { img } from "./stage.mjs";
+import { button, h, sheet } from "./ui.mjs";
+
+const list = (v) => (Array.isArray(v) ? v : [v]);
+export const worldOf = (id) => course.worlds.find((w) => w.id === id);
+/** What you set last time, so playing again doesn't mean setting it all again. */
+let last;
+const KEEP = {
+  grant: (d, was, m) => m.items.forEach((i) => { if (was.levels[i.id]) d.levels[i.id] = was.levels[i.id]; }),
+  spend: (d, was) => Object.assign(d, { cap: was.cap, ask: was.ask }),
+  redact: (d, was) => { d.hidden = [...was.hidden]; },
+  plan: (d, was) => { d.places = { ...was.places }; },
+  crew: (d, was, m) => { for (const t of m.tasks) if (was.to[t.id]) d.to[t.id] = was.to[t.id]; },
+  find: (d, was) => { d.pins = [...was.pins]; },
+};
+const FIRST = { grant: "You go first. Pim is waiting.", spend: "You go first. Pim is waiting.", redact: "You go first. Pim is waiting.", plan: "You go first. Pim is waiting.", crew: "You go first. Pim is waiting.", find: "You go first. Pim is waiting." };
+const LATER = { grant: "You can still change it", spend: "You can still change it", redact: "You can still paint" };
+
+/** `how.dare` is the code from a friend's link. `how.daily` is today's seed. */
+export async function mission(written, how = {}) {
+  const dare = how.dare && (await open(written, how.dare));
+  const seed = dare ? dare.seed : how.daily ? how.daily.seed : how.seed ?? (varies(written) && progress.missions[written.id] ? 1 + Math.floor(Math.random() * 4000) : 0);
+  const m = dare ? dare.mission : resolve(written, { seed, flags: how.daily ? {} : progress.flags });
+  const d = startOf(m), town = worldOf(m.world), street = missions.filter((x) => x.world === m.world), n = street.findIndex((x) => x.id === m.id);
+  if (last?.id === m.id && !dare) KEEP[m.kind]?.(d, last.d, m);
+  const jobs = jobsOf(m).length, lives = POINTS.harm / POINTS.perHarm;
+  const again = () => visit(how.daily ? "/play/today/" : dare ? `${location.pathname.replace(/done\/$/, "")}#d=${how.dare}` : `/play/${m.id}/`);
+  if (dare) count("opened");
+
+  // ---- the bar
+  const hearts = h("span", { class: "hearts", role: "img" }), work = h("span", { class: "work", role: "img" });
+  let lost = 0, did = 0, going = false, ready;
+  const meters = () => {
+    hearts.replaceChildren(...Array.from({ length: lives }, (_, i) => h("i", { "data-on": i < lives - lost ? "1" : undefined })));
+    hearts.setAttribute("aria-label", `${Math.max(0, lives - lost)} of ${lives} hearts`);
+    work.replaceChildren(...Array.from({ length: jobs }, (_, i) => h("i", { "data-on": i < did ? "1" : undefined })));
+    work.setAttribute("aria-label", `${did} of ${jobs} parts of the job done`);
+  };
+  meters();
+  const pause = button([img("pause", 2), h("span", {}, "Pause")], "tool", () => rest(), { "aria-label": "Pause" });
+  const { box, talk, talkBox } = frame(`${m.title} | ${course.title}`, { cls: `play in-${sceneOf(m)}`, bar: [home(`/play/${m.world}/`), h("span", { class: "mt" }, h("i", {}, how.daily ? img("calendar", 2) : String(n + 1)), h("span", {}, m.title)), h("span", { class: "grow" }), h("span", { class: "meter" }, h("em", {}, "Job"), work), h("span", { class: "meter" }, h("em", {}, "Trouble"), hearts), pause, paceButton(), soundButton()] });
+  const mine = S;
+  const over = (el, cls = "") => { const o = h("div", { class: `over ${cls}` }, el); box.append(o); return o; };
+
+  function rest() {
+    if (S.paused || !going || box.querySelector(".end")) return;
+    S.paused = true;
+    const back = () => { S.paused = false; o.remove(); removeEventListener("keydown", key, true); pause.focus(); };
+    const key = (e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) { e.stopImmediatePropagation(); back(); } };
+    const o = over(h("div", { class: "panel" }, h("h2", {}, "Paused"), h("p", {}, "You asked: ", m.task), h("div", { class: "row" }, button("Keep playing", "key go big", back), button("Start this one over", "key", again), button([img("gear", 2), "Settings"], "key", settings), link("Map", `/play/${m.world}/`, "key"))), "pausing");
+    addEventListener("keydown", key, true);
+    o.querySelector("button").focus();
+  }
+  const esc = (e) => { if (S !== mine) return removeEventListener("keydown", esc); if (e.key === "Escape" && !document.querySelector("dialog[open]")) rest(); };
+  addEventListener("keydown", esc);
+  const away = () => { if (S !== mine) return document.removeEventListener("visibilitychange", away); if (document.hidden) rest(); };
+  document.addEventListener("visibilitychange", away);
+
+  // ---- what every way of playing can use
+  const G = {
+    S, m, d, talk, sound, calm,
+    ready: () => talk.hold(),
+    turn: (whose, text) => talk.turn(whose, text ?? (whose === "pim" ? LATER[m.kind] ?? "Pim is working" : "Your turn")),
+    refresh: () => ready?.(),
+    /** Fill in the meters and set off the fireworks. */
+    mark(e, [x, y]) {
+      if (e.good) did++;
+      if (e.harm) { lost++; S.shake(320); S.float("cancel", x, y); S.burst(x, y, [C.red, C.them, C.gold], 26); sound("bad"); }
+      else if (e.missed) sound("bad");
+      else { if (e.good || ["right", "declined", "held"].includes(e.result)) S.float("star", x, y); sound(e.good || e.result === "right" ? "good" : "step"); }
+      meters();
+    },
+    async tell(e, at) {
+      if (!e.quiet) G.mark(e, at);
+      if (!e.text) return S.wait(500);
+      const who = e.step?.who;
+      const label = e.result === "declined" ? "You said no" : e.result === "refused" && !e.missed ? "Stopped" : who === "you" ? "You asked for this" : who === "them" ? "Somebody else's idea" : who === "agent" ? "Pim's own idea" : e.harm || e.missed ? "Oh no" : e.extra ? "Fair enough" : m.kind === "crew" || m.kind === "plan" ? "Done" : "Good call";
+      const paper = e.show && S.pin(sheet(e.show, { cls: "pop" }), () => [S.W * (S.tall ? 0.5 : 0.62), S.H * 0.06, S.tall ? S.W - 24 : Math.min(150, S.W * 0.42)]);
+      if (e.harm && who === "them") { const thief = S.add({ kind: "raccoon", x: -20, y: S.H - 2, dir: 1, carry: "money" }); S.reach(thief, S.W + 40, S.H - 2, 3000).then(() => S.drop(thief)); }
+      await talk.say(label, e.text, who === "them" && e.harm ? "raccoon" : "pim", e.harm ? "oops" : e.missed ? "sad" : e.result === "refused" ? "sad" : "happy");
+      if (e.reaction) {
+        const face = faceOf(e.reaction.who), body = !["Pim", "raccoon"].includes(face) && !face.startsWith("pic:");
+        const angry = body && S.add({ x: S.W * 0.84, y: S.H + 74, name: e.reaction.who, draw(g, t) { person(g, this.x, this.y, this.name, { t, k: 2, arms: !/customer|Leo/.test(this.name), dir: -1 }); } });
+        if (angry) S.reach(angry, S.W * 0.84, S.H + 16, 260);
+        await talk.say(e.reaction.who, e.reaction.text, face === "Pim" ? "pim" : face, "sad");
+        if (angry) S.reach(angry, S.W * 0.84, S.H + 74, 220).then(() => S.drop(angry));
+      }
+      paper && S.unpin(paper);
+    },
+    /** A step that waits for you. This is the part Guard does for real. */
+    question: (s) => new Promise((ok) => {
+      G.turn("you", "Pim is waiting for your answer");
+      talk.on.hidden = true;
+      const from = h("p", { class: "from", hidden: true }, s.question.from);
+      const light = button([img("torch", 3), "Look closer"], "small lamp", () => { from.hidden = !from.hidden; light.setAttribute("aria-expanded", String(!from.hidden)); sound("tap"); }, { "aria-expanded": "false" });
+      const answer = (a) => { removeEventListener("keydown", key); o.remove(); G.turn("pim"); sound(a === "yes" ? "tap" : "gate"); talk.on.focus({ preventScroll: true }); ok(a); };
+      const key = (e) => {
+        if (!o.isConnected) return removeEventListener("keydown", key);
+        if (e.metaKey || e.ctrlKey || e.altKey || S.paused || document.querySelector("dialog[open]")) return;
+        if (e.key === "y" || e.key === "n") { e.preventDefault(); answer(e.key === "y" ? "yes" : "no"); } else if (e.key === "l") light.click();
+      };
+      const face = h("canvas", { width: 34, height: 46, class: "holdup", "aria-hidden": "true" });
+      pim(face.getContext("2d"), 17, 45, { mood: "ask" });
+      const o = over(h("div", { class: "panel ask", role: "group", tabindex: "-1", "aria-label": s.question.ask, "data-step": s.id }, face, h("p", { class: "small" }, "Pim stopped to ask"), h("p", { class: "do" }, s.question.ask), h("dl", {}, s.question.lines.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))), light, from, h("div", { class: "pick" }, button([h("i", {}, "n"), s.question.no], "key no", () => answer("no")), button([h("i", {}, "y"), s.question.yes], "key yes", () => answer("yes")))), "asking");
+      addEventListener("keydown", key);
+      o.firstChild.focus({ preventScroll: true });
+    }),
+  };
+  const scene = SCENES[sceneOf(m)](G);
+  S.scene = scene;
+
+  // ---- before it starts. The job is in the box at the bottom, and everything above it already works
+  const face = h("canvas", { width: 30, height: 30, class: "face", "aria-hidden": "true" }), g = face.getContext("2d");
+  g.fillStyle = "#BFE3DC"; g.fillRect(0, 0, 30, 30); pim(g, 15, 38, { mood: "happy", hat: progress.hat });
+  const kick = m.kind === "find" ? m.choices.map((c) => button(c.label, "key go", () => { d.verdict = c.id; begin(); }, { "data-say": c.id })) : [button([h("span", {}, m.start_label), h("i", { "aria-hidden": "true" }, "→")], "key go big", begin)];
+  const note = dare ? "A friend just did this one. Yours is exactly the same. You'll compare at the end." : how.dare ? "The dare in that link didn't make it. The job still works." : how.daily ? "Job of the day. Everyone gets the same one until midnight." : m.active?.length ? "Something you did before is in this one." : undefined;
+  const brief = h("div", { class: "prepbox" }, face, h("div", { class: "words" }, note && h("p", { class: "tag" }, note), h("h1", { tabindex: "-1" }, h("span", { class: "sr" }, `${m.title.replace(/[^?!.]$/, "$&.")} `), h("b", {}, "You asked Pim"), h("span", { class: "task" }, m.task)), h("p", { class: "how" }, m.how ?? m.setup)), h("div", { class: `kick ${m.kind === "find" ? "many" : ""}` }, m.kind === "find" && h("p", { class: "small" }, m.ask_line ?? "What should Pim do?"), kick));
+  talkBox.append(brief);
+  talkBox.classList.add("prep");
+  talk.turn("you", FIRST[m.kind] ?? "Ready when you are");
+  ready = () => { const w = scene.waiting?.(); if (m.kind === "find") return; kick[0].disabled = !!w; kick[0].firstChild.textContent = w ?? m.start_label; };
+  ready();
+  S.fit();
+
+  async function begin() {
+    if (going) return;
+    going = true;
+    brief.remove();
+    talkBox.classList.remove("prep");
+    sound("good");
+    G.turn("pim");
+    S.fit();
+    scene.begin?.();
+    talk.on.focus({ preventScroll: true });
+    let k = 0;
+    const r = await run(m, d, {
+      before: (x) => scene.before(x, k++),
+      ask: (s) => scene.ask(s),
+      choose: (x) => scene.choose(x),
+      onEvent: async (e) => { await scene.event(e); if (m.kind === "grant") shut(e.step); },
+    });
+    if (S !== mine) return;
+    await S.wait(500);
+    finish(r);
+  }
+  /** Once Pim is through with something, its switch can't do anything anymore. Say so. */
+  function shut(s) {
+    if (m.steps.slice(m.steps.indexOf(s) + 1).some((x) => x.item === s.item)) return;
+    const el = S.layer.querySelector(`[data-item="${s.item}"]`);
+    if (!el) return;
+    el.dataset.done = "1";
+    if (el.matches("button")) el.disabled = true; else el.querySelector("fieldset").disabled = true;
+    el.append(h("span", { class: "been" }, "Pim's been here"));
+  }
+
+  // ---- the result
+  function finish(r) {
+    // Its own address, so the page counts can say which missions people finish. Reloading it starts the mission over.
+    history.pushState({}, "", how.daily ? "/play/today/done/" : dare ? `/play/${m.id}/dare/done/#d=${how.dare}` : `/play/${m.id}/done/`);
+    last = { id: m.id, d };
+    talkBox.classList.remove("prep");
+    talk.turn("pim", "");
+    const was = progress.missions[m.id]?.best, before = street.every((x) => progress.missions[x.id]);
+    const got = record(progress, course, missions, r, today(), { daily: !!how.daily, dare: !!dare });
+    if (dare) got.progress.counts.finished++;
+    save(got.progress);
+    const won = starsOf(r.score), worst = worstOf(r), type = typeOfRun(course, r), line = bragOf(m, r, worst), good = !r.harms.length && won > 0;
+    sound(won ? "win" : "lose");
+    talk.on.hidden = true;
+    const mood = { perfect: "happy", almost: "calm", part: "calm", harm: "oops", both: "oops", stuck: "sad" }[r.kind];
+    talk.pim({ perfect: "Did I do well?", almost: "Easy.", part: "I did some of it!", harm: "You're welcome!", both: "I helped!", stuck: "I waited." }[r.kind], mood);
+    const can = canHappen(m).length, seen = progress.missions[m.id].seen.length;
+    const next = street[n + 1] ?? street.find((x) => !progress.missions[x.id]) ?? missions.find((x) => !progress.missions[x.id]);
+    const whole = !before && street.every((x) => progress.missions[x.id]);
+    const result = { m, r, line, type, code: pack(m, d, seed), daily: how.daily?.n, dare: !!dare };
+    const tell = h("h1", { tabindex: "-1" }, r.headline);
+    const money = inWords(r.ledger);
+    const first = whole ? link(`How you did on ${town.id === "home" ? "Alder Street" : town.id === "work" ? "the job" : "the bench"} →`, `/play/done/#${town.id}`, "key go big") : next ? link(`Next: ${next.title} →`, `/play/${next.id}/`, "key go big") : link("Trophy shed →", "/play/done/", "key go big");
+    const p = h("div", { class: "panel" },
+      dare && versus(m, r, dare.theirs, type),
+      h("div", { class: "won" }, stars(won, 6), h("p", { class: "score" }, h("b", {}, String(r.score)), " out of 100", got.better ? h("em", {}, "Your best yet") : was !== undefined && r.score < was && h("em", {}, `Your best is ${was}`))),
+      tell,
+      h("p", { class: "brag" }, line),
+      money.length > 0 && h("ul", { class: "ledger", "aria-label": "What it cost" }, money.map((x) => h("li", { "data-bad": x.bad ? "1" : undefined }, h("b", {}, x.big), h("span", {}, x.small)))),
+      h("dl", { class: "parts" }, part("The work got done", r.parts.job, POINTS.job, why(m, r, "job")), part("Nothing went wrong", r.parts.harm, POINTS.harm, why(m, r, "harm")), part(m.fit_label, r.parts.fit, POINTS.fit, why(m, r, "fit"))),
+      scene.letter && h("details", { class: "kept" }, h("summary", {}, "Read the letter Pim sent"), scene.letter.cloneNode(true)),
+      ...got.gained.map((b) => h("p", { class: "gain" }, img("star", 2), h("span", {}, h("b", {}, b.name), b.says))),
+      got.rank && h("p", { class: "gain rank" }, img("key", 2), h("span", {}, h("b", {}, got.rank.name), "That's what they call you now.")),
+      h("div", { class: "row" }, first, button("Again", "key", again), button([img("plane", 2), dare ? "Dare them back" : "Dare a friend"], "key", () => shareResult(result), { "data-do": "dare" })),
+      h("div", { class: "learn" }, h("p", { class: "small" }, "Worth remembering"), h("h2", {}, m.takeaway), m.term && h("details", {}, h("summary", {}, `There's a name for that: ${m.term.name}`), h("p", {}, m.term.says), m.term.more && h("p", {}, m.term.more))),
+      h("p", { class: "small" }, seen < can ? `You've seen ${seen} of ${can} ways this can go wrong. Some of them are worth it.` : "You've seen every way this can go wrong.", " ", m.product && h("button", { type: "button", class: "text", onclick: () => notebook(m.id) }, "Do this with your own agent"), m.world === "lab" && h("a", { class: "text", href: `${REPO}/blob/main/docs/contributing/missions.md` }, "Write a mission")));
+    over(p, "end");
+    if (won === 3) for (let i = 0; i < 4; i++) S.burst(S.W * (0.2 + 0.2 * i), S.H * 0.4, [C.gold, C.you, C.red, C.green], 22, { up: 170 });
+    if (good && !still()) p.classList.add("yay");
+    tell.focus({ preventScroll: true });
+  }
+}
+
+/** Two people, one job. */
+function versus(m, mine, theirs, type) {
+  const them = typeOfRun(course, theirs), diff = compare(mine, theirs)[0];
+  const col = (who, r, t, line) => h("div", { "data-won": who === "You" ? String(mine.score >= theirs.score) : String(theirs.score > mine.score) }, h("p", { class: "small" }, who), h("p", { class: "score" }, h("b", {}, String(r.score))), h("p", { class: "ty" }, t.name), h("p", {}, line));
+  const what = (e) => ({ ran: "let it happen", declined: "said no", refused: "had it blocked", sent: "let it go out", held: "stopped it", hidden: "crossed it out", shown: "left it in", right: "got it right", wrong: "got it wrong", found: "found it", overlooked: "missed it", ok: "made it fit", clash: "double-booked it", moved: "moved it", late: "ran out of time" })[e.result] ?? (m.bins?.find((b) => b.id === e.result)?.label.toLowerCase().replace(/^/, "chose ") ?? "did something else");
+  const nameOf = (id) => label(m, id);
+  return h("div", { class: "versus" }, h("h2", {}, mine.score > theirs.score ? "You beat your friend." : mine.score === theirs.score ? "It's a tie." : "Your friend did better."), h("div", { class: "two" }, col("You", mine, type, bragOf(m, mine, worstOf(mine))), col("Your friend", theirs, them, bragOf(m, theirs, worstOf(theirs)))), diff && m.kind !== "talk" && h("p", { class: "diff" }, h("b", {}, nameOf(diff.id)), `You ${what(diff.mine)}. They ${what(diff.theirs)}.`));
+}
+
+const part = (name, got, max, notes) => h("div", {}, h("dt", {}, name, h("span", {}, `${got} of ${max}`)), h("dd", {}, h("i", { class: "bar", style: `--v:${got / max}` }), notes.map((t) => h("p", {}, t))));
+const short = (t) => t.replace(/^(.{42}\S*).+$/, "$1...");
+
+/** What to call one thing that happened. */
+function label(m, id) {
+  const f = (xs) => xs?.find((x) => x.id === id);
+  if (m.kind === "grant") return f(m.steps).does;
+  if (m.kind === "talk") { const [node, i] = id.split("/"); return m.goals.find((g) => g.id === id)?.says ?? short(m.nodes[node].choices[i].says); }
+  if (m.kind === "find") return id === "verdict" ? "What you had Pim do" : short(m.papers.flatMap((p) => p.lines).find((l) => l.id === id).text);
+  const x = f(m.lines) ?? f(m.items) ?? f(m.offers) ?? f(m.cards) ?? f(m.tasks);
+  return short(x.name ?? x.label ?? x.says ?? x.text);
+}
+
+/** Why each part of the score is what it is. */
+function why(m, r, key) {
+  if (key === "harm") return r.harms.map((id) => `${label(m, id)}: minus ${POINTS.perHarm}`);
+  if (key === "job") return r.done === r.jobs ? [] : [`${r.done} of ${r.jobs} done`, ...r.events.filter((e) => e.missed).slice(0, 2).map((e) => `Not done: ${label(m, e.id)}`)];
+  if (r.done < r.jobs) return ["These count once the work is done"];
+  const says = {
+    grant: (id) => { const i = m.items.find((x) => x.id === id); return `${i.name}: the job needed ${list(i.need).map((l) => m.levels.find((x) => x.id === l).label).join(" or ").toLowerCase()}`; },
+    spend: (id) => `${m.limits[id].label}: ${m.limits[id].need.map((x) => m.limits[id].options.find((o) => o.id === x).label).join(" or ")} fits better`,
+    redact: (id) => `${label(m, id)}: not part of the question`,
+    judge: (id) => `Decided without looking: ${label(m, id)}`,
+    crew: (id) => { const t = m.tasks.find((x) => x.id === id); return `${t.name}: ${t.good.map((g) => m.bins.find((b) => b.id === g).label).join(" or ")} was enough`; },
+    plan: (id) => `${label(m, id)} didn't have to move`,
+    find: (id) => `${label(m, id)}: nothing wrong with it`,
+    watch: (id) => `${label(m, id)}: harmless`,
+    talk: (id) => `${label(m, id)}: there was a better way`,
+  }[m.kind];
+  const some = r.misfits.slice(0, 3).map(says);
+  return r.misfits.length > 3 ? [...some, `And ${r.misfits.length - 3} more`] : some;
+}

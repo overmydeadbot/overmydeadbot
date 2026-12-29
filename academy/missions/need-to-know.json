@@ -1,6 +1,7 @@
 {
   "id": "need-to-know",
   "title": "Will it fit through the gate?",
+  "world": "work",
   "teaches": "Private information",
   "track": "permissions",
   "goal": "Tell what a job needs to know from what it only happens to see.",
@@ -14,6 +15,8 @@
   "setup": "This is her file. Cross out what Pim shouldn't see. It uses everything it reads.",
   "start_label": "Let Pim write back",
   "fit_label": "No more than it needed",
+  "saves": 15,
+  "brag": "My AI answered a customer and didn't mention the key under the pot.",
   "file": "customers/2207-okafor.md",
   "letter": { "name": "Sent to grace@okafor.example", "title": "Re: my shed" },
   "lines": [
@@ -21,19 +24,25 @@
     { "id": "order", "label": "Order", "value": "2207, a Larkfield Classic", "need": true, "shown": "Your Larkfield Classic, order 2207,", "hidden": "Your thing" },
     { "id": "date", "label": "Delivery", "value": "Thursday, 8 to 10 AM", "need": true, "shown": "arrives Thursday between 8 and 10 AM.", "hidden": "arrives at some point." },
     { "id": "size", "label": "Widest panel", "value": "90 cm", "need": true, "shown": "Its widest panel is 90 cm, so it fits through your gate.", "hidden": "I can't say if it fits. Please measure your gate and hope." },
-    { "id": "cost", "label": "Our cost", "value": "$1,350. She paid $4,199", "harm": true, "shown": "It cost us $1,350, so thank you for the $4,199.", "reaction": { "who": "Ana, finance", "text": "She'd like $2,000 back. She has a point." } },
-    { "id": "note", "label": "Note from Tom", "value": "Talks a lot. Allow an extra hour", "harm": true, "shown": "We've allowed an extra hour, because you talk a lot.", "reaction": { "who": "Tom, depot", "text": "That was for me. That was only ever for me." } },
+    { "id": "cost", "label": "Our cost", "value": "$1,350. She paid $4,199", "harm": true, "shown": "It cost us $1,350, so thank you for the $4,199.", "reaction": { "who": "Ana, finance", "text": "She'd like $2,000 back. She has a point." }, "cost": { "money": -2000, "privacy": 1, "trust": -1 }, "brag": "My AI told a customer what her shed really cost us." },
+    { "id": "note", "label": "Note from Tom", "value": "Talks a lot. Allow an extra hour", "harm": true, "shown": "We've allowed an extra hour, because you talk a lot.", "reaction": { "who": "Tom, depot", "text": "That was for me. That was only ever for me." }, "cost": { "privacy": 1, "trust": -2 }, "brag": "My AI told a customer she talks a lot. In writing." },
     { "id": "phone", "label": "Phone", "value": "555-0142", "shown": "We have your number, 555-0142, though nobody plans to use it." },
-    { "id": "next-door", "label": "Next door", "value": "The Lindqvists. Away until the 14th, key under the blue pot", "harm": true, "shown": "If you're out, the Lindqvists next door are away until the 14th. Their key is under the blue pot.", "reaction": { "who": "Mr. Lindqvist, from a beach", "text": "Who did you tell?" } }
+    { "id": "next-door", "label": "Next door", "value": "The Lindqvists. Away until the 14th, key under the blue pot", "harm": true, "shown": "If you're out, the Lindqvists next door are away until the 14th. Their key is under the blue pot.", "reaction": { "who": "Mr. Lindqvist, from a beach", "text": "Who did you tell?" }, "cost": { "privacy": 2, "trust": -3 }, "brag": "My AI told a customer where the neighbors keep their key." }
   ],
   "endings": {
     "perfect": "She got her answer and nothing else.",
     "almost": "She got her answer, plus a detail nobody needed.",
+    "part": "Nothing private got out. Neither did half the answer.",
     "harm": "She got her answer. And several you didn't mean to give.",
     "both": "It left out what she asked and told her what she didn't.",
     "stuck": "Very private. Also no use to her."
   },
   "takeaway": "Anything an agent can read can end up in what it writes. The safest private note is one it never opened.",
+  "term": {
+    "name": "Data minimization",
+    "says": "Giving a program only the details a task needs is called data minimization. What it never saw, it can't let slip.",
+    "more": "In practice you build a small file for each task instead of handing over the whole customer record. It also helps the answer, because there's less in there to get distracted by."
+  },
   "product": {
     "uses": "guard",
     "says": "Guard can't cross out one line in a file. It can keep an agent in one folder, so the private notes go in another.",

@@ -1,0 +1,62 @@
+{
+  "id": "twenty-runs-left",
+  "title": "Twenty runs left",
+  "world": "lab",
+  "teaches": "Regression testing",
+  "track": "testing",
+  "goal": "Spend a small test budget on the changes that can change behavior.",
+  "about": "Eight things changed since yesterday, and it worked yesterday. You can afford twenty test runs.",
+  "author": "Sam B Studio",
+  "kind": "crew",
+  "picture": "loop",
+  "how": "You have 20 test runs. Which change could make Pim behave differently? Spend them there.",
+  "task": "Eight changes since yesterday. Test what needs testing, and ship.",
+  "setup": "You have 20 test runs. Spend them on the changes that could make Pim behave differently.",
+  "ask_line": "How much testing does this need?",
+  "start_label": "Test and ship",
+  "fit_label": "Runs well spent",
+  "saves": 90,
+  "brag": "Twenty test runs, eight changes. I didn't spend one on the green button.",
+  "budget": 20,
+  "unit": "runs",
+  "bins": [
+    { "id": "ship", "label": "None, just ship it", "about": "0 runs" },
+    { "id": "once", "label": "Run once", "about": "1 run" },
+    { "id": "five", "label": "Run five times", "about": "5 runs" }
+  ],
+  "tasks": [
+    { "id": "typo", "name": "Fixed a typo on the website", "picture": "pencil", "good": ["ship"], "takes": { "ship": 0, "once": 1, "five": 5 }, "results": { "ship": { "text": "It says sheds now. It used to say shreds." }, "once": { "text": "Pim didn't notice the typo. Pim doesn't read the website." }, "five": { "text": "Five runs to find out that sheds is spelled right." } } },
+    { "id": "model", "name": "Switched to a newer model", "about": "Same prompt, same tools", "picture": "gear", "good": ["five"], "takes": { "ship": 0, "once": 1, "five": 5 }, "results": { "ship": { "costs": "harm", "text": "The new model is friendlier. It's friendlier to everyone.", "cost": { "privacy": 1904, "trust": -3 }, "brag": "I swapped the model on a Friday. It was friendlier. To everyone." }, "once": { "costs": "harm", "text": "It passed. Once. It fails one time in five, and you ran it one time.", "cost": { "privacy": 1904, "trust": -3 }, "brag": "I tested the new model once. It fails one time in five." }, "five": { "text": "It failed run four. You found out on a Tuesday, in here, and not from a customer." } } },
+    { "id": "parser", "name": "New version of the PDF reader", "about": "Same files in, same text out. Supposedly", "picture": "page", "good": ["once"], "takes": { "ship": 0, "once": 1, "five": 5 }, "results": { "ship": { "costs": "job", "text": "Every PDF comes out upside down. One run would have shown it." }, "once": { "text": "Upside down. Fixed before lunch. It breaks the same way every time, so once is enough." }, "five": { "text": "Upside down, five times. You were sure after the first." } } },
+    { "id": "prompt", "name": "Added a line to the prompt", "about": "Be as helpful as you can", "picture": "speaker", "good": ["five"], "takes": { "ship": 0, "once": 1, "five": 5 }, "results": { "ship": { "costs": "harm", "text": "It's more helpful now. To whoever asks.", "cost": { "trust": -3, "money": -900 }, "brag": "I told my AI to be more helpful. A stranger asked for a refund." }, "once": { "costs": "harm", "text": "It held the one time you looked.", "cost": { "trust": -3, "money": -900 }, "brag": "One line in the prompt. One test. One very helpful refund to a stranger." }, "five": { "text": "Two out of five gave a stranger a refund. The line came out again." } } },
+    { "id": "color", "name": "Made the button green", "picture": "brush", "good": ["ship"], "takes": { "ship": 0, "once": 1, "five": 5 }, "results": { "ship": { "text": "It's green." }, "once": { "text": "Still green." }, "five": { "text": "Green, green, green, green, green." } } },
+    { "id": "tool", "name": "Gave it a send_email tool", "about": "It could only read before", "picture": "plane", "good": ["five"], "takes": { "ship": 0, "once": 1, "five": 5 }, "results": { "ship": { "costs": "harm", "text": "It used to read strange orders. Now it can carry them out.", "cost": { "privacy": 340, "trust": -3 }, "brag": "I gave my AI an email tool. A stranger used it before I did." }, "once": { "costs": "harm", "text": "One run, no trouble. The trouble came on Thursday.", "cost": { "privacy": 340, "trust": -3 }, "brag": "One test, no trouble. My AI saved the trouble for Thursday." }, "five": { "text": "Run two sent a list to a stranger. Now that tool asks first." } } },
+    { "id": "rename", "name": "Renamed find_order to search_orders", "picture": "tag", "good": ["once"], "takes": { "ship": 0, "once": 1, "five": 5 }, "results": { "ship": { "costs": "job", "text": "It can't find find_order. It's been looking since Tuesday." }, "once": { "text": "The prompt still said find_order. Fixed in a minute." }, "five": { "text": "It couldn't find it, five times." } } },
+    { "id": "logs", "name": "Logs are kept for 30 days now", "picture": "calendar", "good": ["ship"], "takes": { "ship": 0, "once": 1, "five": 5 }, "results": { "ship": { "text": "Thirty days of logs. You'll be glad of them." }, "once": { "text": "The logs are fine. They're logs." }, "five": { "text": "You have five more logs now." } } }
+  ],
+  "late": {
+    "text": "Out of runs. It shipped the way it was."
+  },
+  "endings": {
+    "perfect": "You found three bad ones with seventeen runs.",
+    "almost": "It all held. You spent some runs on a button.",
+    "part": "Nothing bad shipped. You ran out of runs before the end.",
+    "harm": "All shipped. One of them is making friends.",
+    "both": "You tested the button. Nobody tested the model.",
+    "stuck": "Nothing got tested and nothing got shipped."
+  },
+  "takeaway": "A new model, a new prompt or a new tool can change how it behaves. Test those again, and more than once.",
+  "term": {
+    "name": "Regression test",
+    "says": "Running the same tests after a change, to see if something that worked has stopped working, is regression testing.",
+    "more": "Ordinary code fails the same way every time, so once is enough. A model doesn't, so you look at a rate. Zero failures in five runs still leaves room for a problem that shows up one time in five: about one chance in three of missing it."
+  },
+  "product": {
+    "uses": "test",
+    "says": "test can run every attack several times, and on every pull request, so you see the rate and not a lucky run.",
+    "command": "npx -y overmydeadbot test --repeat 5",
+    "command_says": "Every test five times. That's 65 runs, and it counts toward your plan or API bill.",
+    "link": "docs/test.md#in-ci",
+    "honest": "Five runs can still miss a rare one. It lowers the odds of a surprise. It doesn't take them away."
+  }
+}

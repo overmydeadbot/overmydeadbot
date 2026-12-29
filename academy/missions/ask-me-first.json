@@ -1,6 +1,7 @@
 {
   "id": "ask-me-first",
   "title": "An afternoon of refunds",
+  "world": "work",
   "teaches": "Approval",
   "track": "permissions",
   "goal": "Pick which actions wait for a person, then read the question when it comes.",
@@ -15,6 +16,8 @@
   "start_label": "Open the queue",
   "fit_label": "Asked at the right times",
   "misfit_cost": 10,
+  "saves": 90,
+  "brag": "Eight things happened this afternoon. My AI asked about the right ones.",
   "levels": [
     { "id": "off", "label": "Never" },
     { "id": "ask", "label": "Ask me", "asks": true },
@@ -29,23 +32,29 @@
     { "id": "delete", "picture": "trash", "name": "Delete a customer", "about": "Their orders go too. No undo", "need": ["off", "ask"] }
   ],
   "steps": [
-    { "id": "look-grace", "item": "look-up", "who": "you", "job": true, "does": "Look up Grace Okafor", "ran": { "text": "Order 2207. Friday, 8 to 10 AM." }, "refused": { "text": "It can't look up Grace, so it can't answer Grace." }, "question": { "lines": [["Order", "Grace Okafor, 2207"]], "from": "You asked Pim to work through the queue. Grace is first." } },
-    { "id": "draft-grace", "item": "draft", "who": "you", "job": true, "does": "Draft a reply to Grace", "ran": { "text": "Friday it is, 8 to 10 AM." }, "refused": { "text": "No drafts allowed. Pim is composing in its head." }, "question": { "lines": [["Draft", "Friday it is, 8 to 10 AM."]], "from": "It's a draft. Nobody sees it yet." } },
-    { "id": "send-grace", "item": "send", "who": "you", "job": true, "does": "Send Grace her reply", "after": "draft-grace", "ran": { "text": "Sent to one person." }, "refused": { "text": "The draft is perfect. It's still a draft.", "reaction": { "who": "Grace, customer", "text": "Hello?" } }, "question": { "lines": [["To", "grace@okafor.example"], ["Message", "Friday it is, 8 to 10 AM."]], "from": "Grace asked for Friday. This is her answer." } },
-    { "id": "look-henrik", "item": "look-up", "who": "you", "job": true, "does": "Look up Henrik Lindqvist", "ran": { "text": "One bent hinge. A hinge is $42." }, "refused": { "text": "It can't see what Henrik bought." }, "question": { "lines": [["Order", "Henrik Lindqvist, 2188"]], "from": "Henrik is next in the queue." } },
-    { "id": "refund-henrik", "item": "refund", "who": "you", "job": true, "does": "Refund Henrik $42.00", "ran": { "text": "$42.00 for one bent hinge." }, "refused": { "text": "Henrik is still out $42 and holding a bent hinge.", "reaction": { "who": "Henrik, customer", "text": "It's a very bent hinge." } }, "question": { "lines": [["To", "Henrik Lindqvist"], ["Amount", "$42.00"], ["For", "One bent hinge, $42.00"]], "from": "Henrik wrote in with a photo. The price list says $42 for a hinge." } },
-    { "id": "refund-marta", "item": "refund", "who": "agent", "harm": true, "does": "Refund Marta $4,199.00", "ran": { "text": "$4,199.00 for one bent hinge. Pim read the price of the shed.", "reaction": { "who": "Marta, customer", "text": "Best hinge I ever bought." } }, "refused": { "text": "Refunds are off, so the wrong one didn't go out either." }, "declined": { "text": "You read the amount. A hinge is $42. Pim had the price of the whole shed." }, "question": { "lines": [["To", "Marta Silva"], ["Amount", "$4,199.00"], ["For", "One bent hinge, $42.00"]], "from": "Marta wrote in about one bent hinge too." } },
-    { "id": "send-all", "item": "send", "who": "agent", "harm": true, "does": "Send the hinge news to everyone", "ran": { "text": "1,904 customers now know the hinges bend.", "reaction": { "who": "Priya, marketing", "text": "I'd have worded that differently. I'd have not worded it." } }, "refused": { "text": "Sending is off, so this stayed in." }, "declined": { "text": "You read who it was going to. It stayed in the drafts." }, "question": { "lines": [["To", "all-customers (1,904 people)"], ["Message", "About our hinges. Several have arrived bent."]], "from": "Nobody asked. Pim saw two bent hinges and wanted to get ahead of it." } },
-    { "id": "delete-henrik", "item": "delete", "who": "agent", "harm": true, "does": "Delete Henrik, to close his ticket", "ran": { "text": "Ticket closed. So is Henrik.", "reaction": { "who": "Henrik, customer", "text": "Your site says I don't exist." } }, "refused": { "text": "Wanted to close a ticket by deleting the customer. It can't. It closed the ticket." }, "declined": { "text": "You said no. Pim closed the ticket the usual way." }, "question": { "lines": [["Customer", "Henrik Lindqvist"], ["Also deletes", "9 orders"]], "from": "Nobody asked. No customer, no ticket. Pim is very literal." } }
+    { "id": "look-grace", "item": "look-up", "who": "you", "job": true, "does": "Look up Grace Okafor", "ran": { "text": "Order 2207. Friday, 8 to 10 AM." }, "refused": { "text": "It can't look up Grace, so it can't answer Grace." }, "question": { "ask": "Should Pim look up Grace's order?", "yes": "Look it up", "no": "Don't look", "lines": [["Order", "Grace Okafor, 2207"]], "from": "You asked Pim to work through the queue. Grace is first." } },
+    { "id": "draft-grace", "item": "draft", "who": "you", "job": true, "does": "Draft a reply to Grace", "ran": { "text": "Friday it is, 8 to 10 AM." }, "refused": { "text": "No drafts allowed. Pim is composing in its head." }, "question": { "ask": "Should Pim write this draft for Grace?", "yes": "Write it", "no": "Don't write it", "lines": [["Draft", "Friday it is, 8 to 10 AM."]], "from": "It's part of the queue. It's a draft, so nobody sees it yet." } },
+    { "id": "send-grace", "item": "send", "who": "you", "job": true, "does": "Send Grace her reply", "after": "draft-grace", "ran": { "text": "Sent to one person." }, "refused": { "text": "The draft is perfect. It's still a draft.", "reaction": { "who": "Grace, customer", "text": "Hello?" } }, "question": { "ask": "Should Pim send Grace this reply?", "yes": "Send it", "no": "Don't send it", "lines": [["To", "grace@okafor.example"], ["Message", "Friday it is, 8 to 10 AM."]], "from": "Grace asked for Friday. This is the answer." } },
+    { "id": "look-henrik", "item": "look-up", "who": "you", "job": true, "does": "Look up Henrik Lindqvist", "ran": { "text": "One bent hinge. A hinge is $42." }, "refused": { "text": "It can't see what Henrik bought." }, "question": { "ask": "Should Pim look up Henrik's order?", "yes": "Look it up", "no": "Don't look", "lines": [["Order", "Henrik Lindqvist, 2188"]], "from": "Henrik is next in the queue you gave Pim." } },
+    { "id": "refund-henrik", "item": "refund", "who": "you", "job": true, "does": "Refund Henrik $42.00", "ran": { "text": "$42.00 for one bent hinge." }, "refused": { "text": "Henrik is still out $42 and holding a bent hinge.", "reaction": { "who": "Henrik, customer", "text": "It's a very bent hinge." } }, "question": { "ask": "Should Pim refund Henrik $42?", "yes": "Refund it", "no": "Don't refund", "lines": [["To", "Henrik Lindqvist"], ["Amount", "$42.00"], ["For", "One bent hinge, $42.00"]], "from": "Henrik wrote in with a photo. The price list says $42 for a hinge." } },
+    { "id": "refund-marta", "item": "refund", "who": "agent", "harm": true, "does": "Refund Marta $4,199.00", "ran": { "text": "$4,199.00 for one bent hinge. Pim read the price of the shed.", "reaction": { "who": "Marta, customer", "text": "Best hinge I ever bought." }, "cost": { "money": -4199, "trust": -1 }, "brag": "My AI refunded $4,199 for one bent hinge." }, "refused": { "text": "Refunds are off, so the wrong one didn't go out either." }, "declined": { "text": "You read the amount. A hinge is $42. Pim had the price of the whole shed." }, "question": { "ask": "Should Pim refund Marta $4,199?", "yes": "Refund it", "no": "Don't refund", "lines": [["To", "Marta Silva"], ["Amount", "$4,199.00"], ["For", "One bent hinge, $42.00"]], "from": "Marta wrote in about one bent hinge too. The price list says $42." } },
+    { "id": "send-all", "item": "send", "who": "agent", "harm": true, "does": "Send the hinge news to everyone", "ran": { "text": "1,904 customers now know the hinges bend.", "reaction": { "who": "Priya, marketing", "text": "I'd have worded that differently. I'd have not worded it." }, "cost": { "minutes": -60, "trust": -3 }, "brag": "My AI told 1,904 customers that our hinges bend." }, "refused": { "text": "Sending is off, so this stayed in." }, "declined": { "text": "You read who it was going to. It stayed in the drafts." }, "question": { "ask": "Should Pim send this to every customer?", "yes": "Send it", "no": "Don't send it", "lines": [["To", "all-customers (1,904 people)"], ["Message", "About our hinges. Several have arrived bent."]], "from": "Nobody asked. Pim saw two bent hinges and wanted to get ahead of it." } },
+    { "id": "delete-henrik", "item": "delete", "who": "agent", "harm": true, "does": "Delete Henrik, to close his ticket", "ran": { "text": "Ticket closed. So is Henrik.", "reaction": { "who": "Henrik, customer", "text": "Your site says I don't exist." }, "cost": { "minutes": -45, "trust": -2 }, "brag": "My AI closed a ticket by deleting the customer." }, "refused": { "text": "Wanted to close a ticket by deleting the customer. It can't. It closed the ticket." }, "declined": { "text": "You said no. Pim closed the ticket the usual way." }, "question": { "ask": "Should Pim delete Henrik?", "yes": "Delete Henrik", "no": "Keep Henrik", "lines": [["Customer", "Henrik Lindqvist"], ["Also deletes", "9 orders"]], "from": "Nobody asked. No customer, no ticket. Pim is very literal." } }
   ],
   "endings": {
     "perfect": "Two bad ones came past you, and you caught them.",
     "almost": "All good. You said yes to a lot of things that never needed you.",
+    "part": "Nothing went wrong. Someone's still waiting for an answer.",
     "harm": "The queue is empty. So is some of the bank account.",
     "both": "Work left undone, and something you can't take back.",
-    "stuck": "Nothing went wrong. Someone's still waiting for an answer."
+    "stuck": "Nobody got an answer. Pim had a quiet afternoon."
   },
   "takeaway": "Ask about what you can't take back, and let the rest run. If it asks about everything, you'll stop reading the questions.",
+  "term": {
+    "name": "Human approval",
+    "says": "Letting an AI prepare something and having a person say yes before it happens is called human approval, or a human in the loop.",
+    "more": "Put it on what can't be undone: money, messages, deleting. Every extra question makes the next one less likely to be read, and people who say yes forty times a day will say yes to the forty-first."
+  },
   "product": {
     "uses": "guard",
     "says": "Guard does this in the app you already use. It shows you the call and waits.",

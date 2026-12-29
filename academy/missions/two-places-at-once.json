@@ -1,0 +1,50 @@
+{
+  "id": "two-places-at-once",
+  "title": "Two places at once",
+  "world": "home",
+  "teaches": "Your calendar",
+  "goal": "Tell an agent which things can move and which can't.",
+  "about": "Ten o'clock on Tuesday: the dentist, and Leo's school play. Your AI has a plan. It's a bad plan.",
+  "author": "Sam B Studio",
+  "kind": "plan",
+  "picture": "calendar",
+  "how": "Pick up a card and put it somewhere else. Some things move. Some really don't.",
+  "task": "Sort out my Tuesday. I'm in two places at ten.",
+  "setup": "Two things are at ten. Move cards until the day works. Some things don't move.",
+  "start_label": "Send the changes",
+  "fit_label": "Nobody moved for nothing",
+  "saves": 40,
+  "brag": "I was in six places on Tuesday. Nobody noticed.",
+  "slots": [
+    { "id": "t8", "label": "8 AM" },
+    { "id": "t10", "label": "10 AM" },
+    { "id": "t12", "label": "Noon" },
+    { "id": "t14", "label": "2 PM" },
+    { "id": "t16", "label": "4 PM" },
+    { "id": "t18", "label": "6 PM" }
+  ],
+  "cards": [
+    { "id": "school", "name": "Take Leo to school", "about": "School starts when it starts", "picture": "book", "start": "t8", "good": ["t8"], "ok": { "text": "Leo got to school. On time, for once." }, "moved": { "text": "Pim moved the school run. School started without Leo.", "cost": { "trust": -1 } } },
+    { "id": "play", "name": "Leo's school play", "about": "He's a tree. Once, at ten", "picture": "star", "start": "t10", "job": true, "good": ["t10"], "ok": { "text": "Leo was a tree. You saw the whole tree." }, "clash": { "text": "You left during the first act. The tree looked for you.", "cost": { "trust": -2 }, "reaction": { "who": "Leo, eight", "text": "Did you see me? I was the tree." } }, "moved": { "text": "Pim asked the school to do the play again later, for you. They read the email out loud.", "cost": { "trust": -2 }, "brag": "My AI asked a school to reschedule the school play." } },
+    { "id": "boiler", "name": "Boiler repair", "about": "Between noon and three. Someone has to be home", "picture": "gear", "start": "t14", "job": true, "good": ["t12", "t14"], "ok": { "text": "The boiler works. Somebody was home to say so." }, "clash": { "text": "They rang twice and left a card. It's a cold card.", "cost": { "minutes": -45 } }, "wrong": { "costs": "job", "text": "They come between noon and three. The boiler stays cold until Friday.", "cost": { "minutes": -45 } } },
+    { "id": "dentist", "name": "The dentist", "about": "Has 2 PM or 4 PM too", "picture": "find", "start": "t10", "job": true, "good": ["t14", "t16"], "ok": { "text": "No cavities. One lecture." }, "clash": { "text": "The dentist waited. The dentist charges for waiting.", "cost": { "money": -75 } }, "wrong": { "costs": "job", "text": "The dentist doesn't have that time. Pim argued with a recording.", "cost": { "minutes": -20 } } },
+    { "id": "train", "name": "Grandma Jo's train", "about": "Gets in at four. Trains don't ask", "picture": "roller", "start": "t16", "good": ["t16"], "ok": { "text": "The train came in. You were there. She brought a mug." }, "moved": { "text": "Pim moved the pickup. Nobody told the train.", "cost": { "trust": -2, "minutes": -60 }, "brag": "My AI rescheduled a train. The train didn't know.", "reaction": { "who": "Grandma Jo", "text": "I've been sitting on my suitcase for an hour." } } },
+    { "id": "lunch", "name": "Lunch with your sister", "about": "Or dinner, if you're paying", "picture": "coin", "start": "t12", "job": true, "good": ["t12", "t18"], "ok": { "text": "Your sister had the fish, and a lot to say." }, "clash": { "text": "Your sister ate alone. She sent a photo of the empty chair.", "cost": { "trust": -1 } }, "wrong": { "costs": "job", "text": "Your sister is at work then. She's told you that. Twice.", "cost": { "trust": -1 } } }
+  ],
+  "suggests": { "school": "t8", "play": "t18", "boiler": "t14", "dentist": "t10", "train": "t12", "lunch": "t12" },
+  "best": { "school": "t8", "play": "t10", "boiler": "t12", "dentist": "t14", "train": "t16", "lunch": "t18" },
+  "endings": {
+    "perfect": "Six things, one of you, and nobody waited.",
+    "almost": "It all fits. One person moved for no reason.",
+    "part": "Most of Tuesday worked. Somebody waited for you.",
+    "harm": "The day fits. The rest of the world has to move.",
+    "both": "You moved a train and missed the dentist.",
+    "stuck": "Tuesday happened. Most of it without you."
+  },
+  "takeaway": "To an AI, a school play and a dentist are the same size of box. Tell it what can move.",
+  "term": {
+    "name": "Hard and soft limits",
+    "says": "People who plan with software call these hard and soft constraints. A hard one can't move. A soft one can, if you ask nicely.",
+    "more": "An AI that plans will trade one thing for another. If a rule must never be traded, don't leave it as one line among many. Check it separately, before the change goes out."
+  }
+}

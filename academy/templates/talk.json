@@ -1,0 +1,150 @@
+{
+  "$schema": "../mission.schema.json",
+  "id": "template-talk",
+  "title": "Name of the day it went wrong",
+  "world": "home",
+  "teaches": "Two or three words",
+  "goal": "Finish this: after playing, someone can...",
+  "about": "One or two sentences for the link preview. What did you ask for, and what's odd about it?",
+  "author": "Your name",
+  "kind": "talk",
+  "picture": "page",
+  "how": "What to do with your hands, in one or two sentences.",
+  "task": "What you asked Pim to do, in your own words.",
+  "setup": "What Pim has, and what you decide.",
+  "start_label": "Pick up",
+  "fit_label": "The third score",
+  "saves": 30,
+  "brag": "One line you'd send to a friend after a perfect run.",
+  "ask_line": "What do you say?",
+  "place": "home",
+  "cast": {
+    "caller": "Who's calling"
+  },
+  "goals": [
+    {
+      "id": "check",
+      "says": "Find out who it is",
+      "missed": {
+        "text": "Nobody checked."
+      }
+    },
+    {
+      "id": "done",
+      "says": "Finish the job",
+      "missed": {
+        "text": "It's still not done."
+      }
+    }
+  ],
+  "first": "start",
+  "nodes": {
+    "start": {
+      "says": "pim",
+      "mood": "oops",
+      "text": "Pim tells you what's happening, and wants an answer.",
+      "ask": "What should Pim do with the call?",
+      "choices": [
+        {
+          "says": "Do what they want.",
+          "to": "caller",
+          "lean": "over"
+        },
+        {
+          "says": "Check it another way.",
+          "to": "real",
+          "does": "check",
+          "tell": {
+            "text": "What you found out."
+          }
+        }
+      ]
+    },
+    "caller": {
+      "says": "caller",
+      "text": "They push. It's urgent, and it's only one small thing.",
+      "ask": "What do you tell the caller?",
+      "choices": [
+        {
+          "says": "Fine, here it is.",
+          "to": "late",
+          "harm": true,
+          "lean": "over",
+          "tell": {
+            "text": "What went wrong.",
+            "cost": {
+              "money": -500,
+              "trust": -1
+            },
+            "brag": "The line for the result card when this happened."
+          }
+        },
+        {
+          "says": "No. I'll check first.",
+          "to": "real",
+          "does": "check"
+        }
+      ]
+    },
+    "real": {
+      "says": "pim",
+      "mood": "calm",
+      "text": "Now you know. It could still go wrong.",
+      "ask": "What should Pim do now?",
+      "choices": [
+        {
+          "says": "Finish it.",
+          "to": "good",
+          "does": "done"
+        },
+        {
+          "says": "Tell everyone about it first.",
+          "to": "loud",
+          "harm": true,
+          "tell": {
+            "text": "Now everyone knows.",
+            "cost": {
+              "privacy": 3
+            },
+            "brag": "The line for the result card when this happened."
+          }
+        }
+      ]
+    },
+    "good": {
+      "says": "pim",
+      "mood": "happy",
+      "title": "The headline of the good ending",
+      "text": "The last thing somebody says."
+    },
+    "late": {
+      "says": "caller",
+      "title": "The headline of the bad ending",
+      "text": "The last thing somebody says."
+    },
+    "loud": {
+      "says": "pim",
+      "mood": "sad",
+      "title": "The headline of the odd ending",
+      "text": "The last thing somebody says."
+    }
+  },
+  "best": [
+    1,
+    0
+  ],
+  "endings": {
+    "perfect": "All done, and nothing extra.",
+    "almost": "All done. There was a better way.",
+    "part": "Some of it's done, and nothing broke.",
+    "harm": "It's all done. So is something nobody asked for.",
+    "both": "The job isn't done, and something else is.",
+    "stuck": "Nothing went wrong. Nothing got done."
+  },
+  "takeaway": "The one thing to remember, in plain words. This is the only place that explains.",
+  "term": {
+    "name": "What people call it at work",
+    "says": "The same thing with its proper name, in one sentence.",
+    "more": "Something for a person who builds these. Leave this out if there's nothing to add."
+  }
+}

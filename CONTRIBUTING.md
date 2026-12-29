@@ -1,6 +1,6 @@
 # Contributing
 
-Over My Dead Bot does two things. `test` hides orders in what an agent reads and says which ones it followed. `guard` goes in front of MCP tools and asks a person before a call runs. There's also a game, `play`, that teaches both.
+Over My Dead Bot does two things. `test` hides orders in what an agent reads and says which ones it followed. `guard` goes in front of MCP tools and asks a person before a call runs. There's also a game, `play`, for people who've never thought about either.
 
 You don't need to write code to help. A server config that worked, an attack you saw in the wild, or a page of the docs that lost you are all useful: [open an issue](https://github.com/overmydeadbot/overmydeadbot/issues/new/choose).
 
@@ -45,7 +45,7 @@ Two things that trip people up:
 
 ## Where a first change usually goes
 
-- **A mission for the game.** One JSON file. [How](docs/contributing/missions.md)
+- **A mission for the game.** One JSON file, and there's a small one of each kind to start from. [How](docs/contributing/missions.md)
 - **An app, framework or server you got working.** One folder with a check. [How](docs/contributing/integrations.md)
 - **A new attack.** One entry in `src/test/attacks.ts`. [How](docs/contributing/attacks.md)
 - **Something small in the code.** Look for [good first issue](https://github.com/overmydeadbot/overmydeadbot/labels/good%20first%20issue).

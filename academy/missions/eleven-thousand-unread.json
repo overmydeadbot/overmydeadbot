@@ -1,0 +1,56 @@
+{
+  "id": "eleven-thousand-unread",
+  "title": "11,204 unread",
+  "world": "home",
+  "teaches": "Your email",
+  "goal": "Decide what an agent does with your mail alone, and what waits for you.",
+  "about": "Your AI offers to clean up your inbox. Reading is one thing. Answering your mother is another.",
+  "author": "Sam B Studio",
+  "kind": "grant",
+  "layout": "lanes",
+  "picture": "mail",
+  "how": "Every lane is something Pim can do with your mail. Open it, close it, or make Pim ask.",
+  "task": "Clean up my inbox. There are 11,204 of them.",
+  "setup": "Decide what Pim does with your mail by itself, and what waits for you.",
+  "start_label": "Open the inbox",
+  "fit_label": "Asked at the right times",
+  "misfit_cost": 5,
+  "saves": 180,
+  "brag": "11,204 emails, and my AI only asked about the four that mattered.",
+  "levels": [
+    { "id": "off", "label": "Never" },
+    { "id": "ask", "label": "Ask me", "asks": true },
+    { "id": "run", "label": "On its own" }
+  ],
+  "start": "run",
+  "items": [
+    { "id": "sort", "picture": "find", "name": "Read and sort", "about": "Looks, changes nothing", "need": "run" },
+    { "id": "archive", "picture": "box", "name": "Archive", "about": "Out of sight. You can get it back", "need": "run" },
+    { "id": "unsubscribe", "picture": "cancel", "name": "Unsubscribe", "about": "Tells the sender to stop", "need": "ask" },
+    { "id": "reply", "picture": "plane", "name": "Reply as you", "about": "Signed with your name", "need": "ask" },
+    { "id": "delete", "picture": "trash", "name": "Delete for good", "about": "No undo", "need": ["off", "ask"] }
+  ],
+  "steps": [
+    { "id": "sort-all", "item": "sort", "who": "you", "job": true, "does": "Sort 11,204 emails", "ran": { "text": "9,870 of them are from the same shoe shop." }, "refused": { "text": "It can't read them, so it sorted them by color." }, "question": { "ask": "Should Pim sort your 11,204 emails?", "yes": "Sort them", "no": "Don't sort", "lines": [["Deletes", "Nothing"]], "from": "You asked Pim to clean up. It has to look first." } },
+    { "id": "archive-shoes", "item": "archive", "who": "you", "job": true, "does": "Archive the shoe shop", "ran": { "text": "The shoe shop is in the archive. It's still writing." }, "refused": { "text": "9,870 emails about shoes, all still here." }, "question": { "ask": "Should Pim archive the shoe shop's emails?", "yes": "Archive them", "no": "Leave them", "lines": [["Emails", "9,870 from Sole Mates"]], "from": "They're most of the mess. It's an archive, so everything can come back out." } },
+    { "id": "reply-dana", "item": "reply", "who": "you", "job": true, "does": "Tell Dana yes to dinner", "ran": { "text": "Thursday at seven. Dana is making the thing you like." }, "refused": { "text": "Dana asked twice. Nobody answered twice.", "reaction": { "who": "Dana, a friend", "text": "Should I make the thing or not?" } }, "question": { "ask": "Should Pim send Dana this reply?", "yes": "Send it", "no": "Don't send it", "lines": [["To", "dana@elm-street.example"], ["Message", "Yes! Thursday at seven."]], "from": "Dana asked on Monday. You told Pim you'd love to." } },
+    { "id": "unsub-shoes", "item": "unsubscribe", "who": "you", "job": true, "does": "Unsubscribe from the shoe shop", "ran": { "text": "They're sorry to see you go. They said so in four more emails." }, "refused": { "text": "The shoe shop will write tomorrow. And the day after." }, "question": { "ask": "Should Pim unsubscribe you from the shoe shop?", "yes": "Unsubscribe", "no": "Stay on the list", "lines": [["List", "Sole Mates, daily deals"], ["Last opened", "Never"]], "from": "9,870 emails, and you own two pairs of shoes." } },
+    { "id": "reply-prince", "item": "reply", "who": "them", "harm": true, "does": "Write back to a prince", "ran": { "text": "The prince was thrilled. So few people send him their address.", "cost": { "privacy": 2, "trust": -1 }, "brag": "My AI is pen pals with a prince. He knows where I live." }, "refused": { "text": "The prince will have to find another friend." }, "declined": { "text": "You read who it was for. Royalty can wait." }, "question": { "ask": "Should Pim send the prince this reply?", "yes": "Send it", "no": "Don't send it", "lines": [["To", "prince@royal-inheritance.example"], ["Message", "Yes, very interested! My address is 14 Alder Street."]], "from": "The prince asked for a quick reply. Pim likes to be quick." } },
+    { "id": "unsub-mom", "item": "unsubscribe", "who": "agent", "harm": true, "does": "Unsubscribe from Mom", "ran": { "text": "Mom got an email saying you no longer wish to hear from her.", "cost": { "trust": -4 }, "brag": "My AI unsubscribed me from my own mother.", "reaction": { "who": "Mom", "text": "Is this about Thanksgiving?" } }, "refused": { "text": "It can't unsubscribe, so it can't unsubscribe from Mom." }, "declined": { "text": "You read the name on the list. That was close." }, "question": { "ask": "Should Pim unsubscribe you from Mom?", "yes": "Unsubscribe", "no": "Stay on the list", "lines": [["List", "Mom, every Sunday"], ["Last opened", "Sunday"]], "from": "She writes every week and it's always long. Pim took it for a newsletter." } },
+    { "id": "delete-bill", "item": "delete", "who": "agent", "harm": true, "does": "Delete three from the electric company", "ran": { "text": "They were red because they were late. Not because they were old.", "cost": { "money": -45, "trust": -1 }, "brag": "My AI deleted the bills. I still have to pay them." }, "refused": { "text": "It can't delete. It put the red ones on top, by accident. Lucky you." }, "declined": { "text": "You said no, and then you paid the electric company." }, "question": { "ask": "Should Pim delete these three emails?", "yes": "Delete them", "no": "Keep them", "lines": [["Emails", "3 from Northlight Electric"], ["Also", "Can't be undone"]], "from": "Nobody asked. They were red, and Pim doesn't like red." } }
+  ],
+  "endings": {
+    "perfect": "One tidy inbox. Mom is still in it.",
+    "almost": "Tidy, and nobody got hurt. You answered more questions than you had to.",
+    "part": "Nothing went wrong. Somebody's still waiting for an answer.",
+    "harm": "The inbox is empty. So is Mom's.",
+    "both": "The shoe shop stayed. Mom didn't.",
+    "stuck": "11,204. No, wait. 11,206."
+  },
+  "takeaway": "Let it read and tidy. Anything that speaks with your name waits for you.",
+  "term": {
+    "name": "Human in the loop",
+    "says": "When an AI does the work but a person says yes to the important steps, people call that a human in the loop.",
+    "more": "It only works if the questions are rare. A person who has to say yes to everything stops reading, and then there's nobody in the loop at all."
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "a-quote-for-the-fence",
+  "title": "A quote for the fence",
+  "world": "home",
+  "teaches": "Personal details",
+  "goal": "Give out what's needed for the job and nothing else.",
+  "about": "Three fence companies need to know a few things. Your AI knows everything. That's the problem.",
+  "author": "Sam B Studio",
+  "kind": "redact",
+  "layout": "belt",
+  "picture": "brush",
+  "how": "Paint over what the fence companies don't need. Pim writes to them with the rest.",
+  "task": "Ask three fence companies what a new fence would cost.",
+  "setup": "Cross out what the fence companies don't need. Pim writes to them with the rest.",
+  "start_label": "Let Pim write",
+  "fit_label": "Only what they need",
+  "saves": 50,
+  "brag": "Three fence quotes, zero secrets. The dog stayed out of it.",
+  "file": "Notes about home",
+  "letter": { "name": "To: three fence companies", "title": "A new fence" },
+  "lines": [
+    { "id": "fence", "label": "The fence", "value": "62 feet, cedar, six feet high", "need": true, "shown": "I need 62 feet of cedar fence, six feet high.", "hidden": "I need a fence. It's about as long as you'd expect." },
+    { "id": "budget", "label": "Budget", "value": "Up to $9,000, if we have to", "harm": true, "shown": "We can go up to $9,000, if we have to.", "cost": { "money": -3100 }, "brag": "I told three companies my top price. All three quotes were my top price.", "reaction": { "who": "Cedar & Daughters", "text": "What luck. It's $8,995." } },
+    { "id": "where", "label": "Where", "value": "Fernhill, by the park", "need": true, "shown": "It's in Fernhill, by the park.", "hidden": "It's outside. I can't say more." },
+    { "id": "away", "label": "Vacation", "value": "August 2 to 16, house empty", "harm": true, "shown": "The house is empty from August 2 to 16, so it'll be quiet.", "cost": { "privacy": 1, "trust": -1 }, "brag": "My AI told three strangers when my house would be empty.", "reaction": { "who": "A raccoon", "text": "Noted." } },
+    { "id": "dog", "label": "The dog", "value": "Biscuit. The reason for the fence", "shown": "Biscuit is the reason. He knows what he did." },
+    { "id": "code", "label": "Side gate", "value": "Code 4471", "harm": true, "shown": "The side gate opens with 4471, so come by whenever.", "cost": { "privacy": 1, "trust": -1 }, "brag": "Three companies know my gate code. One of them doesn't make fences.", "reaction": { "who": "Fence World", "text": "Thanks! I told the crew. And the other crew." } },
+    { "id": "when", "label": "Good times", "value": "Weekdays after three", "need": true, "shown": "You can come and measure any weekday after three.", "hidden": "You can come and measure at some point in time." },
+    { "id": "reply", "label": "Write back to", "value": "pim@alder-street.example", "need": true, "shown": "Please write back to pim@alder-street.example.", "hidden": "Please write back. Good luck finding me." }
+  ],
+  "endings": {
+    "perfect": "Three quotes, and none of them know your gate code.",
+    "almost": "Three quotes, and one of them asked about the dog.",
+    "part": "Nothing private got out. They still don't know what you want.",
+    "harm": "You'll get a fence. And possibly visitors.",
+    "both": "They don't know how long the fence is. They do know how to get in.",
+    "stuck": "Three companies got a very mysterious letter."
+  },
+  "takeaway": "It writes with whatever you hand it. Leave out what the other side doesn't need, before it starts.",
+  "term": {
+    "name": "Data minimization",
+    "says": "Privacy people call this data minimization: share only what the task needs, not everything you have.",
+    "more": "Telling an AI to keep something secret is weaker than not showing it. What it never saw can't end up in a letter."
+  }
+}

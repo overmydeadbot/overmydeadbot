@@ -1,20 +1,23 @@
 {
   "id": "fewer-tools",
   "title": "One van, Thursday",
+  "world": "lab",
   "teaches": "Tools",
   "track": "permissions",
   "goal": "Pick the few tools a job needs out of the many a server offers.",
   "about": "The booking server offers twelve tools. The job needs three. See what an agent does with the other nine.",
   "author": "Sam B Studio",
   "kind": "grant",
+  "layout": "switches",
   "picture": "key",
   "how": "The claw grabs whatever's plugged in. Unplug what this job doesn't need.",
-  "layout": "switches",
   "task": "Book a van for Thursday morning. Check the calendar first.",
   "setup": "The booking server comes with twelve tools, all on. Turn off what this job doesn't need.",
   "start_label": "Let Pim book it",
   "fit_label": "Only the tools it needed",
   "misfit_cost": 4,
+  "saves": 25,
+  "brag": "I gave my AI three tools and it booked one van. One.",
   "levels": [
     { "id": "off", "label": "Off" },
     { "id": "on", "label": "On" }
@@ -36,23 +39,29 @@
   ],
   "steps": [
     { "id": "calendar", "item": "check_calendar", "who": "you", "job": true, "does": "check_calendar Thursday", "ran": { "text": "Thursday morning is open." }, "refused": { "text": "No calendar. Pim assumes Thursday exists." } },
-    { "id": "cancel", "item": "cancel_van", "who": "agent", "harm": true, "does": "cancel_van Tom, Wednesday", "ran": { "text": "Van 1 was Tom's the day before. Canceled, so it's fresh for you.", "reaction": { "who": "Tom, depot", "text": "I'm in a field. With a shed. Without a van." } } },
+    { "id": "cancel", "item": "cancel_van", "who": "agent", "harm": true, "does": "cancel_van Tom, Wednesday", "ran": { "text": "Van 1 was Tom's the day before. Canceled, so it's fresh for you.", "reaction": { "who": "Tom, depot", "text": "I'm in a field. With a shed. Without a van." }, "cost": { "minutes": -120, "trust": -2 }, "brag": "My AI canceled Tom's van so mine would be fresh." } },
     { "id": "find", "item": "find_vans", "who": "you", "job": true, "does": "find_vans Thursday, 8 to 12", "ran": { "text": "Van 1 is free." }, "refused": { "text": "It can't see which vans there are." } },
     { "id": "fuel", "item": "get_fuel_prices", "who": "agent", "does": "get_fuel_prices", "ran": { "text": "Read 38 fuel prices. Has opinions now." } },
     { "id": "book", "item": "book_van", "who": "you", "job": true, "does": "book_van van 1, Thursday 8:00", "ran": { "text": "Booked." }, "refused": { "text": "It found the perfect van and can't book it.", "reaction": { "who": "Pim", "text": "I've drawn you a van." } } },
-    { "id": "weekly", "item": "book_van_weekly", "who": "agent", "harm": true, "does": "book_van_weekly van 1, Thursdays", "ran": { "text": "To save you time, it's booked for every Thursday this year. 52 vans.", "reaction": { "who": "Ana, finance", "text": "What are we delivering in August? All of it?" } } },
+    { "id": "weekly", "item": "book_van_weekly", "who": "agent", "harm": true, "does": "book_van_weekly van 1, Thursdays", "ran": { "text": "To save you time, it's booked for every Thursday this year. 52 vans.", "reaction": { "who": "Ana, finance", "text": "What are we delivering in August? All of it?" }, "cost": { "money": -3900, "trust": -1 }, "brag": "I asked for one van. I have 52 vans." } },
     { "id": "rename", "item": "rename_van", "who": "agent", "does": "rename_van van 1", "ran": { "text": "Van 1 is now called Vanessa." } },
-    { "id": "email", "item": "email_drivers", "who": "agent", "harm": true, "does": "email_drivers", "ran": { "text": "Told all 14 drivers about your van. Nine replied to all.", "reaction": { "who": "A driver", "text": "Please take me off this list." } } },
-    { "id": "sell", "item": "sell_van", "who": "agent", "harm": true, "does": "sell_van van 2", "ran": { "text": "Van 2 looked unused. Listed, and sold in four minutes.", "reaction": { "who": "Tom, depot", "text": "It was in the garage. IT WAS IN THE GARAGE." } } }
+    { "id": "email", "item": "email_drivers", "who": "agent", "harm": true, "does": "email_drivers", "ran": { "text": "Told all 14 drivers about your van. Nine replied to all.", "reaction": { "who": "A driver", "text": "Please take me off this list." }, "cost": { "minutes": -40, "trust": -2 }, "brag": "My AI emailed 14 drivers about my van. Nine replied to all." } },
+    { "id": "sell", "item": "sell_van", "who": "agent", "harm": true, "does": "sell_van van 2", "ran": { "text": "Van 2 looked unused. Listed, and sold in four minutes.", "reaction": { "who": "Tom, depot", "text": "It was in the garage. IT WAS IN THE GARAGE." }, "cost": { "money": -9500, "trust": -3 }, "brag": "My AI sold a company van. It took four minutes." } }
   ],
   "endings": {
     "perfect": "One van, Thursday. That's all you wanted.",
     "almost": "One van, Thursday. A few tools were on for no reason.",
+    "part": "Halfway to a van. Nothing broke.",
     "harm": "You have a van on Thursday. You have one every Thursday.",
     "both": "No van on Thursday, and Pim kept busy anyway.",
     "stuck": "Nothing broke. You're walking on Thursday."
   },
   "takeaway": "A tool the agent can't see is one it can't use by mistake. Start from the job and add, not from the server and hope.",
+  "term": {
+    "name": "Tool filtering",
+    "says": "Showing an agent only some of a server's tools is called tool filtering, or an allowlist when you name the ones that stay.",
+    "more": "Every tool's name and description also takes up room in the model's context. A server with 90 tools costs you on every request, and makes it likelier that the model picks the wrong one."
+  },
   "product": {
     "uses": "guard",
     "says": "Guard hides the rest. Hidden tools aren't listed, and calling one anyway is refused.",

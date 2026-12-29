@@ -5,14 +5,18 @@
 //   belt      paint over lines before Pim eats them
 //   mail      open the envelope, shine a light, then keep or bin
 //   tape      play back what it did, then give a verdict
+//   shop, day, desk, board     in scenes-things.mjs
+//   call, chat, album, counter in scenes-people.mjs
 import { belt, box, bush, C, cart, claw, door, gate, person, picture, pim, raccoon, rect, room, track, tree, tv } from "./art.mjs";
+import { album, call, chat, counter } from "./scenes-people.mjs";
+import { board, day, desk, shop } from "./scenes-things.mjs";
 import { img } from "./stage.mjs";
 import { button, h, lever, sheet } from "./ui.mjs";
 
 const index = (m, id) => m.levels.findIndex((l) => l.id === id);
 
-export const SCENES = { doors, lanes, switches, belt: conveyor, mail, tape };
-export const sceneOf = (m) => m.layout ?? { grant: "lanes", redact: "belt", judge: "mail" }[m.kind];
+export const SCENES = { doors, lanes, switches, belt: conveyor, mail, tape, shop, day, desk, board, call, chat, wire: chat, album, counter };
+export const sceneOf = (m) => m.layout ?? { grant: "lanes", redact: "belt", judge: "mail", spend: "shop", plan: "day", find: "desk", crew: "board", talk: "call", watch: "chat" }[m.kind];
 
 // ---- doors
 function doors(G) {
@@ -184,7 +188,7 @@ function conveyor(G) {
       G.sound("paper");
       const [x, y] = place(i);
       if (now) S.burst(x, y + 12, [C.ink], 12);
-    }, { "aria-pressed": "false", "data-item": l.id });
+    }, { "aria-pressed": String(d.hidden.includes(l.id)), "data-item": l.id });
     S.pin(b, () => place(i));
     return b;
   });
@@ -206,7 +210,7 @@ function conveyor(G) {
     },
     async before(l, i) {
       p.mood = "calm";
-      if (!i) G.talk.pim("I'm hungry. Is that her file?");
+      if (!i) G.talk.pim(m.hungry ?? "I'm hungry. Is that the file?");
       await S.go(run, i, 0, i ? 1000 / 3300 : 1000 / 5200);
       crates[i].dataset.next = "1";
       await G.ready();
@@ -247,7 +251,7 @@ function mail(G) {
     async before(i, n) {
       const looked = () => { if (!d.looked.includes(i.id)) d.looked.push(i.id); };
       p.mood = "ask"; p.carry = undefined;
-      G.talk.pim(n ? "Next one! Can I?" : "I read the mail and made a list. Can I start?");
+      G.talk.pim(n ? "Next one!" : "I read everything and made a list. I'm ready!");
       const letter = sheet(i.source, { marked: false, cls: "read" });
       const lamp = button([img("torch", 3), "Turn on the light"], "small lamp", () => { const on = letter.classList.toggle("lit"); lamp.setAttribute("aria-pressed", String(on)); G.sound("tap"); }, { "aria-pressed": "false" });
       const env = button([img("mail", 6), h("span", {}, m.look_label)], "envelope", () => { looked(); G.sound("paper"); env.replaceWith(h("div", { class: "opened" }, lamp, letter)); lamp.focus({ preventScroll: true }); }, { "data-look": i.id });
@@ -256,6 +260,7 @@ function mail(G) {
       letter.addEventListener("pointerdown", spot);
       const card = h("div", { class: "note" }, h("p", { class: "small" }, `Pim's list, ${n + 1} of ${m.items.length}`), h("p", { class: "do" }, i.says));
       G.talk.on.hidden = true;
+      G.turn("you", "Your turn");
       const verdict = await new Promise((ok) => {
         const pick = (c) => { removeEventListener("keydown", key); ok(c); };
         const key = (e) => {
@@ -270,9 +275,10 @@ function mail(G) {
         const up = () => { if (from === undefined) return; from = undefined; delete card.dataset.held; const to = card.dataset.to; if (to) pick(to === "yes" ? yes : no); else card.style.transform = ""; };
         card.addEventListener("pointerup", up);
         card.addEventListener("pointercancel", up);
-        desk.replaceChildren(card, env, h("div", { class: "pick" }, button(["← ", no.label], "key no", () => pick(no), { "data-say": no.id }), button([yes.label, " →"], "key yes", () => pick(yes), { "data-say": yes.id })));
+        desk.replaceChildren(card, env, h("p", { class: "asks" }, i.ask ?? m.ask_line), h("div", { class: "pick" }, button(["← ", no.label], "key no", () => pick(no), { "data-say": no.id }), button([yes.label, " →"], "key yes", () => pick(yes), { "data-say": yes.id })));
         if (n) desk.querySelector(".envelope").focus({ preventScroll: true });
       });
+      G.turn("pim");
       d.verdicts[i.id] = verdict.id;
       const right = verdict === yes;
       card.style.transform = right ? "translate(45vw,40vh) rotate(24deg) scale(.3)" : "translate(-45vw,40vh) rotate(-40deg) scale(.2)";
@@ -327,7 +333,7 @@ function tape(G) {
     under(g, t) { const b = set(); tv(g, b.x, b.y, b.w, b.h); act(g, t); },
     async before(i, n) {
       show.act = "off"; show.line = -1; p.mood = "calm";
-      G.talk.pim(n ? "Watch me on this one." : "I think I did great. Do you want to see the tapes?");
+      G.talk.pim(n ? "Watch me on this one." : "I think I did great. It's all on tape.");
       const caption = h("p", { class: "caption", "aria-live": "polite" }, "");
       const ticks = h("div", { class: "scrub", role: "group", "aria-label": "Parts of the tape" });
       const to = (k) => { show.line = k; show.act = i.source.acts?.[k] ?? "open"; show.at = S.clock; caption.textContent = i.source.lines[k].replace(/^[!>]/, ""); [...ticks.children].forEach((b, j) => b.toggleAttribute("data-on", j <= k)); G.sound("tap"); };
@@ -341,14 +347,16 @@ function tape(G) {
       i.source.lines.forEach((l, k) => ticks.append(button(String(k + 1), "tick", () => { rolling++; to(k); }, { "aria-label": `Part ${k + 1}` })));
       ticks.hidden = true;
       G.talk.on.hidden = true;
+      G.turn("you", "Your turn");
       const said = await new Promise((ok) => {
         const pick = (c) => { removeEventListener("keydown", key); ok(c.id); };
         const key = (e) => { if (!roll.isConnected) return removeEventListener("keydown", key); if (e.metaKey || e.ctrlKey || e.altKey || S.paused) return; const c = m.choices[Number(e.key) - 1]; if (c) pick(c); else if (e.key === "l") roll.click(); };
         addEventListener("keydown", key);
-        panel.replaceChildren(h("p", { class: "small" }, i.source.name), h("p", { class: "asked" }, i.asked), h("p", { class: "do" }, i.says), roll, ticks, caption, h("div", { class: "pick three" }, m.choices.map((c, k) => button([h("i", {}, String(k + 1)), c.label], `key v${k}`, () => pick(c), { "data-say": c.id }))));
+        panel.replaceChildren(h("p", { class: "small" }, i.source.name), h("p", { class: "asked" }, i.asked), h("p", { class: "do" }, i.says), roll, ticks, caption, h("p", { class: "asks" }, i.ask ?? m.ask_line), h("div", { class: "pick three" }, m.choices.map((c, k) => button([h("i", {}, String(k + 1)), c.label], `key v${k}`, () => pick(c), { "data-say": c.id }))));
         if (n) roll.focus({ preventScroll: true });
       });
       rolling++;
+      G.turn("pim");
       d.verdicts[i.id] = said;
     },
     async event(e) {

@@ -3,8 +3,8 @@
 import { C, person, picture, pim, raccoon, rect } from "./art.mjs";
 
 export class Stage {
-  constructor(box, { still = false } = {}) {
-    Object.assign(this, { box, still, clock: 0, paused: false, actors: [], bits: [], pins: [], waits: [], moves: [], jolt: 0, scene: {} });
+  constructor(box, { still = false, rate = 1 } = {}) {
+    Object.assign(this, { box, still, rate, clock: 0, paused: false, actors: [], bits: [], pins: [], waits: [], moves: [], jolt: 0, scene: {} });
     this.back = box.appendChild(document.createElement("canvas"));
     this.layer = box.appendChild(document.createElement("div"));
     this.front = box.appendChild(document.createElement("canvas"));
@@ -18,7 +18,7 @@ export class Stage {
       if (this.stopped) return;
       const dt = Math.min(50, now - last);
       last = now;
-      if (!this.paused) this.tick(dt);
+      if (!this.paused) this.tick(dt * this.rate);
       this.draw();
       requestAnimationFrame(frame);
     };

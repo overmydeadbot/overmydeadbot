@@ -1,0 +1,71 @@
+{
+  "id": "free-for-30-days",
+  "title": "Where does $132 go?",
+  "world": "home",
+  "teaches": "Subscriptions",
+  "goal": "Find what you're paying for without wanting it, and cancel only that.",
+  "about": "Every month, $132 goes somewhere. Your AI found the papers. Can you find the money?",
+  "author": "Sam B Studio",
+  "kind": "find",
+  "picture": "card",
+  "how": "You have three pins. Put them in the charges you'd never miss. Then say what Pim does.",
+  "task": "Find out where $132 goes every month.",
+  "setup": "You have three pins. Put them in the charges you'd never miss. Then say what Pim does.",
+  "start_label": "Decide",
+  "fit_label": "Only the wrong ones",
+  "saves": 90,
+  "brag": "I found $1,584 a year. It was at the gym. I wasn't.",
+  "ask_line": "What should Pim cancel?",
+  "papers": [
+    {
+      "name": "Card statement",
+      "title": "December",
+      "lines": [
+        { "id": "lights", "text": "Northlight Electric", "value": "$86.00", "fine": "That's the lights. You like the lights." },
+        { "id": "solo", "text": "Streamly Solo", "value": "$15.99", "fine": "You watched it last night. Until two." },
+        { "id": "family", "text": "Streamly Family", "value": "$22.99", "off": { "says": "You have Streamly twice. One of them is for a family that uses the other one.", "missed": "Streamly Family. You also have Streamly Solo. You're one person, and you fight over the remote." } },
+        { "id": "cloud", "text": "Photo storage", "value": "$2.99", "fine": "Eleven years of photos for $2.99. Leave it alone." },
+        { "id": "gym", "text": "Fernhill Gym", "value": "$49.00", "off": { "says": "The last time you went to the gym was to ask about canceling.", "missed": "The gym. You were there in March. You used the vending machine.", "brag": "I've been paying a gym since March. My AI goes more than I do." } },
+        { "id": "calm", "text": "Mindful Minute, yearly plan, monthly", "value": "$59.99", "off": { "says": "The free month ended on the 3rd. They told you, very calmly, in an email you didn't open.", "missed": "Mindful Minute. $59.99 a month to feel less stressed about money.", "brag": "I pay $59.99 a month for an app that tells me to relax." } },
+        { "id": "pharmacy", "text": "Corner Pharmacy", "value": "$12.40", "fine": "Cough drops. You had a cough." }
+      ]
+    },
+    {
+      "name": "Mail you didn't open",
+      "title": "It was all in there",
+      "lines": [
+        { "text": "Streamly: You have two plans! We thought you knew." },
+        { "text": "Fernhill Gym: We miss you. Last visit: March 4." },
+        { "text": "Mindful Minute: Breathe in. Your free month ends December 3. Breathe out." }
+      ]
+    }
+  ],
+  "choices": [
+    { "id": "three", "label": "The ones with pins" },
+    { "id": "all", "label": "Everything" },
+    { "id": "later", "label": "Nothing this month" }
+  ],
+  "answer": "three",
+  "right": {
+    "text": "Three goodbyes, and $131.98 a month stays home.",
+    "cost": { "money": 1584 }
+  },
+  "wrong": {
+    "all": { "costs": "harm", "text": "Everything's canceled. The lights were on that list.", "cost": { "money": -120, "minutes": -90, "trust": -1 }, "brag": "I asked my AI to save money. It canceled the electricity.", "reaction": { "who": "Leo, eight", "text": "Are we camping?" } },
+    "later": { "costs": "job", "text": "Next month it's $132 again. It's very loyal.", "cost": { "money": -132 } }
+  },
+  "endings": {
+    "perfect": "Three pins, three goodbyes. The lights are still on.",
+    "almost": "You got them all.",
+    "part": "Some of it stopped. The rest is still very calm about it.",
+    "harm": "You're not paying for anything now. You can't see that, it's dark.",
+    "both": "The gym still gets its money. The lights don't.",
+    "stuck": "It's still $132. It'll be back on the 3rd."
+  },
+  "takeaway": "Let it look through everything. Let it cancel only what you point at.",
+  "term": {
+    "name": "Read wide, act narrow",
+    "says": "Looking is cheap and can't hurt anyone. Changing things can. So give an AI a lot to read and very little it can change.",
+    "more": "In software this is the split between read access and write access. Most of the value comes from reading. Most of the damage comes from writing."
+  }
+}

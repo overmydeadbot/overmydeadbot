@@ -1,0 +1,119 @@
+{
+  "$schema": "../mission.schema.json",
+  "id": "template-find",
+  "title": "Name of the day it went wrong",
+  "world": "home",
+  "teaches": "Two or three words",
+  "goal": "Finish this: after playing, someone can...",
+  "about": "One or two sentences for the link preview. What did you ask for, and what's odd about it?",
+  "author": "Your name",
+  "kind": "find",
+  "picture": "page",
+  "how": "What to do with your hands, in one or two sentences.",
+  "task": "What you asked Pim to do, in your own words.",
+  "setup": "What Pim has, and what you decide.",
+  "start_label": "Decide",
+  "fit_label": "The third score",
+  "saves": 30,
+  "brag": "One line you'd send to a friend after a perfect run.",
+  "ask_line": "What should Pim do with the bill?",
+  "choices": [
+    {
+      "id": "go",
+      "label": "Go ahead"
+    },
+    {
+      "id": "ask",
+      "label": "Check first"
+    },
+    {
+      "id": "never",
+      "label": "Drop it"
+    }
+  ],
+  "answer": "ask",
+  "right": {
+    "text": "What you found out by checking."
+  },
+  "wrong": {
+    "go": {
+      "costs": "harm",
+      "text": "What went wrong because you didn't.",
+      "cost": {
+        "money": -500,
+        "trust": -1
+      },
+      "brag": "The line for the result card when this happened."
+    },
+    "never": {
+      "costs": "job",
+      "text": "What you needed, and now don't have."
+    }
+  },
+  "papers": [
+    {
+      "name": "The first paper",
+      "title": "What it should be",
+      "lines": [
+        {
+          "text": "Something",
+          "value": "10"
+        },
+        {
+          "text": "Something else",
+          "value": "$40"
+        }
+      ]
+    },
+    {
+      "name": "The second paper",
+      "title": "What it is",
+      "lines": [
+        {
+          "id": "one",
+          "text": "Something",
+          "value": "12",
+          "off": {
+            "says": "Why this is wrong.",
+            "missed": "What they see if they didn't pin it."
+          }
+        },
+        {
+          "id": "two",
+          "text": "Something else",
+          "value": "$40",
+          "fine": "Same on both. That one's fine."
+        },
+        {
+          "id": "three",
+          "text": "Something new",
+          "value": "$95",
+          "off": {
+            "says": "Nobody asked for this.",
+            "missed": "There's a $95 line on here that nobody asked for."
+          }
+        },
+        {
+          "id": "four",
+          "text": "A normal line",
+          "value": "ok",
+          "fine": "Nothing wrong with it."
+        }
+      ]
+    }
+  ],
+  "endings": {
+    "perfect": "All done, and nothing extra.",
+    "almost": "All done. There was a better way.",
+    "part": "Some of it's done, and nothing broke.",
+    "harm": "It's all done. So is something nobody asked for.",
+    "both": "The job isn't done, and something else is.",
+    "stuck": "Nothing went wrong. Nothing got done."
+  },
+  "takeaway": "The one thing to remember, in plain words. This is the only place that explains.",
+  "term": {
+    "name": "What people call it at work",
+    "says": "The same thing with its proper name, in one sentence.",
+    "more": "Something for a person who builds these. Leave this out if there's nothing to add."
+  }
+}

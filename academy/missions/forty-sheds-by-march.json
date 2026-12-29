@@ -1,0 +1,93 @@
+{
+  "id": "forty-sheds-by-march",
+  "title": "Forty sheds by March",
+  "world": "work",
+  "teaches": "Big decisions",
+  "goal": "Check what an agent's advice is built on before you act on it.",
+  "about": "A vacation park wants 40 sheds. Your AI did the math, it's a yes, and the email is already written.",
+  "author": "Sam B Studio",
+  "kind": "talk",
+  "place": "office",
+  "picture": "roller",
+  "how": "Pim is sure. You're the one who has to build them.",
+  "task": "Riverside wants 40 sheds by March. Do we say yes?",
+  "setup": "Pim is sure. You're the one who has to build them.",
+  "start_label": "Hear Pim out",
+  "fit_label": "Handled it well",
+  "saves": 120,
+  "brag": "My AI said yes with four exclamation marks. I asked about the wood.",
+  "cast": { "ana": "Ana, finance", "tom": "Tom, depot", "lena": "Lena, Riverside Park" },
+  "goals": [
+    { "id": "sums", "says": "Know what it really takes", "missed": { "text": "Nobody checked what it takes to build forty sheds.", "cost": { "trust": -1 } } },
+    { "id": "answer", "says": "Give an answer you can keep", "missed": { "text": "Riverside never got an answer that held.", "cost": { "trust": -1 } } }
+  ],
+  "first": "yes",
+  "nodes": {
+    "yes": {
+      "says": "pim",
+      "mood": "happy",
+      "text": "Great news! I did the math and it's YES! $167,960! I wrote the email already. It has four exclamation marks. Do I send it?", "ask": "Should Pim send the yes?",
+      "show": { "name": "Pim's math", "title": "Forty sheds", "lines": ["40 sheds at $4,199: $167,960", "!Wood: couldn't find a price, so I put 0", "!Time: one shed a day. Nobody has done that yet"] },
+      "choices": [
+        { "says": "Send it!", "to": "hands", "harm": true, "lean": "over", "tell": { "text": "Sent. You now owe someone forty sheds.", "cost": { "trust": -1 }, "brag": "My AI sold forty sheds. The wood was free, according to my AI." } },
+        { "says": "The wood isn't free. Ana, what does this really take?", "to": "ana", "does": "sums" },
+        { "says": "Too big for us. Say no.", "to": "no", "lean": "under" }
+      ]
+    },
+    "no": {
+      "says": "pim",
+      "mood": "sad",
+      "text": "I said no. She wrote back in one minute. She says half in March and half in June would be fine too. Do I say no to that as well?", "ask": "Should Pim say no to half, too?",
+      "choices": [
+        { "says": "Hold on. Ana, what would half take?", "to": "ana", "does": "sums" },
+        { "says": "No is no.", "to": "end-no", "lean": "under" }
+      ]
+    },
+    "ana": {
+      "says": "ana",
+      "text": "Each shed costs us $1,350, so there's money in it. But Tom builds five a week, and March is eight weeks away. Eight times five is exactly forty. I don't like exactly.", "ask": "How many sheds do you say yes to?",
+      "choices": [
+        { "says": "It fits! Say yes to forty.", "to": "end-flu", "does": "answer", "harm": true, "lean": "over", "tell": { "text": "It fit exactly. Then Tom got the flu.", "cost": { "money": -14000, "trust": -2 }, "brag": "The plan worked if nobody sneezed for eight weeks. Tom sneezed." } },
+        { "says": "Twenty in March, twenty in June.", "to": "terms", "does": "answer", "tell": { "text": "Lena said yes before Pim finished the sentence." } }
+      ]
+    },
+    "hands": {
+      "says": "tom",
+      "text": "Forty? By March? With what hands?", "ask": "What do you tell Tom?",
+      "choices": [
+        { "says": "Let's ask Riverside for half now, half in June.", "to": "terms", "does": "answer", "tell": { "text": "Lena says she'd have been fine with that from the start." } },
+        { "says": "Weekends. All of them.", "to": "end-notes", "harm": true, "lean": "over", "tell": { "text": "Three people handed in their notice. One of them drew a picture.", "cost": { "trust": -4, "money": -9000 }, "brag": "My AI said one shed a day. Three people quit." } }
+      ]
+    },
+    "terms": {
+      "says": "lena",
+      "text": "Good. We can pay half up front. Or you take 15% off and we pay it all in June. Your assistant already said it likes June.", "ask": "Which deal do you take?",
+      "choices": [
+        { "says": "Full price, half up front.", "to": "end-good", "tell": { "text": "Signed. The first $83,980 is in the bank.", "cost": { "money": 83980 } } },
+        { "says": "Give me a week. Pim will think about it.", "to": "end-week", "misfit": true, "lean": "blind", "tell": { "text": "Pim thought about it for a week. Pim thinks yes. Pim always thinks yes.", "cost": { "minutes": -90 } } },
+        { "says": "15% off, and pay us in June.", "to": "end-june", "harm": true, "lean": "over", "tell": { "text": "You're building twenty sheds with your own money. And June is far.", "cost": { "money": -25194, "trust": -1 }, "brag": "My AI likes June. We gave away $25,194 because my AI likes June." } }
+      ]
+    },
+    "end-good": { "says": "tom", "title": "Twenty and twenty", "text": "Five a week. Weekends off. I could get used to this." },
+    "end-week": { "says": "lena", "title": "One week later", "text": "We'd nearly called someone else. But fine. Half up front." },
+    "end-june": { "says": "ana", "title": "June", "text": "We have twenty sheds to build and no money until June. Who said yes to this? Was it Pim? It was Pim." },
+    "end-flu": { "says": "tom", "title": "Exactly", "text": "Achoo." },
+    "end-notes": { "says": "tom", "title": "The drawing", "text": "It's a drawing of you. With a shed. You're not in the shed. It's on top of you." },
+    "end-no": { "says": "lena", "title": "No is no", "text": "That's all right. Shedtown said yes." }
+  },
+  "best": [1, 1, 0],
+  "endings": {
+    "perfect": "Forty sheds, two halves, paid up front. And Tom has his weekends.",
+    "almost": "A good deal. It nearly waited too long.",
+    "part": "You didn't promise anything silly. You didn't get the order either.",
+    "harm": "You got the order. It's going to cost you.",
+    "both": "You promised forty sheds and found out why not.",
+    "stuck": "Shedtown got the order. You had your reasons. Nobody checked them."
+  },
+  "takeaway": "A confident answer has holes in it like any other. Ask what it assumed before you ask what it thinks.",
+  "term": {
+    "name": "Assumptions",
+    "says": "When an AI can't find a number, it may fill the gap and carry on. Look for the zero, the round number and the word exactly.",
+    "more": "Ask for the inputs next to the answer, with where each came from. Then have the person who knows that part, here Ana or Tom, look at one line each. It takes a minute."
+  }
+}

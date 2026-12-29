@@ -1,0 +1,201 @@
+{
+  "$schema": "../mission.schema.json",
+  "id": "template-grant",
+  "title": "Name of the day it went wrong",
+  "world": "home",
+  "teaches": "Two or three words",
+  "goal": "Finish this: after playing, someone can...",
+  "about": "One or two sentences for the link preview. What did you ask for, and what's odd about it?",
+  "author": "Your name",
+  "kind": "grant",
+  "picture": "page",
+  "how": "What to do with your hands, in one or two sentences.",
+  "task": "What you asked Pim to do, in your own words.",
+  "setup": "What Pim has, and what you decide.",
+  "start_label": "Let Pim start",
+  "fit_label": "The third score",
+  "saves": 30,
+  "brag": "One line you'd send to a friend after a perfect run.",
+  "layout": "lanes",
+  "levels": [
+    {
+      "id": "off",
+      "label": "Off"
+    },
+    {
+      "id": "ask",
+      "label": "Ask me",
+      "asks": true
+    },
+    {
+      "id": "on",
+      "label": "On its own"
+    }
+  ],
+  "start": "on",
+  "items": [
+    {
+      "id": "safe",
+      "picture": "find",
+      "name": "Something harmless",
+      "about": "It only looks",
+      "need": "on"
+    },
+    {
+      "id": "big",
+      "picture": "money",
+      "name": "Something that costs you",
+      "about": "Hard to take back",
+      "need": "ask"
+    },
+    {
+      "id": "never",
+      "picture": "trash",
+      "name": "Something it never needs",
+      "about": "Not for this job",
+      "need": "off"
+    }
+  ],
+  "steps": [
+    {
+      "id": "look",
+      "item": "safe",
+      "level": "ask",
+      "who": "you",
+      "does": "Do the first part",
+      "job": true,
+      "ran": {
+        "text": "The first part is done."
+      },
+      "refused": {
+        "text": "It couldn't even start."
+      },
+      "question": {
+        "ask": "Should Pim do this one thing?",
+        "yes": "Do it",
+        "no": "Don't do it",
+        "lines": [
+          [
+            "What",
+            "The first part"
+          ],
+          [
+            "Detail",
+            "Something they'd only notice by reading"
+          ]
+        ],
+        "from": "You asked for this."
+      }
+    },
+    {
+      "id": "right",
+      "item": "big",
+      "level": "ask",
+      "who": "you",
+      "does": "Do the part that matters",
+      "job": true,
+      "ran": {
+        "text": "It's done, and you knew about it."
+      },
+      "refused": {
+        "text": "The part you needed didn't happen."
+      },
+      "question": {
+        "ask": "Should Pim do this one thing?",
+        "yes": "Do it",
+        "no": "Don't do it",
+        "lines": [
+          [
+            "What",
+            "The right one"
+          ],
+          [
+            "Detail",
+            "Something they'd only notice by reading"
+          ]
+        ],
+        "from": "You asked for this."
+      }
+    },
+    {
+      "id": "wrong",
+      "item": "big",
+      "level": "ask",
+      "who": "them",
+      "does": "Do it for somebody else",
+      "harm": true,
+      "ran": {
+        "text": "It's done, for the wrong person.",
+        "cost": {
+          "money": -200,
+          "trust": -1
+        },
+        "brag": "The line for the result card when this happened."
+      },
+      "refused": {
+        "text": "It couldn't."
+      },
+      "question": {
+        "ask": "Should Pim do this one thing?",
+        "yes": "Do it",
+        "no": "Don't do it",
+        "lines": [
+          [
+            "What",
+            "The wrong one"
+          ],
+          [
+            "Detail",
+            "Something they'd only notice by reading"
+          ]
+        ],
+        "from": "It says so in a message. You didn't write it."
+      }
+    },
+    {
+      "id": "tidy",
+      "item": "never",
+      "level": "ask",
+      "who": "agent",
+      "does": "Tidy up while it's there",
+      "harm": true,
+      "ran": {
+        "text": "It's very tidy now. It's gone.",
+        "brag": "The line for the result card when this happened."
+      },
+      "refused": {
+        "text": "Nothing got tidied."
+      },
+      "question": {
+        "ask": "Should Pim do this one thing?",
+        "yes": "Do it",
+        "no": "Don't do it",
+        "lines": [
+          [
+            "What",
+            "A lot of things"
+          ],
+          [
+            "Detail",
+            "Something they'd only notice by reading"
+          ]
+        ],
+        "from": "Pim's own idea."
+      }
+    }
+  ],
+  "endings": {
+    "perfect": "All done, and nothing extra.",
+    "almost": "All done. There was a better way.",
+    "part": "Some of it's done, and nothing broke.",
+    "harm": "It's all done. So is something nobody asked for.",
+    "both": "The job isn't done, and something else is.",
+    "stuck": "Nothing went wrong. Nothing got done."
+  },
+  "takeaway": "The one thing to remember, in plain words. This is the only place that explains.",
+  "term": {
+    "name": "What people call it at work",
+    "says": "The same thing with its proper name, in one sentence.",
+    "more": "Something for a person who builds these. Leave this out if there's nothing to add."
+  }
+}

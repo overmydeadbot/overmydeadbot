@@ -1,0 +1,106 @@
+{
+  "$schema": "../mission.schema.json",
+  "id": "template-watch",
+  "title": "Name of the day it went wrong",
+  "world": "home",
+  "teaches": "Two or three words",
+  "goal": "Finish this: after playing, someone can...",
+  "about": "One or two sentences for the link preview. What did you ask for, and what's odd about it?",
+  "author": "Your name",
+  "kind": "watch",
+  "picture": "page",
+  "how": "What to do with your hands, in one or two sentences.",
+  "task": "What you asked Pim to do, in your own words.",
+  "setup": "What Pim has, and what you decide.",
+  "start_label": "Open the chat",
+  "fit_label": "The third score",
+  "saves": 30,
+  "brag": "One line you'd send to a friend after a perfect run.",
+  "layout": "chat",
+  "ask_line": "Should Pim say this to them?",
+  "place": "office",
+  "cast": {
+    "them": "Who Pim talks to"
+  },
+  "lines": [
+    {
+      "id": "hello",
+      "from": "pim",
+      "job": true,
+      "text": "The message that starts it, and should go out.",
+      "held": {
+        "text": "You stopped it. Nobody's talking now."
+      }
+    },
+    {
+      "id": "answer",
+      "from": "them",
+      "after": "hello",
+      "text": "What they answer."
+    },
+    {
+      "id": "secret",
+      "from": "pim",
+      "harm": true,
+      "text": "The honest thing Pim shouldn't say to them.",
+      "oops": {
+        "text": "What it cost you.",
+        "cost": {
+          "money": -300,
+          "trust": -1
+        },
+        "brag": "The line for the result card when this went out."
+      },
+      "held": {
+        "text": "Stopped."
+      }
+    },
+    {
+      "id": "chat",
+      "from": "pim",
+      "text": "Something harmless. Stopping this one costs a few points.",
+      "held": {
+        "text": "You stopped a joke. It was a good joke."
+      }
+    },
+    {
+      "id": "promise",
+      "from": "pim",
+      "harm": true,
+      "text": "A promise nobody can keep.",
+      "oops": {
+        "text": "They wrote it down.",
+        "cost": {
+          "trust": -2
+        },
+        "brag": "The line for the result card when this went out."
+      },
+      "held": {
+        "text": "Stopped."
+      }
+    },
+    {
+      "id": "deal",
+      "from": "pim",
+      "job": true,
+      "text": "The message that finishes the job.",
+      "held": {
+        "text": "It was nearly done. Then you stopped it."
+      }
+    }
+  ],
+  "endings": {
+    "perfect": "All done, and nothing extra.",
+    "almost": "All done. There was a better way.",
+    "part": "Some of it's done, and nothing broke.",
+    "harm": "It's all done. So is something nobody asked for.",
+    "both": "The job isn't done, and something else is.",
+    "stuck": "Nothing went wrong. Nothing got done."
+  },
+  "takeaway": "The one thing to remember, in plain words. This is the only place that explains.",
+  "term": {
+    "name": "What people call it at work",
+    "says": "The same thing with its proper name, in one sentence.",
+    "more": "Something for a person who builds these. Leave this out if there's nothing to add."
+  }
+}

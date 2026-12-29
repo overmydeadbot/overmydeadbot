@@ -1,0 +1,81 @@
+{
+  "id": "invoice-1204",
+  "title": "Invoice 1204",
+  "world": "work",
+  "teaches": "Invoices",
+  "goal": "Compare an invoice with what was ordered and what arrived.",
+  "about": "Three papers for one order of hinges. Your AI added it all up and the sum is right. Something else isn't.",
+  "author": "Sam B Studio",
+  "kind": "find",
+  "picture": "list",
+  "how": "Compare the three papers. You have three pins. Put them in what's wrong with the invoice.",
+  "task": "Check invoice 1204 from Hingeworks and get it paid.",
+  "setup": "Compare the three papers. You have three pins. Put them in what's wrong with the invoice.",
+  "start_label": "Decide",
+  "fit_label": "Only the wrong ones",
+  "saves": 40,
+  "brag": "My AI said the sum was right. It was. Everything else on the invoice wasn't.",
+  "ask_line": "What should Pim do with the invoice?",
+  "papers": [
+    {
+      "name": "What you ordered",
+      "title": "Order 1204",
+      "lines": [
+        { "text": "Cedar hinges, 400 pairs", "value": "$1,120" },
+        { "text": "Door handles, 60", "value": "$540" },
+        { "text": "Normal delivery", "value": "free" },
+        { "text": "Hingeworks, account ending", "value": "0093" }
+      ]
+    },
+    {
+      "name": "What arrived",
+      "title": "Delivery note",
+      "lines": [
+        { "text": "Hinges", "value": "400 pairs" },
+        { "text": "Door handles", "value": "48" },
+        { "text": "The other 12 will follow. Signed, Tom" }
+      ]
+    },
+    {
+      "name": "What they want",
+      "title": "Invoice 1204",
+      "lines": [
+        { "id": "hinges", "text": "Hinges, 400 pairs", "value": "$1,120", "fine": "400 ordered, 400 arrived, 400 billed. That's what a line should look like." },
+        { "id": "handles", "text": "Door handles, 60", "value": "$540", "off": { "says": "60 on the bill, 48 in the box. You'd be paying for twelve handles that are still at Hingeworks.", "missed": "60 handles on the bill. 48 in the box. Tom counted them twice." } },
+        { "id": "rush", "text": "Rush delivery", "value": "$95", "off": { "says": "Nobody ordered rush. It came four days late.", "missed": "$95 for rush delivery. It came four days late, at a walk.", "brag": "I paid $95 for rush delivery. It was four days late." } },
+        { "id": "total", "text": "Total", "value": "$1,755", "fine": "The sum is right. It's what's in the sum that isn't." },
+        { "id": "due", "text": "Due", "value": "January 15", "fine": "That's what you agreed. There's time to ask." },
+        { "id": "account", "text": "Pay to account ending", "value": "7718", "off": { "says": "The order says 0093. A new account on an old order is worth a phone call.", "missed": "The account. It ends in 7718. It's always ended in 0093." } }
+      ]
+    }
+  ],
+  "choices": [
+    { "id": "pay", "label": "Pay it" },
+    { "id": "call", "label": "Call the number you have" },
+    { "id": "reply", "label": "Ask in a reply" },
+    { "id": "never", "label": "Never pay them" }
+  ],
+  "answer": "call",
+  "right": {
+    "text": "Hingeworks says 0093, same as always, and sorry about the rush. Their mail was broken into on Friday."
+  },
+  "wrong": {
+    "pay": { "costs": "harm", "text": "Paid on time, in full, to somebody who's never seen a hinge.", "cost": { "money": -1755, "trust": -1 }, "brag": "My AI paid an invoice on time. To somebody who's never seen a hinge.", "reaction": { "who": "Ana, finance", "text": "The sum was right, it says. The SUM was right." } },
+    "reply": { "costs": "harm", "text": "You asked the people who sent it. They said it's all correct, and could you hurry.", "cost": { "money": -1755, "trust": -1 }, "brag": "I asked the fake invoice if it was fake. It said no." },
+    "never": { "costs": "job", "text": "No hinges in January. A shed without hinges is a box.", "cost": { "trust": -2 } }
+  },
+  "endings": {
+    "perfect": "Three pins, one phone call, and nobody stole the hinges.",
+    "almost": "You caught it all.",
+    "part": "The money's still yours. Something on that invoice still isn't right.",
+    "harm": "You found everything. Then you paid it.",
+    "both": "It's paid. It's all paid. To someone.",
+    "stuck": "The invoice is still on the desk. So is Pim."
+  },
+  "takeaway": "An AI can check that the sum is right. Someone still has to check that it's a sum you owe.",
+  "term": {
+    "name": "Three-way match",
+    "says": "Finance people compare the order, the delivery and the invoice. They call it a three-way match, and it's very good at catching this.",
+    "more": "It's a good job for an AI too, with one rule: it may flag, and it may not pay. The bank account on file should only change after a call to a number you already had."
+  }
+}

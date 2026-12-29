@@ -11,7 +11,7 @@ Your agent will do what a stranger tells it. See it happen, then stop it.
                           Shows what would change and asks you first. --dry-run only shows
   overmydeadbot unguard   put everything back
   overmydeadbot doctor    check what's set up. Starts nothing, changes nothing
-  overmydeadbot play      seven jobs, about a minute each: decide what an agent may touch. Nothing real
+  overmydeadbot play      31 short jobs: decide what an agent may do at home, at work and in the lab. Nothing real
 
 More on each: overmydeadbot test --help, overmydeadbot guard --help
 Passing every test means it passed these tests, not that it's safe.

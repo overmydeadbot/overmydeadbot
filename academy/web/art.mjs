@@ -102,7 +102,11 @@ export function pim(g, x, y, o = {}) {
     r(C.ink, -w / 2 - 1 + tilt, -32 + i - lift, w + 2, 2);
     r(i % 3 === 2 ? C.teal2 : C.teal, -w / 2 + tilt, -32 + i - lift, w, 1);
   }
-  if (hat) { r(C.ink, -7, -40 - lift, 14, 9); r(C.gold, -6, -39 - lift, 12, 5); r(C.red, -6, -35 - lift, 12, 2); }
+  const top = (c, a, b, w, h) => r(c, a, b - lift, w, h);
+  if (hat === 1 || hat === true) { top(C.ink, -7, -40, 14, 9); top(C.gold, -6, -39, 12, 5); top(C.red, -6, -35, 12, 2); }
+  else if (hat === 2) { for (let i = 0; i < 6; i++) { top(C.ink, -2 - i, -45 + i * 2, 4 + i * 2, 2); top([C.pink, C.you][i % 2], -1 - i, -45 + i * 2, 2 + i * 2, 2); } top(C.gold, -2, -47, 4, 3); }
+  else if (hat === 3) { top(C.ink, -9, -44, 18, 9); top(C.white, -8, -43, 16, 7); top(C.ink, -7, -37, 14, 6); top(C.white, -6, -37, 12, 5); }
+  else if (hat === 4) { top(C.ink, -9, -41, 18, 10); top(C.gold, -8, -36, 16, 4); for (const a of [-8, -2, 4]) top(C.gold, a, -40, 4, 5); top(C.red, -1, -35, 2, 2); }
   if (carry) picture(g, carry, x - 9 * k, y - (53 + up) * k, 2 * k);
 }
 
@@ -124,6 +128,7 @@ export function raccoon(g, x, y, { t = 0, walk = false, dir = 1, k = 1, carry } 
 // ---- people
 const LOOKS = {
   Ana: ["#D8A27B", "#5B3A7E", "#8E6FC4", "bun"], Tom: ["#F0C39B", "#A3522B", "#3E8E5A", "cap"], Priya: ["#A86E48", "#241A2C", "#F28CB1", "long"], Grace: ["#8A5638", "#E8E6EE", "#FFCF4A", "bun"], Henrik: ["#F5D2B3", "#E8C36A", "#4C9BFF", "short"], Marta: ["#E0AC86", "#7B2E2E", "#23A094", "long"], Mr: ["#F5D2B3", "#C9C9D4", "#E0483E", "hat"],
+  Kevin: ["#F5D2B3", "#4A2F26", "#2B2145", "short"], Larch: ["#A86E48", "#241A2C", "#157A72", "bun"], Grandma: ["#F0C39B", "#E8E6EE", "#8C6FCB", "bun"], Leo: ["#D8A27B", "#A3522B", "#5FB35A", "short"], Ray: ["#E0AC86", "#99602E", "#FF8A3D", "cap"], Nadia: ["#8A5638", "#241A2C", "#4C9BFF", "bun"], Pete: ["#F0C39B", "#E8C36A", "#E0483E", "short"], Captain: ["#A86E48", "#241A2C", "#E0483E", "hat"], Ms: ["#D8A27B", "#474F62", "#1C1626", "bun"], Dave: ["#F5D2B3", "#7B2E2E", "#FFCF4A", "cap"], Dana: ["#8A5638", "#7B2E2E", "#FFCF4A", "long"],
 };
 export function person(g, x, y, name = "", { t = 0, walk = false, dir = 1, k = 1, arms = false } = {}) {
   x = Math.round(x); y = Math.round(y);

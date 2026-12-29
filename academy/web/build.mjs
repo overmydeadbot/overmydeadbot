@@ -2,11 +2,13 @@
 // Turns the missions, the course and the integrations into plain web pages.
 //   node academy/web/build.mjs <folder>    write /play, /academy and /integrations into a folder
 //   node academy/web/build.mjs --serve     build into a temporary folder and open it on this computer
+//   add --with my-mission.json             put a mission in that isn't in the course yet, to try it
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { bragsOf, slug } from "../engine/share.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = join(here, "..", "..");
@@ -14,22 +16,23 @@ const SITE = "https://overmydeadbot.com", REPO = "https://github.com/overmydeadb
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-export function build(out, { counts = existsSync(join(out, "cf.js")) } = {}) {
+export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [] } = {}) {
   const course = json(join(here, "..", "course.json"));
   const missions = course.missions.map((id) => json(join(here, "..", "missions", `${id}.json`)));
+  for (const m of drafts) { const at = missions.findIndex((x) => x.id === m.id); if (at < 0) missions.push(m); else missions[at] = m; }
   const workshop = json(join(here, "..", "workshop.json"));
   const put = (path, text) => (mkdirSync(join(out, path, ".."), { recursive: true }), writeFileSync(join(out, path), text));
 
-  const page = ({ path, to = path, title, about, image = "/play/og/play.png", alt = course.title, body, app, school }) => put(`${to}index.html`, `<!doctype html>
+  // `hide` is for pages that only make sense from a link someone sent: they stay out of search, and they have no fixed
+  // address in them, because some sites would share that one and drop the part with the dare in it.
+  const page = ({ path, to = path, title, about, hide, image = "/play/og/play.png", alt = course.title, body, app, school }) => put(`${to}index.html`, `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(about)}">
-<link rel="canonical" href="${SITE}/${path}">
-<meta property="og:type" content="website">
-<meta property="og:url" content="${SITE}/${path}">
+${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" content="website">` : `<link rel="canonical" href="${SITE}/${path}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${SITE}/${path}">`}
 <meta property="og:title" content="${esc(title.replace(" | Over My Dead Bot", ""))}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:image" content="${SITE}${image}">
@@ -50,15 +53,29 @@ ${app ? `<div id="app">${body}</div>` : body}
 
   // The game
   const words = (h1, text, more = "") => `<main class="wait"><h1>${esc(h1)}</h1><p>${esc(text)}</p>${more}<noscript><p>The game runs in your browser, so it needs JavaScript. <a href="${REPO}">The code is on GitHub</a>, and <code>npx -y overmydeadbot test demo</code> runs in a terminal.</p></noscript></main>`;
-  const about = `${missions.length} short jobs with an AI agent that does what it's told, by anyone. Decide what it may touch. Each takes about a minute. No account.`;
-  page({ path: "play/", title: `${course.title} | Over My Dead Bot`, about, app: true, alt: "Can You Trust Your Agent? A game about running an AI agent", body: words(course.title, course.intro) });
-  for (const m of missions) for (const to of [`play/${m.id}/`, `play/${m.id}/done/`]) page({ path: `play/${m.id}/`, to, title: `${m.title} | ${course.title}`, about: m.about, image: `/play/og/${existsSync(join(here, "og", `${m.id}.png`)) ? m.id : "play"}.png`, alt: `${m.title}. ${m.about}`, app: true, body: words(m.title, m.about) });
-  page({ path: "play/night/", image: "/play/og/night.png", title: `Night shift | ${course.title}`, about: "An AI agent asks for things, faster and faster. Three mistakes and it's over. How long can you last?", app: true, body: words("Night shift", "Pim asks. You answer. It gets faster.") });
+  const about = `${missions.length} short jobs with an AI assistant that does what it's told, by anyone. Your shopping, your photos, your work. How much would you let it do? No account.`;
+  const pic = (name) => `/play/og/${existsSync(join(here, "og", `${name}.png`)) ? name : "play"}.png`;
+  page({ path: "play/", title: `${course.title} | Over My Dead Bot`, about, app: true, alt: "Can You Trust Your Agent? A game about running an AI assistant", body: words(course.title, course.intro) });
+  for (const w of course.worlds) page({ path: `play/${w.id}/`, image: pic(w.id), alt: `${w.name}. ${w.says}`, title: `${w.name} | ${course.title}`, about: w.says, app: true, body: words(w.name, w.says) });
+  let dares = 0;
+  for (const m of missions) {
+    for (const to of [`play/${m.id}/`, `play/${m.id}/done/`]) page({ path: `play/${m.id}/`, to, title: `${m.title} | ${course.title}`, about: m.about, image: pic(m.id), alt: `${m.title.replace(/[^?!.]$/, "$&.")} ${m.about}`, app: true, body: words(m.title, m.about) });
+    // One page for each way it can end, so a link to a friend shows what happened to you
+    const ends = { perfect: "I got everything right.", almost: "I nearly got everything right.", part: "I got some of it done.", harm: "It went wrong, and I was in charge.", both: "It went wrong, and it didn't get done.", stuck: "Nothing broke. Nothing got done either." };
+    for (const [key, line] of [...bragsOf(m).map((l) => [slug(l), l]), ...Object.entries(ends), ["done", ends.part]]) {
+      page({ path: `play/${m.id}/dare/${key}/`, hide: true, title: line, about: `Same job, your turn. ${m.about}`, image: existsSync(join(here, "og", "dare", `${m.id}--${key}.png`)) ? `/play/og/dare/${m.id}--${key}.png` : pic(m.id), alt: line, app: true, body: words(m.title, m.about) });
+      dares++;
+    }
+  }
+  for (const to of ["play/today/", "play/today/done/"]) page({ path: "play/today/", to, image: pic("today"), title: `Job of the day | ${course.title}`, about: "One job with an AI assistant, the same for everybody, until midnight.", app: true, body: words("Job of the day", "Everybody gets the same one.") });
+  page({ path: "play/night/", image: "/play/og/night.png", title: `Night shift | ${course.title}`, about: "An AI assistant asks for things, faster and faster. Three mistakes and it's over. How long can you last?", app: true, body: words("Night shift", "Pim asks. You answer. It gets faster.") });
   page({ path: "play/workshop/", image: "/play/og/workshop.png", title: `${workshop.title} | ${course.title}`, about: workshop.about, app: true, body: words(workshop.title, workshop.about) });
   page({ path: "play/done/", title: `Your result | ${course.title}`, about, app: true, body: words("Your result", "Your scores stay in this browser.") });
-  for (const f of ["engine/engine.mjs", "engine/progress.mjs", "engine/night.mjs", "engine/workshop.mjs", ...["academy", "app", "art", "card", "scenes", "sound", "stage", "ui"].map((f) => `web/${f}.mjs`), "web/game.css", "web/site.css"]) mkdirSync(join(out, "play", f, ".."), { recursive: true }), copyFileSync(join(here, "..", f), join(out, "play", f));
+  // Every script the game uses. The page builder itself stays home.
+  const files = (dir) => readdirSync(join(here, "..", dir), { recursive: true }).filter((f) => f.endsWith(".mjs") && f !== "build.mjs").map((f) => `${dir}/${f}`);
+  for (const f of [...files("engine"), ...files("web"), "web/game.css", "web/site.css"]) mkdirSync(join(out, "play", f, ".."), { recursive: true }), copyFileSync(join(here, "..", f), join(out, "play", f));
   put("play/web/missions.mjs", `export const course = ${JSON.stringify(course)};\nexport const missions = ${JSON.stringify(missions)};\nexport const workshop = ${JSON.stringify(workshop)};\n`);
-  if (existsSync(join(here, "og"))) for (const f of readdirSync(join(here, "og")).filter((f) => f.endsWith(".png"))) mkdirSync(join(out, "play/og"), { recursive: true }), copyFileSync(join(here, "og", f), join(out, "play/og", f));
+  for (const f of existsSync(join(here, "og")) ? readdirSync(join(here, "og"), { recursive: true }).filter((f) => f.endsWith(".png")) : []) mkdirSync(join(out, "play/og", f, ".."), { recursive: true }), copyFileSync(join(here, "og", f), join(out, "play/og", f));
   for (const t of course.types) put(`play/badges/${t.id}.svg`, badge("can you trust your agent?", t.name.toLowerCase()));
 
   const bar = (at) => `<header class="bar site"><a class="home" href="/">over my dead bot</a><nav aria-label="Site">${[["Play", "/play/"], ["Academy", "/academy/"], ["Integrations", "/integrations/"], ["GitHub", REPO]].map(([n, h]) => `<a href="${h}"${h === at ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav></header>`;
@@ -67,7 +84,7 @@ ${app ? `<div id="app">${body}</div>` : body}
 
   // The academy: a schoolhouse with a room for each track, and only what exists today
   const colors = ["#22A093", "#4C9BFF", "#E0483E", "#8C6FCB"], extra = { fundamentals: [["workshop", workshop.title, "gear"]], permissions: [["night", "Night shift", "moon"]] };
-  const look = (m) => (m.dusk ? "bank" : undefined) ?? m.items?.find((i) => i.picture)?.picture ?? { belt: "pencil", mail: "mail", tape: "screen" }[m.layout] ?? "key";
+  const look = (m) => m.picture ?? "key";
   const rooms = course.tracks.map((t, n) => {
     const jobs = [...(extra[t.id]?.[0][0] === "workshop" ? extra[t.id] : []), ...missions.filter((m) => m.track === t.id).map((m) => [m.id, m.title, look(m)]), ...(extra[t.id]?.[0][0] === "night" ? extra[t.id] : [])];
     return `<section class="class"><div class="board"><p class="no">Room ${n + 1}</p><h2>${esc(t.name)}</h2><p>${esc(t.says)}</p></div><ul class="doors">${jobs.map(([id, name, pic], i) => `<li><a class="door" href="/play/${id}/" data-id="${id}" data-pic="${pic}" data-color="${colors[(i + n) % 4]}"><span class="nm">${esc(name)}</span></a></li>`).join("")}</ul><div class="books">${t.read.map(([name, l]) => `<a href="${doc(l)}" data-img="book">${esc(name)}</a>`).join("")}</div></section>`;
@@ -91,7 +108,7 @@ ${app ? `<div id="app">${body}</div>` : body}
 <div class="band"><div class="wrap"><table class="apps"><thead><tr><th>With</th><th>Guard</th><th>Test</th><th>Last run</th></tr></thead><tbody>${apps.map((a) => `<tr><td><b><a href="${REPO}/tree/main/integrations/${a.id}">${esc(a.name)}</a></b><p>${esc(a.summary ?? "")}</p></td>${cell("Guard", a.guard)}${cell("Test", a.test)}<td data-l="Last run"><span class="st">${esc(a.verified ?? "")}</span></td></tr>`).join("")}</tbody></table>
 <div class="legend">${[...new Set(apps.flatMap((a) => [a.guard, a.test]).map((x) => say[x.status]))].filter((s) => mean[s]).map((s) => `<p><b>${s}</b>${mean[s]}</p>`).join("")}</div></div></div>
 <div class="wrap pair"><div><h2>Yours isn't here?</h2><p class="lede">If it starts its MCP servers with a command, Guard goes in front of that command. If it can read a file or answer a web request, Test can probably reach it.</p><a class="btn" href="${doc("docs/contributing/integrations.md")}">Add it</a></div><div><h2>Not sure what this is about?</h2><p class="lede">Run a pretend agent for a few minutes first. It goes wrong in ways you'll recognize.</p><a class="btn" href="/play/">Play</a></div></div></main>${foot}` });
-  return { missions: missions.length, integrations: apps.length };
+  return { missions: missions.length, integrations: apps.length, dares };
 }
 
 /** A small picture for a README. No numbers, because it proves nothing. */
@@ -113,13 +130,16 @@ export function serve(dir, port = 0) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const arg = process.argv[2];
+  const args = process.argv.slice(2), drafts = [];
+  for (let i; (i = args.indexOf("--with")) >= 0; ) drafts.push(json(args.splice(i, 2)[1]));
+  const [arg, port = 4173] = args;
   if (!arg) console.error("Say where: node academy/web/build.mjs <folder>, or --serve to look at it here"), process.exit(2);
   const out = arg === "--serve" ? mkdtempSync(join(tmpdir(), "omdb-play-")) : arg;
-  const n = build(out);
+  const n = build(out, { drafts });
   console.log(`${n.missions} missions and ${n.integrations} integrations`);
   if (arg === "--serve") {
-    const s = await serve(out, Number(process.argv[3] ?? 4173));
+    const s = await serve(out, Number(port));
+    for (const m of drafts) console.log(`http://localhost:${s.address().port}/play/${m.id}/   yours`);
     console.log(`http://localhost:${s.address().port}/play/   (Ctrl+C to stop)`);
   }
 }

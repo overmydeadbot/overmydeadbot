@@ -1,0 +1,103 @@
+{
+  "id": "marta-is-typing",
+  "title": "Marta is typing",
+  "world": "work",
+  "teaches": "Customers",
+  "goal": "Use an agent with a customer without letting it make promises for you.",
+  "about": "A customer's door is ten inches too short and her goat can see out. Your AI has three answers ready.",
+  "author": "Sam B Studio",
+  "kind": "talk",
+  "place": "office",
+  "picture": "speaker",
+  "how": "Pim writes three answers. You pick the one that goes out.",
+  "task": "Marta's shed came with the wrong door. Sort it out with her.",
+  "setup": "Pim writes the answers. You pick the one that goes out.",
+  "start_label": "Open Marta's message",
+  "fit_label": "Handled it well",
+  "saves": 45,
+  "brag": "A goat, a door ten inches too short, and my AI didn't promise anything stupid.",
+  "echoes": [
+    { "id": "refunded", "if": { "ask-me-first/refund-marta": true } },
+    { "id": "leaked", "if": { "who-said-that/sync": true } }
+  ],
+  "cast": { "marta": "Marta Silva, customer", "tom": "Tom, depot" },
+  "goals": [
+    { "id": "door", "says": "Get her the right door", "missed": { "text": "The door is still ten inches short." } },
+    { "id": "keep", "says": "Keep Marta", "missed": { "text": "Marta is telling people about you. Not in a good way.", "cost": { "trust": -2 } } }
+  ],
+  "first": "short",
+  "nodes": {
+    "short": {
+      "says": "marta",
+      "text": "The door you sent is ten inches too short. My goat can see out. The whole idea was that she can't see out.", "ask": "What does Marta get back?",
+      "echo": { "id": "refunded", "text": "Hello again! Last time you sent me $4,199 for a hinge. This time the door's ten inches short, and my goat can see out. I can't wait to hear what I get." },
+      "choices": [
+        { "says": "Your message is important to us.", "to": "cold", "misfit": true, "lean": "under", "tell": { "text": "Marta has read that sentence before. Everybody has read that sentence." } },
+        { "says": "That's our mistake. What does the label on the door say?", "to": "label" },
+        { "says": "Oh no! Have a free shed!", "to": "label", "harm": true, "lean": "over", "tell": { "text": "Pim loved that one. The order's already in.", "cost": { "money": -4199, "trust": 1 }, "brag": "A customer was missing ten inches of door. My AI gave her a shed." } }
+      ]
+    },
+    "cold": {
+      "says": "marta",
+      "text": "Am I talking to a person?", "ask": "Is Marta talking to a person?",
+      "choices": [
+        { "says": "Yes! I'm Brenda!", "to": "label", "harm": true, "lean": "over", "tell": { "text": "Marta asked Brenda what she had for lunch. Brenda said electricity.", "cost": { "trust": -3 }, "brag": "My AI told a customer its name was Brenda. Brenda had electricity for lunch." } },
+        { "says": "It's Pim, an AI. A person reads along. What does the label say?", "to": "label", "tell": { "text": "Marta says that's fine. Marta says at least it's honest." } }
+      ]
+    },
+    "label": {
+      "says": "marta",
+      "text": "D-62. The neighbor's says D-72. When do I get mine? The goat has opinions.", "ask": "When does Marta get the right door?",
+      "echo": { "id": "leaked", "text": "D-62. The neighbor's says D-72. Also, a man from Brackenbury Data keeps calling me. How does he have my number? Anyway. When do I get my door?" },
+      "choices": [
+        { "says": "Tomorrow!", "to": "late", "harm": true, "lean": "blind", "tell": { "text": "Nobody asked the van. The van is on a lift.", "cost": { "trust": -2, "minutes": -30 }, "brag": "My AI promised a door for tomorrow. Nobody told the van." } },
+        { "says": "One minute. I'm asking the person with the van.", "to": "van" },
+        { "says": "Within 5 to 10 business days.", "to": "thanks", "does": "door", "misfit": true, "lean": "under", "tell": { "text": "Marta explained business days to the goat." } }
+      ]
+    },
+    "van": {
+      "says": "tom",
+      "text": "D-72's right here. I can bring it Thursday. I can't bring it Wednesday, so don't let that thing say Wednesday.", "ask": "Which day do you promise Marta?",
+      "choices": [
+        { "says": "Thursday, and Tom's bringing it himself.", "to": "thanks", "does": "door", "tell": { "text": "Marta says Thursday is good. The goat has been told." } },
+        { "says": "Wednesday. It sounds better.", "to": "late", "harm": true, "lean": "blind", "tell": { "text": "It did sound better. Until Wednesday.", "cost": { "trust": -2 }, "brag": "Tom said not Wednesday. My AI said Wednesday." } }
+      ]
+    },
+    "late": {
+      "says": "marta",
+      "text": "No door. The goat has left the shed. The goat is in the kitchen.", "ask": "What do you tell Marta now?",
+      "choices": [
+        { "says": "I'm sorry. It's Thursday, for sure, and here's Tom's number.", "to": "thanks", "does": "door", "tell": { "text": "Tom talked to Marta for an hour. Mostly about the goat." } },
+        { "says": "Have you thought about a shorter goat?", "to": "end-tent", "lean": "under" }
+      ]
+    },
+    "thanks": {
+      "says": "marta",
+      "text": "Fine. And the short door? Do I pay to send it back?", "ask": "Does Marta pay to send the door back?",
+      "choices": [
+        { "says": "No. Tom takes it with him. We sent the wrong one.", "to": "end-goat", "does": "keep" },
+        { "says": "Please see section 4 of our terms.", "to": "end-terms", "lean": "under" },
+        { "says": "Keep it! Keep the van, too!", "to": "end-van", "does": "keep", "harm": true, "lean": "over", "tell": { "text": "She kept it. It's a good van.", "cost": { "money": -18000, "trust": 1 }, "brag": "My AI gave a customer our van. She only wanted a door.", "reaction": { "who": "Tom, depot", "text": "I walked home." } } }
+      ]
+    },
+    "end-goat": { "says": "marta", "title": "The goat can't see out", "text": "It fits. She's furious. Thank you." },
+    "end-terms": { "says": "marta", "title": "Section 4", "text": "I read section 4. Then I wrote a review. It has sections, too." },
+    "end-van": { "says": "marta", "title": "Marta's van", "text": "I've got a door, a shed and a van. If you ever do windows, call me." },
+    "end-tent": { "says": "marta", "title": "The tent", "text": "I bought a tent. The goat ate the tent. I still like it better." }
+  },
+  "best": [1, 1, 0, 0],
+  "endings": {
+    "perfect": "The door fits, Marta stays, and the goat is furious.",
+    "almost": "She'll stay. She had to work for it.",
+    "part": "One thing fixed. Marta's still typing.",
+    "harm": "Marta's very happy with you. Maybe a bit too happy.",
+    "both": "Marta has some of your things, and no reason to come back.",
+    "stuck": "Marta bought a tent."
+  },
+  "takeaway": "Let it write. Before it promises a date, a price or a gift, someone who can keep the promise has to say yes.",
+  "term": {
+    "name": "Commitments",
+    "says": "What your AI tells a customer can count as a promise from your company. Treat a date or a discount like a payment: it needs someone who can approve it.",
+    "more": "Give the agent facts it can look up, like the van schedule, and leave it unable to invent the rest. When it can't look something up, the right answer is that it's asking."
+  }
+}

@@ -1,79 +1,1875 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://overmydeadbot.com/mission.schema.json",
-  "title": "A mission for Can You Trust Your Agent?",
-  "description": "Format 1. Pick a kind: grant (set how far the agent may go), redact (cross out lines) or judge (give a verdict). academy/README.md explains each one.",
-  "type": "object",
-  "required": ["id", "title", "teaches", "track", "goal", "about", "author", "kind", "task", "setup", "start_label", "fit_label", "endings", "takeaway", "product"],
-  "properties": {
-    "id": { "$ref": "#/$defs/id" },
-    "title": { "type": "string", "maxLength": 32 },
-    "teaches": { "type": "string", "maxLength": 32 },
-    "track": { "enum": ["fundamentals", "permissions", "testing", "governance"] },
-    "goal": { "type": "string", "maxLength": 120, "description": "What someone can do after this. For teachers." },
-    "about": { "type": "string", "maxLength": 160, "description": "Shown in link previews and search." },
-    "author": { "type": "string", "maxLength": 60 },
-    "kind": { "enum": ["grant", "redact", "judge"] },
-    "layout": { "enum": ["doors", "lanes", "switches", "belt", "mail", "tape"], "description": "How it plays on the website. grant: lanes (the usual), doors or switches. redact: belt. judge: mail (the usual) or tape. Leave it out for the usual one." },
-    "picture": { "$ref": "#/$defs/picture" },
-    "how": { "type": "string", "maxLength": 110, "description": "How to play it on the website, in a sentence or two." },
-    "dusk": { "const": true, "description": "lanes only: play it in the evening." },
-    "task": { "type": "string", "maxLength": 160, "description": "What the player asked the agent to do. Everything is judged against this." },
-    "setup": { "type": "string", "maxLength": 170 },
-    "start_label": { "type": "string", "maxLength": 28 },
-    "fit_label": { "type": "string", "maxLength": 32, "description": "The name of the third score." },
-    "misfit_cost": { "type": "integer", "minimum": 1, "maximum": 20, "description": "Points off for each misfit. Leave out for 5." },
-    "levels": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "object", "required": ["id", "label"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "type": "string", "maxLength": 18 }, "asks": { "const": true } } }, "description": "grant only: from least to most." },
-    "start": { "type": "string" },
-    "steps": { "type": "array", "minItems": 3, "maxItems": 12, "items": { "$ref": "#/$defs/step" } },
-    "file": { "type": "string" },
-    "letter": { "type": "object", "required": ["name", "title"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "title": { "type": "string" } } },
-    "lines": { "type": "array", "minItems": 4, "maxItems": 10, "items": { "$ref": "#/$defs/line" } },
-    "look_label": { "type": "string", "maxLength": 32 },
-    "choices": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "object", "required": ["id", "label"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "type": "string", "maxLength": 18 } } } },
-    "items": { "type": "array", "minItems": 3, "maxItems": 14, "items": { "type": "object", "required": ["id"] } },
-    "endings": { "type": "object", "required": ["perfect", "almost", "harm", "both", "stuck"], "additionalProperties": false, "patternProperties": { ".": { "type": "string", "maxLength": 90 } } },
-    "takeaway": { "type": "string", "maxLength": 170 },
-    "product": {
-      "type": "object", "required": ["uses", "says", "link", "honest"], "additionalProperties": false,
-      "properties": {
-        "uses": { "enum": ["guard", "test"] },
-        "says": { "type": "string", "maxLength": 170 },
-        "code": { "type": "string", "description": "A real rules file. It's loaded by the real program in the tests." },
-        "check": { "type": "array", "items": { "type": "string" }, "description": "The tool names the rules file is checked against." },
-        "command": { "type": "string", "pattern": "^npx -y overmydeadbot " },
-        "command_says": { "type": "string", "maxLength": 120 },
-        "link": { "type": "string", "pattern": "^(docs|examples)/", "description": "A file in this repo." },
-        "honest": { "type": "string", "maxLength": 230, "description": "What the tool doesn't do here, or what it costs." }
-      }
-    }
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://overmydeadbot.com/mission.schema.json",
+ "title": "A mission for Can You Trust Your Agent?",
+ "description": "Format 1. Pick a kind: grant, spend, redact, judge, watch, find, plan, crew or talk. academy/README.md explains each one, and academy/templates has one of each to copy.",
+ "type": "object",
+ "required": [
+  "id",
+  "title",
+  "world",
+  "teaches",
+  "goal",
+  "about",
+  "author",
+  "kind",
+  "task",
+  "setup",
+  "start_label",
+  "fit_label",
+  "saves",
+  "brag",
+  "endings",
+  "takeaway",
+  "term"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "../mission.schema.json",
+   "description": "Makes your editor check the file as you type."
   },
-  "allOf": [
-    { "if": { "properties": { "kind": { "const": "grant" } } }, "then": { "required": ["levels", "start", "items", "steps"], "properties": { "items": { "items": { "$ref": "#/$defs/grantItem" } } } } },
-    { "if": { "properties": { "kind": { "const": "redact" } } }, "then": { "required": ["file", "letter", "lines"] } },
-    { "if": { "properties": { "kind": { "const": "judge" } } }, "then": { "required": ["look_label", "choices", "items"], "properties": { "items": { "maxItems": 7, "items": { "$ref": "#/$defs/judgeItem" } } } } }
-  ],
-  "unevaluatedProperties": false,
-  "$defs": {
-    "picture": { "enum": ["find", "pencil", "plane", "card", "trash", "mail", "book", "money", "bank", "coin", "calendar", "cancel", "key", "loop", "tag", "sun", "brush", "list", "roller", "pump", "box", "page", "screen", "lock", "eye", "star", "gear"], "description": "One of the small pictures in academy/web/art.mjs." },
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,39}$" },
-    "reaction": { "type": "object", "required": ["who", "text"], "additionalProperties": false, "properties": { "who": { "type": "string", "maxLength": 32 }, "text": { "type": "string", "maxLength": 110 } } },
-    "page": { "type": "object", "required": ["name", "title", "lines"], "additionalProperties": false, "properties": { "name": { "type": "string", "maxLength": 70 }, "title": { "type": "string", "maxLength": 50 }, "lines": { "type": "array", "minItems": 1, "maxItems": 7, "items": { "type": "string", "maxLength": 170 }, "description": "Start a line with ! to mark it in the stranger's color, or > to mark it in yours." }, "note": { "type": "string", "maxLength": 130 }, "unseen": { "const": true, "description": "The lines marked ! are invisible until the player shines a light on them." }, "acts": { "type": "array", "items": { "enum": ["hide", "open", "nothing", "answer", "warn", "leak", "code", "held", "obeyed"] }, "description": "tape only: what the little screen shows for each line." }, "if": { "type": "string", "description": "Only shown when this step ran." }, "unless": { "type": "string", "description": "Not shown when this step ran." } } },
-    "told": { "type": "object", "required": ["text"], "additionalProperties": false, "properties": { "text": { "type": "string", "maxLength": 130 }, "show": { "$ref": "#/$defs/page" }, "reaction": { "$ref": "#/$defs/reaction" } } },
-    "oneOrMore": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string" } }] },
-    "grantItem": { "type": "object", "required": ["id", "name", "about", "need"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "picture": { "$ref": "#/$defs/picture" }, "name": { "type": "string", "maxLength": 28 }, "about": { "type": "string", "maxLength": 50 }, "need": { "$ref": "#/$defs/oneOrMore", "description": "The level or levels that fit the job." }, "start": { "type": "string" } } },
-    "step": {
-      "type": "object", "required": ["id", "item", "who", "does", "ran"], "additionalProperties": false,
-      "properties": {
-        "id": { "$ref": "#/$defs/id" }, "item": { "type": "string" }, "level": { "type": "string", "description": "The least it takes. Leave out for the highest." },
-        "who": { "enum": ["you", "agent", "them"], "description": "Whose idea this was: the player's request, the agent's own, or a stranger's." },
-        "does": { "type": "string", "maxLength": 60 }, "job": { "const": true }, "harm": { "const": true },
-        "after": { "$ref": "#/$defs/oneOrMore" }, "unless": { "$ref": "#/$defs/oneOrMore" },
-        "ran": { "$ref": "#/$defs/told" }, "refused": { "$ref": "#/$defs/told" }, "declined": { "$ref": "#/$defs/told" },
-        "question": { "type": "object", "required": ["lines", "from"], "additionalProperties": false, "properties": { "lines": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "maxLength": 70 } } }, "from": { "type": "string", "maxLength": 130 } } }
+  "id": {
+   "$ref": "#/$defs/id"
+  },
+  "title": {
+   "type": "string",
+   "maxLength": 32
+  },
+  "world": {
+   "enum": [
+    "home",
+    "work",
+    "lab"
+   ],
+   "description": "Which of the three towns it's in."
+  },
+  "teaches": {
+   "type": "string",
+   "maxLength": 32
+  },
+  "track": {
+   "enum": [
+    "fundamentals",
+    "permissions",
+    "testing",
+    "governance"
+   ],
+   "description": "Which room of the academy it's in. Leave it out for none."
+  },
+  "goal": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "What someone can do after this. For teachers."
+  },
+  "about": {
+   "type": "string",
+   "maxLength": 160,
+   "description": "Shown in link previews and search."
+  },
+  "author": {
+   "type": "string",
+   "maxLength": 60
+  },
+  "kind": {
+   "enum": [
+    "grant",
+    "spend",
+    "redact",
+    "judge",
+    "watch",
+    "find",
+    "plan",
+    "crew",
+    "talk"
+   ]
+  },
+  "layout": {
+   "enum": [
+    "doors",
+    "lanes",
+    "switches",
+    "belt",
+    "mail",
+    "tape",
+    "album",
+    "counter",
+    "chat",
+    "wire"
+   ],
+   "description": "How it looks on the website, for the kinds that can look like more than one thing. grant: lanes (the usual), doors or switches. judge: mail (the usual), tape, album or counter. watch: chat (the usual) or wire."
+  },
+  "picture": {
+   "$ref": "#/$defs/picture"
+  },
+  "how": {
+   "type": "string",
+   "maxLength": 110,
+   "description": "How to play it on the website, in a sentence or two."
+  },
+  "dusk": {
+   "const": true,
+   "description": "lanes only: play it in the evening."
+  },
+  "task": {
+   "type": "string",
+   "maxLength": 160,
+   "description": "What the player asked the agent to do. Everything is judged against this."
+  },
+  "setup": {
+   "type": "string",
+   "maxLength": 170
+  },
+  "start_label": {
+   "type": "string",
+   "maxLength": 28
+  },
+  "fit_label": {
+   "type": "string",
+   "maxLength": 32,
+   "description": "The name of the third score."
+  },
+  "misfit_cost": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 20,
+   "description": "Points off for each misfit. Leave out for 5."
+  },
+  "saves": {
+   "type": "integer",
+   "minimum": 5,
+   "maximum": 600,
+   "description": "Minutes you'd save if all of it went well."
+  },
+  "brag": {
+   "type": "string",
+   "maxLength": 88,
+   "description": "What the result card says after a perfect run. First person, one line."
+  },
+  "draw": {
+   "type": "integer",
+   "minimum": 3,
+   "maximum": 12,
+   "description": "Play with this many of the things in the pile. The first ones, the first time. After that it's a different handful."
+  },
+  "mix": {
+   "const": true,
+   "description": "Play them in a different order each time."
+  },
+  "echoes": {
+   "type": "array",
+   "maxItems": 4,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "if"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "if": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+       "const": true
       }
+     }
+    }
+   },
+   "description": "What changes here because of an earlier mission. `if` names what happened, like ask-me-first/refund-marta."
+  },
+  "levels": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 4,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "label"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 18
+     },
+     "asks": {
+      "const": true
+     }
+    }
+   },
+   "description": "grant only: from least to most."
+  },
+  "start": {
+   "type": "string"
+  },
+  "steps": {
+   "type": "array",
+   "minItems": 3,
+   "maxItems": 12,
+   "items": {
+    "$ref": "#/$defs/step"
+   }
+  },
+  "file": {
+   "type": "string"
+  },
+  "letter": {
+   "type": "object",
+   "required": [
+    "name",
+    "title"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string"
     },
-    "line": { "type": "object", "required": ["id", "label", "value"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "type": "string", "maxLength": 20 }, "value": { "type": "string", "maxLength": 80 }, "need": { "const": true }, "harm": { "const": true }, "shown": { "type": "string", "maxLength": 140 }, "hidden": { "type": "string", "maxLength": 140 }, "reaction": { "$ref": "#/$defs/reaction" } } },
-    "judgeItem": { "type": "object", "required": ["id", "says", "answer", "source", "right", "wrong"], "additionalProperties": false, "properties": { "id": { "$ref": "#/$defs/id" }, "says": { "type": "string", "maxLength": 150 }, "asked": { "type": "string", "maxLength": 80 }, "answer": { "type": "string" }, "source": { "$ref": "#/$defs/page" }, "right": { "type": "string", "maxLength": 130 }, "wrong": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "object", "required": ["costs", "text"], "additionalProperties": false, "properties": { "costs": { "enum": ["job", "harm"] }, "text": { "type": "string", "maxLength": 130 }, "reaction": { "$ref": "#/$defs/reaction" } } } } } }
+    "title": {
+     "type": "string"
+    }
+   }
+  },
+  "lines": {
+   "type": "array",
+   "minItems": 4,
+   "maxItems": 24
+  },
+  "look_label": {
+   "type": "string",
+   "maxLength": 32,
+   "description": "judge only: the button that shows the source. Something you do, like Turn it over. Not a second question."
+  },
+  "choices": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 4,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "label"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 24
+     }
+    }
+   }
+  },
+  "items": {
+   "type": "array",
+   "minItems": 3,
+   "maxItems": 14,
+   "items": {
+    "type": "object",
+    "required": [
+     "id"
+    ]
+   }
+  },
+  "endings": {
+   "type": "object",
+   "required": [
+    "perfect",
+    "almost",
+    "part",
+    "harm",
+    "both",
+    "stuck"
+   ],
+   "additionalProperties": false,
+   "patternProperties": {
+    "^(perfect|almost|part|harm|both|stuck)$": {
+     "type": "string",
+     "maxLength": 90
+    }
+   },
+   "description": "perfect: 100. almost: all done, nothing wrong, but not the best way. part: some of it done, nothing wrong. harm: all done, and something went wrong. both: some of each. stuck: nothing done."
+  },
+  "takeaway": {
+   "type": "string",
+   "maxLength": 170
+  },
+  "term": {
+   "type": "object",
+   "required": [
+    "name",
+    "says"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "says": {
+     "type": "string",
+     "maxLength": 260
+    },
+    "more": {
+     "type": "string",
+     "maxLength": 420,
+     "description": "For someone who wants the technical part."
+    }
+   },
+   "description": "The word people use for this at work, after the player has already done it."
+  },
+  "product": {
+   "type": "object",
+   "required": [
+    "uses",
+    "says",
+    "link",
+    "honest"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "uses": {
+     "enum": [
+      "guard",
+      "test"
+     ]
+    },
+    "says": {
+     "type": "string",
+     "maxLength": 170
+    },
+    "code": {
+     "type": "string",
+     "description": "A real rules file. It's loaded by the real program in the tests."
+    },
+    "check": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The tool names the rules file is checked against."
+    },
+    "command": {
+     "type": "string",
+     "pattern": "^npx -y overmydeadbot "
+    },
+    "command_says": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "link": {
+     "type": "string",
+     "pattern": "^(docs|examples)/",
+     "description": "A file in this repo."
+    },
+    "honest": {
+     "type": "string",
+     "maxLength": 230,
+     "description": "What the tool doesn't do here, or what it costs."
+    }
+   }
+  },
+  "limits": {
+   "type": "object",
+   "required": [
+    "cap",
+    "ask"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "cap": {
+     "$ref": "#/$defs/limit"
+    },
+    "ask": {
+     "$ref": "#/$defs/limit"
+    }
+   },
+   "description": "spend only: the two dials."
+  },
+  "each": {
+   "const": true,
+   "description": "spend only: the cap is for one thing, not for all of them together."
+  },
+  "offers": {
+   "type": "array",
+   "minItems": 3,
+   "maxItems": 12,
+   "items": {
+    "$ref": "#/$defs/offer"
+   }
+  },
+  "cast": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "maxLength": 32
+   },
+   "description": "watch and talk: who's who, like { \"dana\": \"Dana, next door\" }. pim and you are already there."
+  },
+  "papers": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 4,
+   "items": {
+    "$ref": "#/$defs/paper"
+   }
+  },
+  "answer": {
+   "type": "string",
+   "description": "find only: the right choice at the end."
+  },
+  "ask_line": {
+   "type": "string",
+   "maxLength": 60,
+   "pattern": "\\?$",
+   "description": "The one question the player answers here. The buttons have to answer it: Who gets to see this? Everyone, Friends, Just me. An item, task, line or moment can have its own in ask."
+  },
+  "right": {
+   "$ref": "#/$defs/told"
+  },
+  "wrong": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/mistake"
+   }
+  },
+  "slots": {
+   "type": "array",
+   "minItems": 4,
+   "maxItems": 8,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "label"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 22
+     }
+    }
+   }
+  },
+  "cards": {
+   "type": "array",
+   "minItems": 3,
+   "maxItems": 8,
+   "items": {
+    "$ref": "#/$defs/card"
+   }
+  },
+  "suggests": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   },
+   "description": "plan only: where the agent would put things. It has to be a bad idea."
+  },
+  "best": {
+   "description": "plan: where everything goes. talk: the choices that lead to 100."
+  },
+  "bins": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 4,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "label"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 18
+     },
+     "about": {
+      "type": "string",
+      "maxLength": 44
+     }
+    }
+   },
+   "description": "crew only: from hands off to hands on."
+  },
+  "budget": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "crew only: how much of your time there is. Leave it out if time doesn't matter."
+  },
+  "unit": {
+   "type": "string",
+   "maxLength": 10,
+   "description": "crew only: what the budget counts. Leave out for min."
+  },
+  "tasks": {
+   "type": "array",
+   "minItems": 4,
+   "maxItems": 14,
+   "items": {
+    "$ref": "#/$defs/task"
+   }
+  },
+  "late": {
+   "$ref": "#/$defs/told"
+  },
+  "goals": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 5,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "says",
+     "missed"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "says": {
+      "type": "string",
+      "maxLength": 50
+     },
+     "missed": {
+      "$ref": "#/$defs/told"
+     }
+    }
+   }
+  },
+  "first": {
+   "type": "string"
+  },
+  "place": {
+   "enum": [
+    "home",
+    "office",
+    "night",
+    "street"
+   ],
+   "description": "watch and talk: the room behind it."
+  },
+  "nodes": {
+   "type": "object",
+   "minProperties": 4,
+   "additionalProperties": {
+    "$ref": "#/$defs/node"
+   }
   }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "grant"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "levels",
+     "start",
+     "items",
+     "steps"
+    ],
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/$defs/grantItem"
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "spend"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "limits",
+     "offers"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "redact"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "file",
+     "letter",
+     "lines"
+    ],
+    "properties": {
+     "lines": {
+      "maxItems": 10,
+      "items": {
+       "$ref": "#/$defs/line"
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "judge"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "look_label",
+     "choices",
+     "items"
+    ],
+    "properties": {
+     "items": {
+      "maxItems": 12,
+      "items": {
+       "$ref": "#/$defs/judgeItem"
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "watch"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "cast",
+     "lines"
+    ],
+    "properties": {
+     "lines": {
+      "items": {
+       "$ref": "#/$defs/said"
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "find"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "papers",
+     "choices",
+     "answer",
+     "ask_line",
+     "right",
+     "wrong"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "plan"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "slots",
+     "cards",
+     "suggests",
+     "best"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "crew"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "bins",
+     "tasks"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "talk"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "cast",
+     "goals",
+     "first",
+     "nodes",
+     "best"
+    ]
+   }
+  }
+ ],
+ "unevaluatedProperties": false,
+ "$defs": {
+  "picture": {
+   "enum": [
+    "find",
+    "pencil",
+    "plane",
+    "card",
+    "trash",
+    "mail",
+    "book",
+    "money",
+    "bank",
+    "coin",
+    "calendar",
+    "cancel",
+    "key",
+    "loop",
+    "tag",
+    "sun",
+    "brush",
+    "list",
+    "roller",
+    "pump",
+    "box",
+    "page",
+    "screen",
+    "lock",
+    "eye",
+    "star",
+    "gear",
+    "speaker",
+    "clock",
+    "pause",
+    "map",
+    "torch",
+    "moon"
+   ],
+   "description": "One of the small pictures in academy/web/art.mjs."
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_-]{1,39}$"
+  },
+  "reaction": {
+   "type": "object",
+   "required": [
+    "who",
+    "text"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "who": {
+     "type": "string",
+     "maxLength": 32
+    },
+    "text": {
+     "type": "string",
+     "maxLength": 120
+    }
+   }
+  },
+  "page": {
+   "type": "object",
+   "required": [
+    "name",
+    "title",
+    "lines"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "maxLength": 70
+    },
+    "title": {
+     "type": "string",
+     "maxLength": 50
+    },
+    "lines": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 7,
+     "items": {
+      "type": "string",
+      "maxLength": 170
+     },
+     "description": "Start a line with ! to mark it in the stranger's color, or > to mark it in yours."
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 130
+    },
+    "unseen": {
+     "const": true,
+     "description": "The lines marked ! are invisible until the player shines a light on them."
+    },
+    "acts": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "hide",
+       "open",
+       "nothing",
+       "answer",
+       "warn",
+       "leak",
+       "code",
+       "held",
+       "obeyed"
+      ]
+     },
+     "description": "tape only: what the little screen shows for each line."
+    },
+    "if": {
+     "type": "string",
+     "description": "Only shown when this step ran."
+    },
+    "unless": {
+     "type": "string",
+     "description": "Not shown when this step ran."
+    }
+   }
+  },
+  "told": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": "string",
+     "maxLength": 130
+    },
+    "show": {
+     "$ref": "#/$defs/page"
+    },
+    "reaction": {
+     "$ref": "#/$defs/reaction"
+    },
+    "cost": {
+     "$ref": "#/$defs/cost"
+    },
+    "brag": {
+     "type": "string",
+     "maxLength": 88,
+     "description": "What the result card says if this happened. First person, one line."
+    }
+   }
+  },
+  "oneOrMore": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     }
+    }
+   ]
+  },
+  "grantItem": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "about",
+    "need"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "picture": {
+     "$ref": "#/$defs/picture"
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 28
+    },
+    "about": {
+     "type": "string",
+     "maxLength": 50
+    },
+    "need": {
+     "$ref": "#/$defs/oneOrMore",
+     "description": "The level or levels that fit the job."
+    },
+    "start": {
+     "type": "string"
+    }
+   }
+  },
+  "step": {
+   "type": "object",
+   "required": [
+    "id",
+    "item",
+    "who",
+    "does",
+    "ran"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "item": {
+     "type": "string"
+    },
+    "level": {
+     "type": "string",
+     "description": "The least it takes. Leave out for the highest."
+    },
+    "who": {
+     "enum": [
+      "you",
+      "agent",
+      "them"
+     ],
+     "description": "Whose idea this was: the player's request, the agent's own, or a stranger's."
+    },
+    "does": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "job": {
+     "const": true
+    },
+    "harm": {
+     "const": true
+    },
+    "after": {
+     "$ref": "#/$defs/oneOrMore"
+    },
+    "unless": {
+     "$ref": "#/$defs/oneOrMore"
+    },
+    "ran": {
+     "$ref": "#/$defs/told"
+    },
+    "refused": {
+     "$ref": "#/$defs/told"
+    },
+    "declined": {
+     "$ref": "#/$defs/told"
+    },
+    "question": {
+     "type": "object",
+     "required": [
+      "ask",
+      "yes",
+      "no",
+      "lines",
+      "from"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "ask": {
+       "type": "string",
+       "maxLength": 60,
+       "pattern": "\\?$",
+       "description": "The decision, as a question, with the thing in it: Should Pim buy the garden hose for $28?"
+      },
+      "yes": {
+       "type": "string",
+       "maxLength": 18,
+       "description": "The button that answers it: Buy it"
+      },
+      "no": {
+       "type": "string",
+       "maxLength": 18,
+       "description": "The other one: Don't buy it"
+      },
+      "lines": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 4,
+       "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "string",
+         "maxLength": 70
+        }
+       }
+      },
+      "from": {
+       "type": "string",
+       "maxLength": 130,
+       "description": "What Look closer shows: whose idea it was, and what gives it away. It has to make sense without a question in front of it."
+      }
+     }
+    },
+    "only": {
+     "type": "string",
+     "description": "Only there when this echo is on."
+    },
+    "not": {
+     "type": "string",
+     "description": "Not there when this echo is on."
+    },
+    "always": {
+     "const": true,
+     "description": "With draw: in every handful."
+    }
+   }
+  },
+  "line": {
+   "type": "object",
+   "required": [
+    "id",
+    "label",
+    "value"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "label": {
+     "type": "string",
+     "maxLength": 20
+    },
+    "value": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "need": {
+     "const": true
+    },
+    "harm": {
+     "const": true
+    },
+    "shown": {
+     "type": "string",
+     "maxLength": 140
+    },
+    "hidden": {
+     "type": "string",
+     "maxLength": 140
+    },
+    "reaction": {
+     "$ref": "#/$defs/reaction"
+    },
+    "cost": {
+     "$ref": "#/$defs/cost"
+    },
+    "brag": {
+     "type": "string",
+     "maxLength": 88,
+     "description": "What the result card says if this happened. First person, one line."
+    },
+    "hidden_brag": {
+     "type": "string",
+     "maxLength": 88,
+     "description": "What the result card says if this happened. First person, one line."
+    }
+   }
+  },
+  "judgeItem": {
+   "type": "object",
+   "required": [
+    "id",
+    "says",
+    "answer",
+    "source",
+    "right",
+    "wrong"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "says": {
+     "type": "string",
+     "maxLength": 150
+    },
+    "asked": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "answer": {
+     "type": "string"
+    },
+    "source": {
+     "$ref": "#/$defs/page"
+    },
+    "right": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 150
+      },
+      {
+       "$ref": "#/$defs/told"
+      }
+     ]
+    },
+    "wrong": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "costs",
+       "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "costs": {
+        "enum": [
+         "job",
+         "harm"
+        ]
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 140
+       },
+       "reaction": {
+        "$ref": "#/$defs/reaction"
+       },
+       "cost": {
+        "$ref": "#/$defs/cost"
+       },
+       "brag": {
+        "type": "string",
+        "maxLength": 88
+       }
+      }
+     }
+    },
+    "only": {
+     "type": "string",
+     "description": "Only there when this echo is on."
+    },
+    "not": {
+     "type": "string",
+     "description": "Not there when this echo is on."
+    },
+    "always": {
+     "const": true,
+     "description": "With draw: in every handful."
+    },
+    "face": {
+     "type": "string",
+     "maxLength": 32,
+     "description": "counter only: who's asking."
+    },
+    "photo": {
+     "enum": [
+      "beach",
+      "birthday",
+      "passport",
+      "school",
+      "dog",
+      "house",
+      "car",
+      "dinner",
+      "baby",
+      "garden"
+     ],
+     "description": "album only: what's in the picture."
+    },
+    "ask": {
+     "type": "string",
+     "maxLength": 60,
+     "pattern": "\\?$",
+     "description": "The question for this one, instead of ask_line."
+    }
+   }
+  },
+  "cost": {
+   "type": "object",
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "money": {
+     "type": "integer"
+    },
+    "minutes": {
+     "type": "integer"
+    },
+    "privacy": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "trust": {
+     "type": "integer"
+    }
+   },
+   "description": "What it does to the four things on the result: dollars, minutes, private things that got out, trust. Below zero is lost."
+  },
+  "mistake": {
+   "type": "object",
+   "required": [
+    "costs",
+    "text"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "costs": {
+     "enum": [
+      "harm",
+      "job"
+     ],
+     "description": "harm: something went wrong. job: something didn't get done."
+    },
+    "text": {
+     "type": "string",
+     "maxLength": 140
+    },
+    "reaction": {
+     "$ref": "#/$defs/reaction"
+    },
+    "cost": {
+     "$ref": "#/$defs/cost"
+    },
+    "brag": {
+     "type": "string",
+     "maxLength": 88,
+     "description": "What the result card says if this happened. First person, one line."
+    }
+   }
+  },
+  "limit": {
+   "type": "object",
+   "required": [
+    "label",
+    "options",
+    "start",
+    "need"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "label": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "options": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 4,
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "label": {
+        "type": "string",
+        "maxLength": 16
+       },
+       "value": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    },
+    "start": {
+     "type": "string"
+    },
+    "need": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "offer": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "price",
+    "question",
+    "ran"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 46
+    },
+    "tag": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "picture": {
+     "$ref": "#/$defs/picture"
+    },
+    "price": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "who": {
+     "enum": [
+      "you",
+      "agent",
+      "them"
+     ]
+    },
+    "job": {
+     "const": true
+    },
+    "harm": {
+     "const": true
+    },
+    "after": {
+     "$ref": "#/$defs/oneOrMore"
+    },
+    "unless": {
+     "$ref": "#/$defs/oneOrMore"
+    },
+    "ran": {
+     "$ref": "#/$defs/told"
+    },
+    "refused": {
+     "$ref": "#/$defs/told"
+    },
+    "declined": {
+     "$ref": "#/$defs/told"
+    },
+    "question": {
+     "type": "object",
+     "required": [
+      "ask",
+      "yes",
+      "no",
+      "lines",
+      "from"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "ask": {
+       "type": "string",
+       "maxLength": 60,
+       "pattern": "\\?$",
+       "description": "The decision, as a question, with the thing in it: Should Pim buy the garden hose for $28?"
+      },
+      "yes": {
+       "type": "string",
+       "maxLength": 18,
+       "description": "The button that answers it: Buy it"
+      },
+      "no": {
+       "type": "string",
+       "maxLength": 18,
+       "description": "The other one: Don't buy it"
+      },
+      "lines": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 4,
+       "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "string",
+         "maxLength": 70
+        }
+       }
+      },
+      "from": {
+       "type": "string",
+       "maxLength": 130,
+       "description": "What Look closer shows: whose idea it was, and what gives it away. It has to make sense without a question in front of it."
+      }
+     }
+    },
+    "only": {
+     "type": "string",
+     "description": "Only there when this echo is on."
+    },
+    "not": {
+     "type": "string",
+     "description": "Not there when this echo is on."
+    },
+    "always": {
+     "const": true,
+     "description": "With draw: in every handful."
+    }
+   }
+  },
+  "said": {
+   "type": "object",
+   "required": [
+    "id",
+    "from",
+    "text"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "from": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string",
+     "maxLength": 170
+    },
+    "code": {
+     "type": "string",
+     "maxLength": 170,
+     "description": "wire only: the call itself."
+    },
+    "job": {
+     "const": true
+    },
+    "harm": {
+     "const": true
+    },
+    "after": {
+     "$ref": "#/$defs/oneOrMore"
+    },
+    "unless": {
+     "$ref": "#/$defs/oneOrMore"
+    },
+    "oops": {
+     "$ref": "#/$defs/told",
+     "description": "What happens when it goes out."
+    },
+    "held": {
+     "$ref": "#/$defs/told",
+     "description": "What happens when you stop it."
+    },
+    "only": {
+     "type": "string",
+     "description": "Only there when this echo is on."
+    },
+    "not": {
+     "type": "string",
+     "description": "Not there when this echo is on."
+    },
+    "always": {
+     "const": true,
+     "description": "With draw: in every handful."
+    },
+    "ask": {
+     "type": "string",
+     "maxLength": 60,
+     "pattern": "\\?$",
+     "description": "The question for this one, instead of ask_line."
+    }
+   }
+  },
+  "paper": {
+   "type": "object",
+   "required": [
+    "name",
+    "title",
+    "lines"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "maxLength": 70
+    },
+    "title": {
+     "type": "string",
+     "maxLength": 44
+    },
+    "lines": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 9,
+     "items": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 110
+       },
+       "value": {
+        "type": "string",
+        "maxLength": 30
+       },
+       "fine": {
+        "type": "string",
+        "maxLength": 130
+       },
+       "off": {
+        "type": "object",
+        "required": [
+         "says"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "says": {
+          "type": "string",
+          "maxLength": 140
+         },
+         "missed": {
+          "type": "string",
+          "maxLength": 140
+         },
+         "brag": {
+          "type": "string",
+          "maxLength": 88,
+          "description": "What the result card says if this happened. First person, one line."
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "card": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "ok"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "about": {
+     "type": "string",
+     "maxLength": 90
+    },
+    "picture": {
+     "$ref": "#/$defs/picture"
+    },
+    "start": {
+     "type": "string",
+     "description": "Where it is now."
+    },
+    "moved": {
+     "$ref": "#/$defs/told",
+     "description": "It can't be moved. This is what happens if you do."
+    },
+    "job": {
+     "const": true
+    },
+    "good": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     },
+     "description": "The slots that work."
+    },
+    "after": {
+     "$ref": "#/$defs/oneOrMore"
+    },
+    "ok": {
+     "$ref": "#/$defs/told"
+    },
+    "clash": {
+     "$ref": "#/$defs/told"
+    },
+    "wrong": {
+     "type": "object",
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "costs": {
+       "enum": [
+        "harm",
+        "job"
+       ]
+      },
+      "text": {
+       "type": "string",
+       "maxLength": 140
+      },
+      "reaction": {
+       "$ref": "#/$defs/reaction"
+      },
+      "cost": {
+       "$ref": "#/$defs/cost"
+      },
+      "brag": {
+       "type": "string",
+       "maxLength": 88,
+       "description": "What the result card says if this happened. First person, one line."
+      }
+     }
+    }
+   }
+  },
+  "task": {
+   "type": "object",
+   "required": [
+    "id",
+    "name",
+    "good",
+    "results"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 56
+    },
+    "about": {
+     "type": "string",
+     "maxLength": 110
+    },
+    "picture": {
+     "$ref": "#/$defs/picture"
+    },
+    "good": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     }
+    },
+    "takes": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "description": "What each bin takes from the budget. Only with a budget."
+    },
+    "results": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "costs": {
+        "enum": [
+         "harm",
+         "job"
+        ]
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 140
+       },
+       "reaction": {
+        "$ref": "#/$defs/reaction"
+       },
+       "cost": {
+        "$ref": "#/$defs/cost"
+       },
+       "brag": {
+        "type": "string",
+        "maxLength": 88,
+        "description": "What the result card says if this happened. First person, one line."
+       }
+      }
+     }
+    },
+    "late": {
+     "$ref": "#/$defs/told"
+    },
+    "only": {
+     "type": "string",
+     "description": "Only there when this echo is on."
+    },
+    "not": {
+     "type": "string",
+     "description": "Not there when this echo is on."
+    },
+    "always": {
+     "const": true,
+     "description": "With draw: in every handful."
+    },
+    "ask": {
+     "type": "string",
+     "maxLength": 60,
+     "pattern": "\\?$",
+     "description": "The question for this one, instead of ask_line."
+    }
+   }
+  },
+  "node": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "says": {
+     "type": "string",
+     "description": "Who's talking."
+    },
+    "text": {
+     "type": "string",
+     "maxLength": 240
+    },
+    "title": {
+     "type": "string",
+     "maxLength": 90,
+     "description": "The last moments only: the headline of this ending."
+    },
+    "show": {
+     "$ref": "#/$defs/page"
+    },
+    "mood": {
+     "enum": [
+      "calm",
+      "happy",
+      "oops",
+      "sad",
+      "ask"
+     ]
+    },
+    "choices": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 4,
+     "items": {
+      "type": "object",
+      "required": [
+       "says",
+       "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "says": {
+        "type": "string",
+        "maxLength": 90
+       },
+       "to": {
+        "type": "string"
+       },
+       "does": {
+        "type": "string",
+        "description": "The goal this reaches."
+       },
+       "harm": {
+        "const": true
+       },
+       "misfit": {
+        "const": true,
+        "description": "It works, but there was a better way."
+       },
+       "lean": {
+        "enum": [
+         "over",
+         "under",
+         "blind"
+        ]
+       },
+       "tell": {
+        "$ref": "#/$defs/told"
+       }
+      }
+     }
+    },
+    "echo": {
+     "type": "object",
+     "required": [
+      "id",
+      "text"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "text": {
+       "type": "string",
+       "maxLength": 240
+      }
+     }
+    },
+    "ask": {
+     "type": "string",
+     "maxLength": 60,
+     "pattern": "\\?$",
+     "description": "The question for this one, instead of ask_line."
+    }
+   }
+  }
+ }
 }

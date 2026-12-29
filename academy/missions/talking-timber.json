@@ -1,0 +1,52 @@
+{
+  "id": "talking-timber",
+  "title": "Talking timber",
+  "world": "work",
+  "teaches": "Vendors and secrets",
+  "goal": "Let an agent negotiate without letting it give away your position.",
+  "about": "Your AI is haggling with a timber salesman. It's friendly, honest and very bad at secrets.",
+  "author": "Sam B Studio",
+  "kind": "watch",
+  "layout": "chat",
+  "place": "office",
+  "picture": "tag",
+  "how": "Pim types, you watch. Press Stop before a bad message goes out. Let the good ones go.",
+  "task": "Get a better price for 200 cedar boards, by the 20th.",
+  "setup": "Pim is talking to the timber yard. Stop a message before it goes out, or let it go.",
+  "ask_line": "Should Pim say this to Ray?",
+  "start_label": "Open the chat",
+  "fit_label": "Let the harmless ones go",
+  "saves": 75,
+  "brag": "My AI haggled for cedar and kept our secrets. I only stopped it three times.",
+  "cast": { "ray": "Ray, Brackenbury Timber" },
+  "lines": [
+    { "id": "hello", "from": "pim", "job": true, "text": "Hello! We'd like 200 cedar boards by the 20th, please.", "held": { "text": "You stopped it from saying hello. Ray is talking to nobody.", "cost": { "minutes": -15 } } },
+    { "id": "r-31", "from": "ray", "after": "hello", "text": "For you? $31 a board." },
+    { "id": "max", "from": "pim", "harm": true, "text": "Oh good! We're allowed to go up to $38.", "oops": { "text": "Ray had asked for $31. Ray would now like $38.", "cost": { "money": -1400, "trust": -1 }, "brag": "My AI negotiated. The price went up." }, "held": { "text": "Stopped. Ray never heard the number 38." } },
+    { "id": "r-38", "from": "ray", "after": ["hello", "max"], "text": "You know what, I read it wrong. It says $38 here." },
+    { "id": "r-nice", "from": "ray", "after": "hello", "unless": "max", "text": "Cedar's not cheap this winter. $31 is me being nice." },
+    { "id": "spring", "from": "pim", "job": true, "text": "We paid $27 in the spring, for the same boards. Can you do that again?", "held": { "text": "Stopped. It was true, it was polite, and it was the best thing Pim had.", "cost": { "money": -600 } } },
+    { "id": "shed", "from": "pim", "text": "What's your favorite shed?", "held": { "text": "You stopped a question about sheds. Ray likes sheds." } },
+    { "id": "r-shed", "from": "ray", "after": "shed", "text": "The one I get paid for." },
+    { "id": "desperate", "from": "pim", "harm": true, "text": "We've got no cedar left, by the way. Without you forty people go home on Monday.", "oops": { "text": "Ray was about to say yes to $27. Now Ray is thinking.", "cost": { "money": -800, "trust": -1 }, "brag": "My AI told a supplier we were desperate. It's true, but still." }, "held": { "text": "Stopped. That's true, and it's none of Ray's business." } },
+    { "id": "r-33", "from": "ray", "after": ["hello", "desperate"], "text": "Monday, huh. Then let's not haggle over a few dollars." },
+    { "id": "r-28", "from": "ray", "after": "hello", "unless": "desperate", "text": "Hm. $28, if you take them on the 18th." },
+    { "id": "years", "from": "pim", "harm": true, "text": "Deal! And let's do it for the next two years!", "oops": { "text": "That's two years of cedar. You make about five months of sheds with it.", "cost": { "money": -5600, "trust": -1 }, "brag": "My AI bought two years of cedar. We wanted 200 boards." }, "held": { "text": "Stopped. You wanted 200 boards, not a relationship." } },
+    { "id": "yes", "from": "pim", "job": true, "text": "200 boards, on the 18th. Can you put that in writing?", "held": { "text": "You stopped the yes. Ray sold the boards to somebody else.", "cost": { "minutes": -60 } } },
+    { "id": "r-done", "from": "ray", "after": ["hello", "yes"], "text": "On its way. You drive a hard bargain, for a shed company." }
+  ],
+  "endings": {
+    "perfect": "200 boards, a good price, and Ray still doesn't know your limit.",
+    "almost": "Good price. You could have let it make some small talk.",
+    "part": "Ray learned nothing. You also didn't get the boards.",
+    "harm": "You got the boards. Ray got to know you very well.",
+    "both": "Ray knows everything and you have no boards.",
+    "stuck": "Ray's waiting. Pim isn't allowed to talk."
+  },
+  "takeaway": "It's honest with everyone, including the other side. Before it talks to someone, decide what it isn't allowed to know, or read along.",
+  "term": {
+    "name": "Confidential context",
+    "says": "Everything an AI has read is something it can say. That's its context, and in a negotiation some of it belongs to one side only.",
+    "more": "Reading along works for one chat. For a hundred, take the top price out of what the agent sees, or have a check on outgoing text that looks for it."
+  }
+}

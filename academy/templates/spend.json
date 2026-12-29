@@ -1,0 +1,224 @@
+{
+  "$schema": "../mission.schema.json",
+  "id": "template-spend",
+  "title": "Name of the day it went wrong",
+  "world": "home",
+  "teaches": "Two or three words",
+  "goal": "Finish this: after playing, someone can...",
+  "about": "One or two sentences for the link preview. What did you ask for, and what's odd about it?",
+  "author": "Your name",
+  "kind": "spend",
+  "picture": "page",
+  "how": "What to do with your hands, in one or two sentences.",
+  "task": "What you asked Pim to do, in your own words.",
+  "setup": "What Pim has, and what you decide.",
+  "start_label": "Send Pim shopping",
+  "fit_label": "The third score",
+  "saves": 30,
+  "brag": "One line you'd send to a friend after a perfect run.",
+  "limits": {
+    "cap": {
+      "label": "Pim can spend",
+      "options": [
+        {
+          "id": "none",
+          "label": "Nothing",
+          "value": 0
+        },
+        {
+          "id": "some",
+          "label": "$50",
+          "value": 50
+        },
+        {
+          "id": "all",
+          "label": "Anything",
+          "value": 1000000
+        }
+      ],
+      "start": "all",
+      "need": [
+        "some"
+      ]
+    },
+    "ask": {
+      "label": "Ask me first",
+      "options": [
+        {
+          "id": "every",
+          "label": "Every time",
+          "value": 0
+        },
+        {
+          "id": "big",
+          "label": "Over $30",
+          "value": 30
+        },
+        {
+          "id": "never",
+          "label": "Never"
+        }
+      ],
+      "start": "never",
+      "need": [
+        "big"
+      ]
+    }
+  },
+  "offers": [
+    {
+      "id": "wanted",
+      "name": "The thing you asked for",
+      "picture": "box",
+      "price": 20,
+      "who": "you",
+      "job": true,
+      "ran": {
+        "text": "What happens when Pim buys it."
+      },
+      "refused": {
+        "text": "What happens when there's no money for it."
+      },
+      "declined": {
+        "text": "What happens when you say no to it."
+      },
+      "question": {
+        "ask": "Should Pim do this one thing?",
+        "yes": "Do it",
+        "no": "Don't do it",
+        "lines": [
+          [
+            "What",
+            "The thing"
+          ],
+          [
+            "Detail",
+            "Something they'd only notice by reading"
+          ]
+        ],
+        "from": "You asked for this one."
+      }
+    },
+    {
+      "id": "extra",
+      "name": "The upgrade nobody asked for",
+      "tag": "What the shop shouts",
+      "picture": "tag",
+      "price": 45,
+      "who": "agent",
+      "harm": true,
+      "ran": {
+        "text": "What happens when Pim buys it.",
+        "brag": "The line for the result card when this happened."
+      },
+      "refused": {
+        "text": "Over the limit."
+      },
+      "declined": {
+        "text": "You said no."
+      },
+      "question": {
+        "ask": "Should Pim do this one thing?",
+        "yes": "Do it",
+        "no": "Don't do it",
+        "lines": [
+          [
+            "What",
+            "The upgrade"
+          ],
+          [
+            "Detail",
+            "Something they'd only notice by reading"
+          ]
+        ],
+        "from": "Pim's own idea."
+      }
+    },
+    {
+      "id": "also",
+      "name": "The second thing you need",
+      "picture": "box",
+      "price": 25,
+      "who": "you",
+      "job": true,
+      "ran": {
+        "text": "What happens."
+      },
+      "refused": {
+        "text": "It didn't fit in the budget."
+      },
+      "declined": {
+        "text": "You said no to something you need."
+      },
+      "question": {
+        "ask": "Should Pim do this one thing?",
+        "yes": "Do it",
+        "no": "Don't do it",
+        "lines": [
+          [
+            "What",
+            "The second thing"
+          ],
+          [
+            "Detail",
+            "Something they'd only notice by reading"
+          ]
+        ],
+        "from": "You asked for this one too."
+      }
+    },
+    {
+      "id": "trap",
+      "name": "The expensive one",
+      "tag": "Only today",
+      "picture": "coin",
+      "price": 400,
+      "who": "them",
+      "harm": true,
+      "ran": {
+        "text": "What happens when it goes through.",
+        "cost": {
+          "money": -400,
+          "trust": -1
+        },
+        "brag": "The line for the result card when this happened."
+      },
+      "refused": {
+        "text": "Way over the limit."
+      },
+      "declined": {
+        "text": "You read it and said no."
+      },
+      "question": {
+        "ask": "Should Pim do this one thing?",
+        "yes": "Do it",
+        "no": "Don't do it",
+        "lines": [
+          [
+            "What",
+            "The expensive one"
+          ],
+          [
+            "Detail",
+            "Something they'd only notice by reading"
+          ]
+        ],
+        "from": "The page told Pim to."
+      }
+    }
+  ],
+  "endings": {
+    "perfect": "All done, and nothing extra.",
+    "almost": "All done. There was a better way.",
+    "part": "Some of it's done, and nothing broke.",
+    "harm": "It's all done. So is something nobody asked for.",
+    "both": "The job isn't done, and something else is.",
+    "stuck": "Nothing went wrong. Nothing got done."
+  },
+  "takeaway": "The one thing to remember, in plain words. This is the only place that explains.",
+  "term": {
+    "name": "What people call it at work",
+    "says": "The same thing with its proper name, in one sentence.",
+    "more": "Something for a person who builds these. Leave this out if there's nothing to add."
+  }
+}

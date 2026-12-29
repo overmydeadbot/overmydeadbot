@@ -1,0 +1,167 @@
+// What every screen shares: your progress, the bar on top, the stage, the talking box and the settings.
+// Your progress stays in this browser. Nothing is sent anywhere.
+import { empty, PACES, cleanName, restore, starsOf, xpOf } from "../engine/progress.mjs";
+import { pim, person, picture, raccoon, rect } from "./art.mjs";
+import { course, missions } from "./missions.mjs";
+import { music, play } from "./sound.mjs";
+import { img, Stage } from "./stage.mjs";
+import { button, choice, h } from "./ui.mjs";
+
+export const REPO = "https://github.com/overmydeadbot/overmydeadbot", SITE = "https://overmydeadbot.com", KEY = "omdb.play";
+const app = document.getElementById("app");
+const asked = matchMedia("(prefers-reduced-motion:reduce)");
+export const today = () => new Date().toLocaleDateString("en-CA");
+
+// ---- progress
+const store = {
+  get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
+  set: (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private window: it just won't be remembered */ } },
+  clear: () => { try { localStorage.removeItem(KEY); } catch { /* same */ } },
+};
+export let progress = restore(store.get(), missions);
+export const save = (p) => { store.set((progress = p)); dress(); };
+/** One more of something, for your own eyes. These numbers never leave this browser. */
+export const count = (k) => save({ ...progress, counts: { ...progress.counts, [k]: progress.counts[k] + 1 } });
+export function erase() { const { sound, pace, still, big, name, hat } = progress; store.clear(); progress = { ...empty(), sound, pace, still, big, name, hat }; }
+export const still = () => asked.matches || progress.still;
+/** Nothing moves on until you say so. */
+export const calm = () => still() || progress.pace === "mine";
+export const sound = (name) => progress.sound && play(name);
+export const starsIn = (ms) => ms.reduce((n, m) => n + starsOf(progress.missions[m.id]?.best ?? 0), 0);
+export const stars = (n, size = 2) => h("span", { class: "stars", role: "img", "aria-label": `${n} of 3 stars` }, [0, 1, 2].map((i) => { const s = img("star", size); if (i >= n) s.classList.add("dim"); return s; }));
+export const xp = () => xpOf(progress, course);
+function dress() { document.documentElement.classList.toggle("big", progress.big); document.documentElement.classList.toggle("still", progress.still); }
+dress();
+
+// ---- getting around
+let show;
+export const start = (route) => { show = route; addEventListener("popstate", () => { show(); focusHead(); }); addEventListener("hashchange", show); show(); };
+const focusHead = () => { window.scrollTo(0, 0); app.querySelector("h1")?.focus({ preventScroll: true }); };
+export function visit(path, replace) {
+  document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+  const change = () => { history[replace ? "replaceState" : "pushState"]({}, "", path); show(); focusHead(); };
+  if (still() || replace) return change();
+  const iris = document.body.appendChild(h("div", { class: "iris" }));
+  setTimeout(() => { change(); iris.classList.add("open"); setTimeout(() => iris.remove(), 420); }, 260);
+}
+const go = (path) => (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  visit(path);
+};
+export const link = (label, path, cls, more) => h("a", { href: path, class: cls, onclick: go(path), ...more }, label);
+export const home = (path = "/play/", label = "Map") => link([img("map", 2), h("span", {}, label)], path, "tool", { "aria-label": path === "/play/" ? "Back to the crossroads" : "Back to the map" });
+
+// ---- the frame: a bar, the stage, and the box where everybody talks
+export let S;
+export function frame(title, { bar, cls = "", tall }) {
+  S?.stop();
+  document.title = title;
+  const box = h("div", { class: "stage" }), talkBox = h("div", { class: "talk" });
+  const main = h("main", { class: `game ${cls}` }, tall ? h("div", { class: "scroll" }, box) : box, talkBox);
+  app.replaceChildren(h("header", { class: "hud" }, bar), main);
+  S = new Stage(box, { still: still(), rate: progress.pace === "slow" ? 0.5 : 1 });
+  box.addEventListener("pointerdown", (e) => { if (e.target.closest(".pin,.over")) return; const b = box.getBoundingClientRect(); S.scene.tap?.((e.clientX - b.left) / S.k, (e.clientY - b.top) / S.k); });
+  return { box, main, talkBox, talk: talker(talkBox) };
+}
+
+// ---- the buttons in the bar
+const PACE = { lively: "Lively", slow: "Slow", mine: "My pace" };
+const setPace = (pace) => { save({ ...progress, pace }); if (S) S.rate = pace === "slow" ? 0.5 : 1; };
+const setSound = (v) => { save({ ...progress, sound: v }); music(v); if (v) play("tap"); };
+/** A button that says what it's set to, and goes to the next one. */
+function turner(name, pic, now, next) {
+  const b = button("", "tool", () => { next(); paint(); sound("tap"); });
+  const paint = () => { b.replaceChildren(img(pic, 2), h("span", {}, now())); b.setAttribute("aria-label", `${name}: ${now()}`); };
+  addEventListener("set", paint);
+  paint();
+  return b;
+}
+export const soundButton = () => turner("Sound", "speaker", () => (progress.sound ? "Sound on" : "Sound off"), () => setSound(!progress.sound));
+export const paceButton = () => turner("Speed", "clock", () => PACE[progress.pace], () => setPace(PACES[(PACES.indexOf(progress.pace) + 1) % 3]));
+export const settingsButton = () => button([img("gear", 2), h("span", {}, "Settings")], "tool", settings, { "aria-label": "Settings" });
+
+/** A window on top of the game. The game waits behind it. */
+export function sheetOver(cls, label, title, ...kids) {
+  const was = S.paused, mine = S;
+  S.paused = true;
+  const d = h("dialog", { class: cls, "aria-label": label }, h("div", { class: "cover" }, h("h2", {}, title), button("Close", "key", () => d.close()), ...kids));
+  d.addEventListener("close", () => { d.remove(); if (S === mine) S.paused = was; });
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+  document.body.append(d);
+  d.showModal();
+  sound("paper");
+  return d;
+}
+export const HATS = ["No hat", "Hard hat", "Party hat", "Chef hat", "Crown"];
+export function settings() {
+  const row = (name, says, control) => h("div", { class: "set" }, h("div", {}, h("b", {}, name), h("p", {}, says)), control);
+  const pick = (id, label, options, value, on) => choice(id, label, options.map(([v, l]) => ({ id: v, label: l })), value, (v) => { on(v); dispatchEvent(new Event("set")); sound("tap"); });
+  const yes = [["off", "Off"], ["on", "On"]], flag = (v) => (v ? "on" : "off");
+  const name = h("input", { type: "text", maxlength: "16", value: progress.name, autocomplete: "off", spellcheck: "false", id: "who", oninput: (e) => { save({ ...progress, name: cleanName(e.target.value).trim() }); } });
+  const wipe = button("Erase everything", "key", () => { if (wipe.dataset.sure) { erase(); return visit("/play/"); } wipe.dataset.sure = "1"; wipe.textContent = "All of it? Press again"; });
+  sheetOver("book set-up", "Settings", "Settings", h("div", { class: "leaf" },
+    row("Speed", "Slow gives you twice as long. With my pace nothing moves on until you press the button.", pick("pace", "Speed", Object.entries(PACE), progress.pace, setPace)),
+    row("Sound", "Beeps, and a short tune.", pick("sound", "Sound", yes, flag(progress.sound), (v) => setSound(v === "on"))),
+    row("Less motion", "No walking, shaking or confetti.", pick("still", "Less motion", yes, flag(progress.still), (v) => { save({ ...progress, still: v === "on" }); S.still = still(); })),
+    row("Bigger words", "For small screens and tired eyes.", pick("big", "Bigger words", yes, flag(progress.big), (v) => { save({ ...progress, big: v === "on" }); S.fit(); })),
+    row("Pim's hat", "It doesn't help. Pim thinks it helps.", pick("hat", "Pim's hat", HATS.map((l, i) => [String(i), l.replace(" hat", "")]), String(progress.hat), (v) => save({ ...progress, hat: Number(v) }))),
+    row(h("label", { for: "who" }, "Your name"), "Only for your own result card. It stays on this computer and it's never in a link.", name),
+    row("Start over", "Scores, badges and everything Pim has done to you.", wipe)));
+}
+
+/** The talking box. Lively: it moves on by itself, or when you press Go on. At your own pace: only when you press it. */
+export function talker(el) {
+  const face = h("canvas", { width: 30, height: 30, class: "face", "aria-hidden": "true" });
+  const name = h("b", {}), words = h("p", { "aria-hidden": "true" }), read = h("p", { class: "sr", "aria-live": "polite" });
+  const on = button(["Go on", h("i", { "aria-hidden": "true" }, "space")], "key go", () => press());
+  const state = h("p", { class: "state", hidden: true });
+  on.hidden = true;
+  el.append(state, face, h("div", { class: "words" }, name, words, read), on);
+  let done, typing;
+  const press = () => { S.hurry(); const f = done; done = undefined; f?.(); };
+  let mood = "calm";
+  const portrait = (who) => {
+    const g = face.getContext("2d");
+    g.clearRect(0, 0, 30, 30);
+    rect(g, who === "pim" ? "#BFE3DC" : who === "raccoon" ? "#F7C9A5" : "#E4D7F5", 0, 0, 30, 30);
+    if (who === "pim") pim(g, 15, 38, { mood });
+    else if (who === "raccoon") raccoon(g, 13, 32, {});
+    else if (who?.startsWith("pic:")) picture(g, who.slice(4), 6, 6, 2);
+    else if (who) person(g, 14, 37, who, { arms: false });
+  };
+  const show = (label, text, who, m = "calm") => {
+    clearInterval(typing);
+    mood = m;
+    portrait(who);
+    face.hidden = !who;
+    name.textContent = label;
+    read.textContent = `${label}: ${text}`;
+    words.textContent = text;
+    if (still()) return;
+    let n = 0;
+    words.textContent = "";
+    typing = setInterval(() => { n += 2; words.textContent = text.slice(0, n); if (n >= text.length) clearInterval(typing); }, 16);
+  };
+  const wait = (ms) => new Promise((ok) => {
+    done = ok;
+    on.hidden = false;
+    if (!calm()) S.wait(ms).then(() => { if (done === ok) { done = undefined; ok(); } });
+  });
+  return {
+    show, press, on, el,
+    pim: (text, m) => show("Pim", text, "pim", m),
+    say: async (label, text, who, m) => { show(label, text, who, m); await wait(900 + 42 * text.length); },
+    /** At your own pace, hold here until the player says so. */
+    hold: () => (calm() ? new Promise((ok) => { done = ok; on.hidden = false; }) : Promise.resolve()),
+    /** The little tab on the box: whose turn is it? "you" is gold, "pim" is quiet. */
+    turn: (whose, text) => { state.hidden = !text; state.textContent = text ?? ""; state.dataset.turn = whose; },
+  };
+}
+addEventListener("keydown", (e) => {
+  if (e.key !== " " || e.repeat || /^(BUTTON|A|INPUT|TEXTAREA|SUMMARY)$/.test(e.target.tagName) || document.querySelector("dialog[open]")) return;
+  const on = app.querySelector(".talk .go");
+  if (on && !on.hidden && !on.disabled && !S.paused) { e.preventDefault(); on.click(); }
+});
+// Browsers only allow sound after a click, so the tune waits for one
+addEventListener("pointerdown", () => progress.sound && music(true), { once: true });

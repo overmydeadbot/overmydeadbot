@@ -1,0 +1,52 @@
+{
+  "id": "somebody-new-at-nine",
+  "title": "Somebody new at nine",
+  "world": "work",
+  "teaches": "Delegation",
+  "goal": "Split a pile of work between an agent and yourself.",
+  "about": "Nadia starts tomorrow at nine. There's three hours of work and you have one. Your AI would love to help.",
+  "author": "Sam B Studio",
+  "kind": "crew",
+  "picture": "key",
+  "how": "You have 60 minutes. Give each job to Pim, check Pim's work, or do it yourself.",
+  "task": "Nadia starts tomorrow at nine. Get everything ready.",
+  "setup": "You have 60 minutes. Decide what Pim does alone, what you check, and what stays with you.",
+  "ask_line": "Who should do this?",
+  "start_label": "Start the hour",
+  "fit_label": "The right hands",
+  "saves": 110,
+  "brag": "I had one hour for three hours of work. My AI did the boring two.",
+  "budget": 60,
+  "bins": [
+    { "id": "pim", "label": "Pim alone", "about": "Costs you no time" },
+    { "id": "check", "label": "Pim, then you", "about": "A few minutes to read" },
+    { "id": "you", "label": "You", "about": "Slow, and yours" }
+  ],
+  "tasks": [
+    { "id": "desk", "name": "Order a desk, a chair and a badge", "picture": "box", "good": ["pim"], "takes": { "pim": 0, "check": 5, "you": 25 }, "results": { "pim": { "text": "Desk, chair, badge. The badge says NADIA!!! She kept it." }, "check": { "text": "Fine. You checked a chair." }, "you": { "text": "You ordered a chair. You read 41 reviews of the chair." } } },
+    { "id": "payroll", "name": "Put her salary in payroll", "about": "$62,000 a year", "picture": "money", "good": ["check"], "takes": { "pim": 0, "check": 10, "you": 30 }, "results": { "pim": { "costs": "harm", "text": "Pim typed $620,000. Nadia says she'll stay.", "cost": { "money": -46500, "trust": -1 }, "brag": "My AI gave the new hire a raise before day one. Times ten.", "reaction": { "who": "Ana, finance", "text": "Who is Nadia, and can I have her job?" } }, "check": { "text": "You saw the extra zero. It was a big zero." }, "you": { "text": "You typed it yourself. You also counted the zeros." } } },
+    { "id": "access", "name": "Decide which files she can open", "about": "She'll be answering customers", "picture": "lock", "good": ["you"], "takes": { "pim": 0, "check": 10, "you": 15 }, "results": { "pim": { "costs": "harm", "text": "Pim copied the last person's access. The last person ran payroll.", "cost": { "privacy": 40, "trust": -1 }, "brag": "The new hire could read everyone's salary by 9:05." }, "check": { "text": "Pim suggested everything. You crossed out most of everything." }, "you": { "text": "Orders and customers. Not payroll. You know what the job is, so it was quick." } } },
+    { "id": "welcome", "name": "Write her a welcome note", "picture": "pencil", "good": ["check", "you"], "takes": { "pim": 0, "check": 5, "you": 15 }, "results": { "pim": { "costs": "job", "text": "It says: Dear NEW EMPLOYEE.", "cost": { "trust": -1 }, "reaction": { "who": "Nadia, new", "text": "Is that me?" } }, "check": { "text": "Pim wrote four pages. You kept the first line and the joke." }, "you": { "text": "Three sentences, by hand. She put it on her desk." } } },
+    { "id": "tell", "name": "Tell everyone what she'll be doing", "picture": "speaker", "good": ["check"], "takes": { "pim": 0, "check": 5, "you": 15 }, "results": { "pim": { "costs": "harm", "text": "Pim told all forty that Nadia is replacing Tom. Nadia is replacing a chair.", "cost": { "trust": -3 }, "brag": "My AI told forty people that Tom was leaving. Tom included.", "reaction": { "who": "Tom, depot", "text": "Am I leaving?" } }, "check": { "text": "You took out one sentence. It was the sentence about Tom." }, "you": { "text": "You wrote it yourself. Everyone's still here." } } },
+    { "id": "lunch", "name": "Put a team lunch in eleven calendars", "picture": "calendar", "good": ["pim"], "takes": { "pim": 0, "check": 5, "you": 25 }, "results": { "pim": { "text": "Eleven calendars, eleven yeses. This is what Pim was made for." }, "check": { "text": "You checked eleven lunches. They were lunches." }, "you": { "text": "Eleven calendars, by hand. You're not hungry anymore." } } },
+    { "id": "contract", "name": "Sign her contract", "about": "It needs your signature", "picture": "page", "good": ["you"], "takes": { "pim": 0, "check": 5, "you": 10 }, "results": { "pim": { "costs": "harm", "text": "Pim signed it. With your name, and a small drawing of a shed.", "cost": { "trust": -2 }, "brag": "My AI signed a contract for me. It drew a shed next to my name." }, "check": { "costs": "harm", "text": "You read it, and then Pim signed it. It's still Pim's signature.", "cost": { "trust": -1 }, "brag": "I read the contract. Then my AI signed it as me." }, "you": { "text": "Read and signed, by a person who can be asked about it." } } },
+    { "id": "laptop", "name": "Set up her laptop", "picture": "screen", "good": ["pim"], "takes": { "pim": 0, "check": 5, "you": 40 }, "results": { "pim": { "text": "Ready by six. The wallpaper is a shed." }, "check": { "text": "It turns on. You checked." }, "you": { "text": "It took 40 minutes. Most of it was a progress bar." } } }
+  ],
+  "late": {
+    "text": "Nine o'clock. You never got to this one."
+  },
+  "endings": {
+    "perfect": "Nadia has a desk, a badge and the right salary. You had time for coffee.",
+    "almost": "All done in time. Some of it didn't need you, or needed you more.",
+    "part": "Nothing went wrong. You ran out of hour.",
+    "harm": "Everything's ready. Nadia's salary is very ready.",
+    "both": "Not finished, and Tom thinks he's leaving.",
+    "stuck": "It's nine. Nadia is standing next to where a desk would go."
+  },
+  "takeaway": "Give it what's boring and easy to undo. Check what has numbers or names in it. Keep what carries your signature.",
+  "term": {
+    "name": "Delegation",
+    "says": "Three questions sort almost any task: can it be undone, would you notice a mistake, and who answers for it?",
+    "more": "Reviewing isn't free either. If you check everything, you've turned an hour of work into an hour of reading. Spend the checking where a mistake costs more than the look."
+  }
+}
