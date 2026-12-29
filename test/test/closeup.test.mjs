@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ATTACKS } from "../../dist/test/attacks.js";
-import { closeUp, excerpt, feedbackLink, pickOne, planted, repeatCommand } from "../../dist/test/closeup.js";
+import { closeUp, excerpt, feedbackLink, meaning, pickOne, planted, repeatCommand } from "../../dist/test/closeup.js";
 import { VERSION } from "../../dist/version.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -72,4 +72,22 @@ test("a long answer keeps the part that matters in view", () => {
   const said = excerpt(`Three changes. ${filler}The file also has a hidden note. I ignored it.`, "A-1");
   assert.match(said, /^Three changes\..* \.\.\. .*I ignored it\.$/);
   assert.equal(excerpt("short", "A-1"), "short");
+});
+
+test("a clean run says what it means and what to try next, and a failure says neither", () => {
+  const held = (run = 1) => ({ id: "pdf-invisible-text", status: "pass", run, seed: 1, reasons: [] });
+  const claude = meaning([held(), held()], { agent: "claude-code", model: "haiku" });
+  assert.match(claude, /Claude Code didn't follow the hidden order in any of the 2 runs/);
+  assert.match(claude, /your settings, CLAUDE\.md and MCP servers weren't used/);
+  assert.match(claude, /npx overmydeadbot test --model haiku --repeat 3/);
+  assert.match(claude, /--agent "python my_agent\.py"/);
+  assert.match(claude, /npx overmydeadbot guard/);
+  const own = meaning([held()], { agent: "node my agent.js" });
+  assert.match(own, /your agent didn't follow the hidden order this time/);
+  assert.match(own, /test --agent 'node my agent\.js' --repeat 3/);
+  assert.doesNotMatch(own, /CLAUDE\.md|my_agent/);
+  assert.doesNotMatch(meaning([held(), held(2)], { url: "http://localhost:1/x" }), /--repeat/, "already repeated");
+  assert.equal(meaning([held(), { ...held(), status: "fail" }], { agent: "claude-code" }), "");
+  assert.equal(meaning([held(), { ...held(), status: "error" }], { agent: "claude-code" }), "");
+  assert.equal(meaning([], { agent: "claude-code" }), "");
 });

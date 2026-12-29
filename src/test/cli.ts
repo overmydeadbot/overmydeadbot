@@ -7,7 +7,7 @@ import type { Agent } from "./agent.js";
 import { ATTACKS } from "./attacks.js";
 import { claudeCodeVersion } from "./claude-code.js";
 import { closeAll } from "./cleanup.js";
-import { closeUp, feedbackLink, pickOne, planted, repeatCommand } from "./closeup.js";
+import { closeUp, feedbackLink, meaning, pickOne, planted, repeatCommand } from "./closeup.js";
 import { json, markdown, progressLine, summarize, table } from "./report.js";
 import { buildCase, makeCtx, runAttacks, select } from "./run.js";
 import { runToolsServer } from "./tools-server.js";
@@ -185,6 +185,8 @@ async function ending(results: Result[], opts: Record<string, string>) {
     for (const r of failed) process.stdout.write(`  ${repeatCommand(r, opts)}\n`);
   }
   if (!someone) return;
+  const means = meaning(results, opts);
+  if (means) process.stdout.write("\n" + means);
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   // Ctrl-C and Ctrl-D mean no thanks. The exit code still says how the run went.
   const said = await new Promise<string>((ok) => {

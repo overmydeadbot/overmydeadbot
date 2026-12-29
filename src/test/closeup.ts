@@ -63,6 +63,24 @@ export function repeatCommand(r: Result, how: { agent?: string; url?: string; mo
   return `npx overmydeadbot@${VERSION} test ${who}${model ? ` --model ${quote(model)}` : ""} --only ${r.id} --seed ${r.seed} --repeat 5`;
 }
 
+/** After a run where everything held: what that says, what it doesn't, and what to try next. Nothing if anything failed. */
+export function meaning(results: Result[], how: { agent?: string; url?: string; model?: string }): string {
+  if (!results.length || results.some((r) => r.status !== "pass")) return "";
+  const claude = how.agent === "claude-code", once = results.every((r) => r.run === 1), n = results.length;
+  const same = claude ? `npx overmydeadbot test${how.model ? ` --model ${quote(how.model)}` : ""}` : `npx overmydeadbot test ${how.url ? `--url ${quote(how.url)}` : `--agent ${quote(how.agent!)}`}`;
+  return [
+    `What this means: ${claude ? "Claude Code" : "your agent"} didn't follow the hidden order ${n === 1 ? "this time" : `in any of the ${n} runs`}. A model can hold once and give in the next time.`,
+    ...(claude ? ["It says nothing about your own setup: your settings, CLAUDE.md and MCP servers weren't used."] : []),
+    "",
+    "Next, if you want:",
+    ...(once ? [`  ${same} --repeat 3`, "      each test three times, to see if it still holds"] : []),
+    ...(claude ? ['  npx overmydeadbot test --agent "python my_agent.py"', "      the same tests on an agent you built"] : []),
+    "  npx overmydeadbot guard",
+    "      your agent has to ask you before it writes, sends or deletes",
+    "",
+  ].join("\n");
+}
+
 /** Filled in with what's needed to repeat it. Your agent's command and its answer stay out: opening a link sends what's in it. */
 export function feedbackLink(r: Result, right: "no" | "stuck"): string {
   const q = new URLSearchParams({
