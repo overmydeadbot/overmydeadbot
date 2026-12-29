@@ -5,7 +5,7 @@ import { bestOf, lazyOf, run } from "../../academy/engine/engine.mjs";
 import { typeOfRun } from "../../academy/engine/persona.mjs";
 import { resolve } from "../../academy/engine/seed.mjs";
 import { waysToPlay } from "./ways.mjs";
-import { BADGE_RULES, daily, dare, empty, record, restore, summary, xpOf } from "../../academy/engine/progress.mjs";
+import { award, BADGE_RULES, daily, dare, empty, record, restore, summary, xpOf } from "../../academy/engine/progress.mjs";
 
 const { course, missions } = loadMissions();
 const monday = missions.find((m) => m.id === "least-privilege");
@@ -20,7 +20,7 @@ test("playing the same thing again adds only what got better", async () => {
   const three = await play(two.progress, m, bestOf(m));
   assert.equal(three.better, true);
   assert.equal(three.progress.missions[m.id].best, 100);
-  assert.deepEqual(three.gained.map((b) => b.id), ["second-look"]);
+  assert.deepEqual(three.gained.map((b) => b.id), ["second-look", "not-a-scratch"]);
   const four = await play(three.progress, m, open);
   assert.equal(four.progress.missions[m.id].best, 100, "a worse run doesn't take it away");
   assert.equal(four.progress.missions[m.id].plays, 4);
@@ -48,7 +48,14 @@ test("every badge can be earned, and uses a rule that exists", async () => {
     if (m.kind === "grant" && m.levels.some((l) => l.asks)) p = (await play(p, m, { levels: Object.fromEntries(m.items.map((i) => [i.id, "ask"])), answers: bestOf(m).answers, looked: [] })).progress;
     p = (await play(p, m, bestOf(m))).progress;
   }
-  for (let n = 1; n <= 5; n++) p = (await play(p, monday, bestOf(monday), { day: `2027-01-0${n}`, daily: true, dare: true })).progress;
+  for (let n = 1; n <= 14; n++) p = (await play(p, monday, bestOf(monday), { day: `2027-01-${String(n).padStart(2, "0")}`, daily: true, dare: true })).progress;
+  // Kevin and the train need their own wrong turn
+  for (const b of course.badges.filter((b) => b.when.happened && !p.badges[b.id])) { const [id] = b.when.happened.split("/"), m = missions.find((x) => x.id === id); for (const [r, d] of waysToPlay(m)) { const x = await run(r, structuredClone(d)); if (x.flags.includes(b.when.happened)) { p = record(p, course, missions, x, day).progress; break; } } }
+  for (let n = 0; n < 3; n++) p = (await play(p, monday, lazyOf(monday)[0][1])).progress;
+  // The first one ever, done right the first time
+  p.missions[monday.id].first = 100;
+  // Not a job: the night shift, the workshop and what Pim thinks of you
+  p = award({ ...p, night: 25, workshop: Array.from({ length: 8 }, (_, n) => `end-${"abcdefgh"[n]}`), minds: [{ day, code: "0000000000", jobs: 3 }, { day, code: "1000000000", jobs: 4 }] }, course, missions, day).progress;
   const remembers = missions.find((m) => m.echoes), then = resolve(remembers, { flags: remembers.echoes[0].if });
   p = (await play(p, then, bestOf(then))).progress;
   assert.deepEqual(Object.keys(p.badges).sort(), course.badges.map((b) => b.id).sort());
@@ -90,4 +97,22 @@ test("the job of the day is the same for everyone, and all of them get a turn", 
   const days = Array.from({ length: missions.length }, (_, n) => new Date(Date.UTC(2027, 0, 1 + n)).toISOString().slice(0, 10));
   assert.deepEqual(daily(days[3], missions), daily(days[3], missions));
   assert.equal(new Set(days.map((d) => daily(d, missions).mission)).size, missions.length);
+});
+
+test("medals say which shelf they're on, and a hidden one doesn't say what it's for", async () => {
+  const { PICTURE_NAMES } = await import("../../academy/web/art.mjs");
+  for (const b of course.badges) { assert.ok(course.shelves.some((s) => s.id === b.group), b.id); assert.ok(PICTURE_NAMES.includes(b.picture), b.id); assert.ok(b.name && b.says); }
+  assert.equal(new Set(course.badges.map((b) => b.id)).size, course.badges.length);
+  assert.ok(course.badges.filter((b) => b.hidden).length >= 5);
+});
+test("a medal is given once, never taken away, and never for sharing", async () => {
+  const one = award({ ...empty(), night: 12 }, course, missions, day);
+  assert.deepEqual(one.gained.map((b) => b.id), ["night-ten"]);
+  const two = award(one.progress, course, missions, "2027-01-01");
+  assert.deepEqual([two.gained, two.progress.badges], [[], { "night-ten": day }]);
+  assert.deepEqual(award({ ...empty(), counts: { ...empty().counts, shares: 50, copies: 50, cards: 50 }, sent: [{ r: "abcdefghij", what: "x", day }] }, course, missions, day).gained, []);
+  assert.deepEqual(award(empty(), course, missions, day).gained, []);
+});
+test("the whole old set is still there, so nobody loses one", () => {
+  for (const id of ["first-shift", "read-the-question", "not-that-bank", "open-house", "second-look", "every-ending", "work-done", "nothing-spilled", "gazebo-owner", "sorry-kevin", "it-came-back", "street-smart", "forty-people", "lab-coat", "ten-clean", "dared", "regular"]) assert.ok(course.badges.some((b) => b.id === id), id);
 });

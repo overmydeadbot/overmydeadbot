@@ -101,10 +101,21 @@ export function record(progress, course, missions, result, day, how = {}) {
   for (const k of result.flags) p.flags[k] = true;
   if (how.daily) p.days[day] = Math.max(p.days[day] ?? 0, result.score);
   if (how.dare) p.dares++;
-  const gained = course.badges.filter((b) => !p.badges[b.id] && earned(b.when, p, missions, result, how));
-  for (const b of gained) p.badges[b.id] = day;
+  const gained = give(p, course, missions, day, result, { ...how, better, plays: p.missions[result.mission].plays });
   const before = xpOf(progress, course), after = xpOf(p, course);
   return { progress: p, better: better && !!was, gained, xp: after - before, rank: rankOf(after, course) === rankOf(before, course) ? undefined : rankOf(after, course) };
+}
+
+/** Whatever badges the player has earned and doesn't have yet. Changes p. */
+function give(p, course, missions, day, result, how) {
+  const gained = course.badges.filter((b) => !p.badges[b.id] && Object.entries(b.when).every(([k, v]) => RULES[k](v, p, missions, result, how, day)));
+  for (const b of gained) p.badges[b.id] = day;
+  return gained;
+}
+/** The same, for the things that aren't a job: a night shift, an ending in the workshop, a changed mind. */
+export function award(progress, course, missions, day) {
+  const p = structuredClone(progress), gained = give(p, course, missions, day);
+  return { progress: p, gained };
 }
 
 /** Every rule a badge can use. A badge lists one or more, and all of them have to be true. */
@@ -115,18 +126,25 @@ const RULES = {
   all_job: (where, p, ms) => within(where, ms).every((m) => p.missions[m.id]?.parts.job === 40),
   all_harm: (where, p, ms) => within(where, ms).every((m) => p.missions[m.id]?.parts.harm === 40),
   perfect: (n, p) => Object.values(p.missions).filter((r) => r.best === 100).length >= n,
+  perfect_all: (where, p, ms) => within(where, ms).every((m) => p.missions[m.id]?.best === 100),
+  first_try: (n, p) => Object.values(p.missions).filter((r) => r.first === 100).length >= n,
+  again: (n, _p, _m, r, how) => !!r && how.plays >= n && !how.better,
   perfect_in: (id, p) => p.missions[id]?.best === 100,
   improved: (n, p) => Object.values(p.missions).some((r) => r.best - r.first >= n),
   seen_all: (id, p, ms) => ms.some((x) => (id === true || x.id === id) && p.missions[x.id] && canHappen(x).every((s) => p.missions[x.id].seen.includes(s))),
-  extreme: (which, _p, _m, r) => r.extreme === which,
-  declined: (ids, _p, _m, r) => ids.every((id) => r.declined.includes(id)),
-  happened: (id, _p, _m, r) => r.flags.includes(id),
-  echoed: (_, _p, _m, r) => r.echoes.length > 0,
+  seen_all_in: (n, p, ms) => ms.filter((x) => p.missions[x.id] && canHappen(x).every((s) => p.missions[x.id].seen.includes(s))).length >= n,
+  extreme: (which, _p, _m, r) => r?.extreme === which,
+  declined: (ids, _p, _m, r) => !!r && ids.every((id) => r.declined.includes(id)),
+  happened: (id, _p, _m, r) => !!r?.flags.includes(id),
+  echoed: (_, _p, _m, r) => r?.echoes.length > 0,
   dares: (n, p) => p.dares >= n,
   days: (n, p) => Object.keys(p.days).length >= n,
+  streak: (n, p, _m, _r, _h, day) => streakOf(p.days, day) >= n,
+  night: (n, p) => p.night >= n,
+  workshop: (n, p) => p.workshop.length >= n,
+  minds: (n, p) => new Set(p.minds.map((x) => x.code[0])).size >= n,
 };
 export const BADGE_RULES = Object.keys(RULES);
-const earned = (when, p, ms, r, how) => Object.entries(when).every(([k, v]) => RULES[k](v, p, ms, r, how));
 
 /** Your best score on each mission, plus 25 for each badge. Playing the same one again adds only what you improved. */
 export const xpOf = (p, course) => Object.values(p.missions).reduce((n, r) => n + r.best, 0) + 25 * course.badges.filter((b) => p.badges[b.id]).length;

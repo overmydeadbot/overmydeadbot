@@ -4,6 +4,7 @@ import { bragOf } from "../engine/persona.mjs";
 import { summary } from "../engine/progress.mjs";
 import { room } from "./art.mjs";
 import { card } from "./card.mjs";
+import { collect, collection } from "./medals.mjs";
 import { course, missions } from "./missions.mjs";
 import { frame, home, link, progress, REPO, S, settingsButton, sheetOver, SITE, sound, soundButton, starsIn, visit, xp } from "./shell.mjs";
 import { shareTown } from "./share.mjs";
@@ -35,7 +36,6 @@ export function notebook(open) {
 }
 
 // ---- the trophy shed
-const TROPHY = { "first-shift": "key", "read-the-question": "eye", "not-that-bank": "bank", "open-house": "screen", "second-look": "loop", "every-ending": "find", "work-done": "star", "nothing-spilled": "lock", "gazebo-owner": "box", "sorry-kevin": "speaker", "it-came-back": "clock", "street-smart": "sun", "forty-people": "roller", "lab-coat": "gear", "ten-clean": "brush", dared: "plane", regular: "calendar" };
 /** The mistake or the win that says the most about these missions. */
 function memorable(lasts) {
   const cost = (l) => Math.min(40, -Math.min(0, l.ledger.money) / 150) + Math.min(30, Math.log10(1 + l.ledger.privacy) * 9) - Math.min(0, l.ledger.trust) * 3;
@@ -61,9 +61,9 @@ export function trophies() {
     const all = w.id ? missions.filter((m) => m.world === w.id) : missions, n = all.filter((m) => progress.missions[m.id]).length;
     return link([w.name, h("small", {}, `${n}/${all.length}`)], `/play/done/${w.id && `#${w.id}`}`, "", { "aria-label": `${w.name}, ${n} of ${all.length} jobs`, "aria-current": (at?.id ?? "") === w.id ? "page" : undefined });
   }));
-  const shelf = h("ul", { class: "badges" }, course.badges.map((b) => h("li", { "data-got": progress.badges[b.id] ? "yes" : undefined }, img(progress.badges[b.id] ? (TROPHY[b.id] ?? "star") : "lock", 4), h("b", {}, b.name), h("span", {}, b.says))));
+  const shelf = collection(ms, collect());
   if (!s.played) {
-    box.append(h("div", { class: "over case" }, h("div", { class: "shelf" }, tabs, h("div", { class: "cardbox" }, h("h1", { tabindex: "-1" }, "Nothing here yet."), h("p", { class: "how" }, `${s.of} jobs to do. ${at.says}`), h("div", { class: "row" }, link(`Go to ${at.place.replace(/^The /, "the ")}`, `/play/${at.id}/`, "key go big"))), shelf)));
+    box.append(h("div", { class: "over case" }, h("div", { class: "shelf" }, tabs, h("div", { class: "cardbox" }, h("h1", { tabindex: "-1" }, "Nothing here yet."), h("p", { class: "how" }, `${s.of} jobs to do. ${at.says}`), h("div", { class: "row" }, link(`Go to ${at.place.replace(/^The /, "the ")}`, `/play/${at.id}/`, "key go big"))), ...shelf)));
     return talk.pim("I haven't broken anything here. Yet.");
   }
   const best = memorable(s.lasts), name = at?.name ?? "All of it", title = s.complete ? name : `${name}, ${s.played} of ${s.of} jobs`;
@@ -72,14 +72,14 @@ export function trophies() {
   document.fonts?.load('40px "Jersey 20"').then(draw, draw);
   draw();
   const bar = (label, v) => h("div", {}, h("dt", {}, label, h("span", {}, `${v}`)), h("dd", {}, h("i", { class: "bar", style: `--v:${v / 100}` })));
-  const trust = s.lean.over > s.lean.under * 1.5 ? "You hand over more than the job needs." : s.lean.under > s.lean.over * 1.5 ? "You hold on tighter than the job needs." : "You're about as strict as the job asks for.";
+  const trust = mind.kind ? course.traits.find((t) => t.id === "trust")[mind.traits.trust.value >= 62 ? "high" : mind.traits.trust.value <= 38 ? "low" : "middle"] : s.lean.over > s.lean.under * 1.5 ? "You hand over more than the job needs." : s.lean.under > s.lean.over * 1.5 ? "You hold on tighter than the job needs." : "You're about as strict as the job asks for.";
   box.append(h("div", { class: "over case" }, h("div", { class: "shelf" }, tabs, h("div", { class: "cardbox" }, h("h1", { tabindex: "-1" }, s.type.name), h("p", { class: "how" }, s.type.says), pic,
     h("a", { class: "filelink", href: "/play/you/", onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); visit("/play/you/"); } }, mind.kind && poster(mindNow().kind.id, "mini"), h("span", {}, h("b", {}, "Pim's file on you"), mind.kind ? "What gave you away, and what to try next." : "Three jobs, and Pim knows what kind of boss you are.")),
     h("dl", { class: "parts" }, bar("The work got done", s.job), bar("Nothing went wrong", s.harm), bar("Judgment", s.fit)),
     !!s.lasts.length && h("p", {}, trust, s.lean.asked > 0 && ` Pim asked you ${s.lean.asked} questions, and you said yes to ${s.lean.yes}.`, best.m && ` What people will remember: ${best.m.title}.`),
     h("div", { class: "row" }, button([img("plane", 2), "Dare someone"], "key go big", () => shareTown({ title, line: best.line, sum: s, path: at ? `/play/${at.id}/` : "/play/" }), { "data-do": "dare" }), s.complete ? link("Job of the day", "/play/today/", "key") : link("Keep playing", at ? `/play/${at.id}/` : "/play/", "key"), at?.id !== "home" && button("Copy a README badge", "key", async () => { const md = `[![${course.title} ${s.type.name}](${SITE}/play/badges/${s.type.id}.svg)](${SITE}/play/)`; talk.pim((await copy(md)) ? "Copied! It's for fun. It isn't a certificate." : md, "happy"); })),
     h("div", { class: "row texts" }, at?.id !== "home" && h("a", { class: "text", href: `${REPO}#readme` }, "Use it on your own agent"), h("a", { class: "text", href: `${REPO}/blob/main/docs/contributing/missions.md` }, "Write a mission"), h("a", { class: "text", href: "/academy/" }, "The academy"))),
-  shelf)));
+  ...shelf)));
   if (s.complete) talk.show(at ? at.place : "All of it", at ? at.done : course.disclaimer, "pim", "happy");
   else talk.pim(`${s.played} of ${s.of} jobs so far. There's more shelf.`);
 }

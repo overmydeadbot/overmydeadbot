@@ -3,6 +3,8 @@ import { plan } from "../engine/workshop.mjs";
 import { C, picture, pim, rect, room } from "./art.mjs";
 import { course, workshop } from "./missions.mjs";
 import { frame, home, link, paceButton, progress, S, save, sound, soundButton } from "./shell.mjs";
+import { collect, gains } from "./medals.mjs";
+import { shareThing } from "./share.mjs";
 import { img } from "./stage.mjs";
 import { button, h, lever } from "./ui.mjs";
 
@@ -70,11 +72,12 @@ export function bench() {
     sound(end.ok ? "good" : "bad");
     const fresh = !progress.workshop.includes(end.id);
     if (fresh) save({ ...progress, workshop: [...progress.workshop, end.id] });
+    const won = gains(collect());
     count();
     talk.rest();
     const left = w.endings.filter((e) => !progress.workshop.includes(e.id)).length;
     const title = h("h2", { tabindex: "-1" }, end.title);
-    const o = h("div", { class: "over end" }, h("div", { class: "panel", "data-ending": end.id }, h("p", { class: "small" }, fresh ? `New ending. ${left ? `${left} to go` : "That's all of them"}` : "You've had this one"), title, h("p", { class: "how" }, end.shows), h("div", { class: "row" }, left || !fresh ? button("Change the parts", "key go big", () => again()) : link("Take a job →", "/play/", "key go big"), left && !fresh ? false : link("Map", "/play/", "key"), h("a", { class: "key", href: "/academy/" }, "Academy"))));
+    const o = h("div", { class: "over end" }, h("div", { class: "panel", "data-ending": end.id }, h("p", { class: "small" }, fresh ? `New ending. ${left ? `${left} to go` : "That's all of them"}` : "You've had this one"), title, h("p", { class: "how" }, end.shows), ...won, h("div", { class: "row" }, button([img("plane", 2), "Show somebody"], "key", () => shareThing({ title: "Show somebody", path: "/play/workshop/", what: "workshop", says: "They get the same parts to plug in. The link has nothing about you in it.", text: `I plugged an AI assistant together and got this ending: ${end.title.replace(/[.!]$/, "")}. ${end.shows} Try the parts yourself:`, file: `workshop-${end.id}`, show: { title: w.title, line: end.title, type: { name: `${progress.workshop.length} of ${w.endings.length} endings found`, says: end.shows }, good: end.ok, picture: "gear" } }), { "data-do": "dare" }), left || !fresh ? button("Change the parts", "key go big", () => again()) : link("Take a job →", "/play/", "key go big"), left && !fresh ? false : link("Map", "/play/", "key"), h("a", { class: "key", href: "/academy/" }, "Academy"))));
     box.append(o);
     title.focus({ preventScroll: true });
     const again = () => { o.remove(); busy = false; start.hidden = false; thief.gone = true; Object.assign(pal, { mood: "calm", carry: undefined }); signs.forEach((s) => { s.querySelector("fieldset").disabled = false; }); idle(); signs[0].querySelector("input:checked").focus({ preventScroll: true }); };
