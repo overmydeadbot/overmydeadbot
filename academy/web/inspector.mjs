@@ -86,7 +86,7 @@ async function sit(id, judge = here) {
   const mine = S, { boss, p } = scene();
   talk.rest();
   let run;
-  try { run = await judge(id); } catch (e) { return box.append(h("div", { class: "over case" }, h("div", { class: "panel" }, h("h1", { tabindex: "-1" }, e instanceof Say ? "Not yet." : "The inspector is out."), h("p", { class: "how" }, e instanceof Say ? e.message : "The questions didn't load. Check your connection and try again."), h("div", { class: "row" }, button("Try again", "key go big", () => sit(id, judge)), link("Back", "/play/inspector/", "key"))))); }
+  try { run = await judge(id); } catch (e) { talk.pim("I didn't touch it."); return void box.append(h("div", { class: "over case" }, h("div", { class: "panel" }, h("h1", { tabindex: "-1" }, e instanceof Say ? "Not yet." : "The inspector is out."), h("p", { class: "how" }, e instanceof Say ? e.message : "The questions didn't load. Check your connection and try again."), h("div", { class: "row" }, button("Try again", "key go big", () => sit(id, judge)), link("Back", "/play/inspector/", "key"))))); }
   if (S !== mine) return;
   const place = h("div", { class: "over case" }), marks = [];
   box.append(place);
