@@ -64,5 +64,5 @@ export function certOf(course, missions, p, kind, version) {
   const c = p.certs[kind];
   if (!c) return;
   const x = kind.replace("-done", ""), s = standing(course, missions, p)[x], e = p.exams[x];
-  return { ...c, kind, name: p.full || p.name, average: s.average, jobs: s.jobs, version: e?.v ?? version, ...(e ? { right: e.right, of: e.of } : {}) };
+  return { ...c, kind, name: p.full || p.name, average: s.average, jobs: s.jobs, version: e?.v ?? version, ...(e ? { right: e.right, of: e.of } : {}), ...(c.checked ? { average: c.average ?? s.average, right: c.right, of: c.of, version: c.v } : {}) };
 }

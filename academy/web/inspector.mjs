@@ -1,6 +1,8 @@
 // The inspector's office: a wall of certificates, and a chair in front of the desk.
 import { certOf, draw, issue, mark, paperOf, PLAIN, shown, standing } from "../engine/exam.mjs";
 import { cleanName } from "../engine/progress.mjs";
+import { offer } from "./account.mjs";
+import { ask, checked, graduate, keep as keepSafe, ON, Say, tell as tally } from "./api.mjs";
 import { box as crate, C, picture, rect, room } from "./art.mjs";
 import { certificate, certificateCard, certificatePdf, saysOf } from "./certificate.mjs";
 import { course, missions } from "./missions.mjs";
@@ -20,6 +22,7 @@ const title = (id) => missions.find((m) => m.id === id)?.title;
 export function pickUp() {
   const { progress: p, got } = issue(course, missions, progress, today());
   if (got.length) save(p);
+  for (const k of got) tally("cert", k);
   return got;
 }
 /** On a result: the last job in a place opens the office door. */
@@ -45,9 +48,21 @@ export function inspector() {
   pickUp();
   talk.rest();
   const st = standing(course, missions, progress), any = Object.values(st).some((s) => s.done);
+  const real = (id) => !!progress.certs[id]?.checked;
+  // The one that counts: questions nobody has published, marked on the server
+  const proof = (x) => {
+    if (!ON || real(x.id) || !st[x.id].ready) return;
+    const wait = x.needs?.filter((n) => !real(n)) ?? [];
+    if (wait.length) return h("p", { class: "small" }, `Get ${wait.length === 3 ? "the other three" : wait.map((n) => paperOf(course, n).title).join(" and ")} checked, and this one can be too.`);
+    if (x.draw) return button(x.sealed ? "Sit down →" : "Get it checked →", x.sealed ? "key go big" : "key", () => sit(x.id, checked), { "data-check": x.id });
+    const b = button("Get it checked →", "key", async () => { b.disabled = true; try { await graduate(); sound("win"); inspector(); paper(x.id); } catch (e) { b.disabled = false; talk.show("The inspector", e instanceof Say ? e.message : "Something's stuck. Try again.", "Inspector"); } }, { "data-check": x.id });
+    return b;
+  };
   const row = (x) => {
     const s = st[x.id], e = progress.exams[x.id], need = x.needs?.filter((n) => !st[n].passed) ?? [];
-    const [state, act] = s.passed ? ["Passed", button([img("page", 2), "See the certificate"], "key go", () => paper(x.id), { "data-see": x.id })]
+    const [state, act] = real(x.id) ? ["Passed and checked. It has a page of its own.", button([img("page", 2), "See the certificate"], "key go", () => paper(x.id), { "data-see": x.id })]
+      : x.sealed && s.ready ? [ON ? (e ? `Last time: ${e.right} of ${e.of}. It takes ${x.pass}.` : "Ready when you are.") : "The inspector only does this one in person, on the website. The questions aren't in the game's files."]
+      : s.passed ? [ON ? "Passed, in practice. The checked one has questions nobody has published." : "Passed", button([img("page", 2), "See the certificate"], "key go", () => paper(x.id), { "data-see": x.id })]
       : s.ready ? [e ? `Last time: ${e.right} of ${e.of}. It takes ${x.pass}.` : "Ready when you are.", button("Sit down →", "key go big", () => sit(x.id), { "data-sit": x.id })]
       : !s.finished && !x.needs ? [`${s.done} of ${s.jobs} jobs done`, link(s.done ? "Keep going" : "Start", `/play/${missions.find((m) => m.world === x.world && !progress.missions[m.id]).id}/`, "key")]
       : need.length ? [`Pass ${need.length === 3 ? "the other three" : need.map((n) => paperOf(course, n).title).join(" and ")} first.`]
@@ -55,7 +70,7 @@ export function inspector() {
     return h("li", { class: "slip", style: `--c:${x.color}`, "data-paper": x.id, "data-state": s.passed ? "passed" : s.ready ? "ready" : "shut" },
       h("span", { class: "seal", "aria-hidden": "true" }, img(s.passed ? "star" : s.ready ? "pencil" : "lock", 4)),
       h("div", {}, h("h2", {}, x.title), h("p", { class: "how" }, x.says), h("p", { class: "small" }, state), !x.needs && !s.finished && h("i", { class: "bar", style: `--v:${s.done / s.jobs}`, "aria-hidden": "true" })),
-      h("div", { class: "row" }, act, progress.certs[`${x.id}-done`] && button(s.passed ? "The other one" : "Finished: see it", "key", () => paper(`${x.id}-done`), { "data-see": `${x.id}-done` })));
+      h("div", { class: "row" }, act, progress.certs[`${x.id}-done`] && button(s.passed ? "The other one" : "Finished: see it", "key", () => paper(`${x.id}-done`), { "data-see": `${x.id}-done` }), proof(x)));
   };
   box.append(h("div", { class: "over case" }, h("div", { class: "files" }, h("div", { class: "dossier" }, h("p", { class: "tabname" }, "The office"),
     h("div", {}, h("h1", { tabindex: "-1" }, "Want it in writing?"), h("p", { class: "how" }, "Finish a place and it's yours to frame. To prove you didn't just get lucky, sit down and answer for things you haven't seen yet.")),
@@ -71,11 +86,11 @@ async function sit(id, judge = here) {
   const mine = S, { boss, p } = scene();
   talk.rest();
   let run;
-  try { run = await judge(id); } catch { return box.append(h("div", { class: "over case" }, h("div", { class: "panel" }, h("h1", { tabindex: "-1" }, "The inspector is out."), h("p", { class: "how" }, "The questions didn't load. Check your connection and try again."), h("div", { class: "row" }, button("Try again", "key go big", () => sit(id, judge)), link("Back", "/play/inspector/", "key"))))); }
+  try { run = await judge(id); } catch (e) { return box.append(h("div", { class: "over case" }, h("div", { class: "panel" }, h("h1", { tabindex: "-1" }, e instanceof Say ? "Not yet." : "The inspector is out."), h("p", { class: "how" }, e instanceof Say ? e.message : "The questions didn't load. Check your connection and try again."), h("div", { class: "row" }, button("Try again", "key go big", () => sit(id, judge)), link("Back", "/play/inspector/", "key"))))); }
   if (S !== mine) return;
   const place = h("div", { class: "over case" }), marks = [];
   box.append(place);
-  const pips = () => h("ol", { class: "marks", "aria-label": `Question ${marks.length + 1} of ${run.items.length}` }, run.items.map((_, i) => h("li", { "data-r": marks[i] === undefined ? (i === marks.length ? "now" : undefined) : marks[i] ? "1" : "0" })));
+  const pips = () => h("ol", { class: "marks", "aria-label": `Question ${marks.length + 1} of ${run.items.length}` }, run.items.map((_, i) => h("li", { "data-r": marks[i] === undefined ? (i === marks.length ? "now" : undefined) : marks[i] === "in" ? "in" : marks[i] ? "1" : "0" })));
   talk.show("The inspector", x.id === "master" ? "Nobody has asked for this one in a while. Sit." : "Sit down. This won't hurt. It might hurt the shed.", "Inspector");
   const next = (i) => {
     if (S !== mine) return;
@@ -90,6 +105,14 @@ async function sit(id, judge = here) {
       let r;
       try { r = await run.answer(i, n); } catch { done = false; addEventListener("keydown", key); return why.replaceChildren(h("p", {}, "That answer didn't get through. Press it again.")); }
       if (S !== mine) return;
+      if (run.blind) {
+        marks[i] = "in";
+        keys.forEach((k, m) => { k.disabled = true; if (m === n) k.dataset.r = "in"; });
+        sound("paper");
+        card.querySelector(".marks").replaceWith(pips());
+        talk.show("The inspector", ["Noted.", "Mm-hm. I say that to everybody.", "Written down.", "You'll hear at the end.", "I'm not making a face. This is the face."][i % 5], "Inspector");
+        return setTimeout(() => next(i + 1), 450);
+      }
       const ok = r.good === n;
       marks[i] = ok;
       keys.forEach((k, m) => { k.disabled = true; if (m === r.good) k.dataset.r = "1"; else if (m === n) k.dataset.r = "0"; });
@@ -114,12 +137,14 @@ async function sit(id, judge = here) {
   };
   const over = async () => {
     let r;
-    try { r = await run.end(); } catch { return place.replaceChildren(h("div", { class: "panel" }, h("h1", { tabindex: "-1" }, "The post is slow today."), h("p", { class: "how" }, "Your paper didn't get through. It's still here."), h("div", { class: "row" }, button("Send it again", "key go big", over)))); }
+    try { r = await run.end(); if (r.marks) marks.splice(0, marks.length, ...r.marks); } catch { return place.replaceChildren(h("div", { class: "panel" }, h("h1", { tabindex: "-1" }, "The post is slow today."), h("p", { class: "how" }, "Your paper didn't get through. It's still here."), h("div", { class: "row" }, button("Send it again", "key go big", over)))); }
     if (S !== mine) return;
     const was = progress.exams[id], better = !was || r.right > was.right || (r.passed && !was.passed);
     save({ ...progress, exams: { ...progress.exams, [id]: { ...(better ? { right: r.right, of: r.of, day: today(), v: run.version } : was), tries: (was?.tries ?? 0) + 1, passed: r.passed || was?.passed === true } } });
+    if (!run.blind) tally("exam", `${id}|${r.passed ? "pass" : "fail"}`);
+    if (r.cert) save({ ...progress, certs: { ...progress.certs, [id]: { id: r.cert.id, key: r.cert.key, day: r.cert.day, average: r.cert.average, right: r.right, of: r.of, v: run.version, checked: true } } });
     const got = pickUp();
-    if (r.cert) save({ ...progress, certs: { ...progress.certs, [id]: { id: r.cert.id, day: r.cert.day, checked: true } } });
+    keepSafe();
     const head = h("h1", { tabindex: "-1" }, r.passed ? "Stamped." : r.right >= x.pass - 2 ? "So close." : "Not today.");
     boss.arms = r.passed; p.mood = r.passed ? "happy" : "oops"; p.carry = r.passed ? "page" : undefined;
     sound(r.passed ? "win" : "lose");
@@ -128,7 +153,7 @@ async function sit(id, judge = here) {
     place.replaceChildren(h("div", { class: "panel sitting over-now" }, h("div", { class: "top" }, h("ol", { class: "marks", "aria-hidden": "true" }, marks.map((m) => h("li", { "data-r": m ? "1" : "0" })))), h("p", { class: "small" }, x.title), head, h("p", { class: "how" }, `${r.right} of ${r.of} right. ${r.passed ? "That's a pass." : `It takes ${x.pass}.`}`),
       got.includes("graduate") && h("p", { class: "gain" }, img("star", 4), h("span", {}, h("b", {}, paperOf(course, "graduate").title), "All three. There's a fourth certificate on the wall.")),
       !r.passed && jobs.length > 0 && h("div", { class: "real" }, h("h2", {}, "Worth another look"), h("ul", {}, jobs.slice(0, 4).map((m) => h("li", {}, link(title(m), `/play/${m}/`, "text"))))),
-      h("div", { class: "row" }, r.passed ? button([img("page", 2), "See your certificate"], "key go big", () => { inspector(); paper(id); }, { "data-see": id }) : button("Sit down again →", "key go big", () => sit(id, judge), { "data-sit": id }), link("Back to the office", "/play/inspector/", "key", { onclick: (e) => { e.preventDefault(); visit("/play/inspector/"); } }))));
+      h("div", { class: "row" }, r.passed ? button([img("page", 2), "See your certificate"], "key go big", () => { inspector(); paper(id); }, { "data-see": id }) : button("Sit down again →", "key go big", () => sit(id, judge), { "data-sit": id }), link("Back to the office", "/play/inspector/", "key", { onclick: (e) => { e.preventDefault(); visit("/play/inspector/"); } })), r.passed && offer({ jobs: 99, cert: true })));
     talk.show("The inspector", r.passed ? "Everything seems to be in order. I don't get to say that much." : "Go and make a few more mistakes. Then come back.", "Inspector");
     if (r.passed) setTimeout(() => S === mine && talk.pim("In order! We're in order!", "happy"), 2600);
     head.focus({ preventScroll: true });
@@ -140,15 +165,23 @@ async function sit(id, judge = here) {
 export function paper(kind) {
   const pic = h("canvas", { class: "certificate", role: "img" }), says = h("p", { class: "small" });
   const cert = () => certOf(course, missions, progress, kind);
+  const online = () => ON && progress.certs[kind]?.checked && !!progress.certs[kind].key;
   const paint = () => { const s = certificate(pic, course, cert(), SITE); pic.setAttribute("aria-label", `${s.level}. ${s.title}. ${s.name} ${s.what} ${s.stamp}.`); says.textContent = s.note; };
   let wait;
-  const name = h("input", { type: "text", maxlength: "40", id: "full", value: progress.full || progress.name, autocomplete: "name", spellcheck: "false", placeholder: "Your name", oninput: (e) => { save({ ...progress, full: cleanName(e.target.value, 40).trim() }); clearTimeout(wait); wait = setTimeout(paint, 160); } });
+  const name = h("input", { type: "text", maxlength: "40", id: "full", value: progress.full || progress.name, autocomplete: "name", spellcheck: "false", placeholder: "Your name", oninput: (e) => { save({ ...progress, full: cleanName(e.target.value, 40).trim() }); clearTimeout(wait); wait = setTimeout(paint, 160); }, onchange: () => { if (online()) ask("PATCH", "certificate", { id: cert().id, key: cert().key, name: progress.full || progress.name }).catch((e) => { says.textContent = e.message; }); } });
+  // A checked certificate has a page anybody with the link can open. Its owner can take that down
+  const down = online() && button("Take its page down", "key", async () => {
+    if (!down.dataset.sure) { down.dataset.sure = "1"; down.textContent = "For good? Press again"; return; }
+    try { await ask("DELETE", "certificate", { id: cert().id, key: cert().key }); } catch (e) { says.textContent = e.message; return; }
+    const { [kind]: _gone, ...certs } = progress.certs;
+    save({ ...progress, certs }); pickUp(); keepSafe(); sound("paper"); document.querySelectorAll("dialog[open]").forEach((d) => d.close()); inspector();
+  }, { "data-do": "down" });
   const file = `${kind}-certificate`, keep = (blob, n) => { const a = h("a", { href: URL.createObjectURL(blob), download: n }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); sound("tap"); };
   const s = saysOf(course, cert(), SITE);
   sheetOver("book cert", s.title, s.title, h("div", { class: "leaf" }, pic,
-    h("label", { class: "field", for: "full" }, h("b", {}, "The name on it"), name, h("small", {}, "It's only on the certificate. It's never in a link.")),
+    h("label", { class: "field", for: "full" }, h("b", {}, "The name on it"), name, h("small", {}, online() ? "It's on the certificate and on its page. It's never in the link itself." : "It's only on the certificate. It's never in a link.")),
     h("div", { class: "row" }, button([img("page", 2), "Save the PDF"], "key go", () => keep(certificatePdf(course, cert(), SITE), `${file}.pdf`), { "data-do": "pdf" }), button("Save the picture", "key", () => pic.toBlob((b) => keep(b, `${file}.png`), "image/png"), { "data-do": "png" }),
-      button([img("plane", 2), "Show somebody"], "key", () => shareCert(kind), { "data-do": "dare" })),
+      button([img("plane", 2), "Show somebody"], "key", () => shareCert(kind), { "data-do": "dare" }), down),
     says, h("p", { class: "small" }, PLAIN)));
   document.fonts ? Promise.all([document.fonts.load('40px "Jersey 20"'), document.fonts.load('500 40px "Inter Tight"')]).then(paint, paint) : paint();
   paint();

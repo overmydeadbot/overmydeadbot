@@ -1,5 +1,6 @@
 // Everything you can win: a sticker for each job, and medals on nine shelves. Hidden ones say nothing until they're yours.
 import { award, starsOf } from "../engine/progress.mjs";
+import { keep, tell } from "./api.mjs";
 import { C, picture, rect } from "./art.mjs";
 import { fit, frame as slab, SIZES, write } from "./card.mjs";
 import { course, missions } from "./missions.mjs";
@@ -29,6 +30,8 @@ export const gains = (won) => won.map((b) => h("p", { class: "gain" }, show(b, t
 export function collect() {
   const got = award(progress, course, missions, today());
   if (got.gained.length) save(got.progress);
+  for (const b of got.gained) tell("badge", b.id);
+  keep();
   return got.gained;
 }
 

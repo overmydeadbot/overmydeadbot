@@ -4,6 +4,7 @@ import { standing } from "../engine/exam.mjs";
 import { box, bush, C, meadow, picture, rect, shed, tree, van } from "./art.mjs";
 import { notebook } from "./book.mjs";
 import { course, missions, workshop } from "./missions.mjs";
+import { news } from "./api.mjs";
 import { frame, home, link, progress, S, settingsButton, sound, soundButton, stars, starsIn, still, today, visit, xp } from "./shell.mjs";
 import { img } from "./stage.mjs";
 import { button, h } from "./ui.mjs";
@@ -57,6 +58,7 @@ const HOUSES = {
 export function crossroads() {
   const beat = dare(location.hash), all = played(missions), day = daily(today(), missions), job = missions.find((m) => m.id === day.mission), run = streakOf(progress.days, today()), fresh = progress.days[today()];
   const { talk } = frame(`${course.title} | Over My Dead Bot`, { cls: "map cross", tall: true, bar: [h("a", { href: "/", class: "home" }, "over my dead bot"), h("span", { class: "grow" }), all > 0 && h("span", { class: "count", "aria-label": `${starsIn(missions)} of ${missions.length * 3} stars` }, img("star", 2), `${starsIn(missions)}/${missions.length * 3}`), all > 0 && h("span", { class: "count", id: "xp" }, `${xp()} XP`), trophies(), all > 0 && bookButton(), settingsButton(), soundButton()] });
+  const mine = S;
   const at = (i) => (S.tall ? { x: [S.W * 0.3, S.W * 0.68, S.W * 0.32][i], y: 118 + i * 96 } : { x: S.W * [0.19, 0.5, 0.81][i], y: S.H * [0.6, 0.57, 0.6][i] });
   const step = (i) => ({ x: at(i).x + (S.tall ? (i === 1 ? -44 : 48) : 0), y: at(i).y + (S.tall ? 8 : 12) });
   const p = S.add({ kind: "pim", x: 0, y: 0, mood: "happy", hat: progress.hat });
@@ -106,6 +108,7 @@ export function crossroads() {
   if (!all) talk.show("Meet Pim", "I'm Pim, your AI assistant! I do what I'm told. By anyone.", "pim", "happy");
   else if (next) talk.pim(`Next: ${next.title.replace(/[^?!.]$/, "$&.")} I'll go first!`, "happy");
   else talk.pim(`${starsIn(missions)} of ${missions.length * 3} stars. Everybody's still here, too.`, "happy");
+  news().then((t) => t && S === mine && talk.pim(t, "happy")).catch(() => {});
   talk.on.replaceWith(link([all ? (next ? "Next job" : "Job of the day") : "Play", h("i", { "aria-hidden": "true" }, "→")], next ? `/play/${next.id}/` : "/play/today/", "key go big"));
 }
 

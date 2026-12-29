@@ -2,6 +2,7 @@
 import { inWords } from "../engine/ledger.mjs";
 import { starsOf } from "../engine/progress.mjs";
 import { dareSlug } from "../engine/share.mjs";
+import { tell as tally } from "./api.mjs";
 import { canMove, card, cardFile, moving, SIZES } from "./card.mjs";
 import { count, progress, save, sheetOver, sound, today } from "./shell.mjs";
 import { button, choice, copier, copy, h } from "./ui.mjs";
@@ -60,6 +61,7 @@ function share({ title, url: plain, what, says, text, file, show, draw: own, siz
   const r0 = linkCode(), url = `${plain}${plain.includes("#") ? "&" : "#"}r=${r0}`;
   // The first time this link is really used, it's kept in this browser, so the game can tell you when it gets opened
   let kept = false;
+  tally("share_open", what);
   const used = (k) => { count(k); if (!kept) { kept = true; save({ ...progress, sent: [...progress.sent, { r: r0, what, day: today() }].slice(-60) }); dispatchEvent(new CustomEvent("sent", { detail: { r: r0, what } })); } };
   const pic = h("canvas", { class: "card", role: "img", "aria-label": `${show.line} ${show.score !== undefined ? `${show.score} out of 100. ` : ""}${show.type?.name ?? ""}` });
   const words = h("textarea", { rows: "3", id: "share-words", spellcheck: "true" }), told = h("p", { class: "told", role: "status", hidden: true });
@@ -72,19 +74,20 @@ function share({ title, url: plain, what, says, text, file, show, draw: own, siz
   document.fonts?.load('40px "Jersey 20"').then(draw, draw);
   draw();
   const keep = (blob, name) => { const a = h("a", { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); count("cards"); };
-  const copied = (ok) => { used("copies"); sound("tap"); if (!ok) { field.focus(); field.select(); tell("Your browser won't let a page copy. The link is selected, so copy it from there."); } };
+  const copied = (ok) => { used("copies"); if (ok) tally("share_done", "copy"); sound("tap"); if (!ok) { field.focus(); field.select(); tell("Your browser won't let a page copy. The link is selected, so copy it from there."); } };
   const send = navigator.share && button("Send it", "key go big", async () => {
     const all = { title: "Can You Trust Your Agent?", text: words.value, url }, files = ready && navigator.canShare?.({ files: [ready] }) ? { files: [ready] } : {};
-    try { await navigator.share({ ...all, ...files }); used("shares"); tell("Sent."); } catch (e) { if (e.name !== "AbortError") tell("That didn't work here. Copy it instead."); }
+    try { await navigator.share({ ...all, ...files }); used("shares"); tally("share_done", "native"); tell("Sent."); } catch (e) { if (e.name !== "AbortError") tell("That didn't work here. Copy it instead."); }
   }, { "data-do": "native" });
   // The link itself, so there's always one that can be copied by hand
   const field = h("input", { type: "text", readonly: true, value: url, "aria-label": "The link", onfocus: () => field.select() });
   const link = h("div", { class: "link" }, field, copier("Copy link", "key", url, { done: copied, more: { "data-do": "link" } }));
-  const places = h("ul", { class: "places" }, Object.keys(PLACES).filter((n) => touch || n !== "Text message").map((n) => h("li", {}, h("a", { target: "_blank", rel: "noopener noreferrer", "data-to": n, onclick: () => { used("shares"); if (n === "Facebook") copy(words.value).then((ok) => ok && tell("Facebook only takes the link. Your words are copied, so paste them in.")); } }, n))));
+  const places = h("ul", { class: "places" }, Object.keys(PLACES).filter((n) => touch || n !== "Text message").map((n) => h("li", {}, h("a", { target: "_blank", rel: "noopener noreferrer", "data-to": n, onclick: () => { used("shares"); tally("share_go", n); if (n === "Facebook") copy(words.value).then((ok) => ok && tell("Facebook only takes the link. Your words are copied, so paste them in.")); } }, n))));
   const paste = h("ul", { class: "places" }, Object.entries(PASTE).map(([n, p]) => h("li", {}, button(n, "", async () => {
     const ok = await copy(p.only ? url : `${words.value} ${url}`);
     if (p.size && sizes.includes(p.size)) { format = p.size; pick(format); await draw(); keep(ready, ready.name); }
     used("copies");
+    tally("share_go", n);
     tell(`${p.size ? "The picture is saved. " : ""}${ok ? p.says : p.says.replace(/ (Your link|The words|It's) .*$/, " Copy the link from the box above.")}`);
   }, { "data-to": n }))));
   const aim = () => places.querySelectorAll("a").forEach((a) => (a.href = PLACES[a.dataset.to](encodeURIComponent(words.value), encodeURIComponent(url))));
@@ -94,7 +97,7 @@ function share({ title, url: plain, what, says, text, file, show, draw: own, siz
   const picked = choice("format", "Size of the picture", sizes.map((id) => ({ id, label: SIZES[id].label })), format, (v) => { format = v; draw(); });
   const pick = (v) => { picked.querySelector(`input[value="${v}"]`).checked = true; };
   sheetOver("book share", title, title, h("div", { class: "leaf" },
-    h("div", { class: "frame" }, pic, h("div", { class: "row" }, picked), h("div", { class: "row" }, button("Save the picture", "key", () => { if (ready) { keep(ready, ready.name); tell(`Saved as ${ready.name}.`); } }, { "data-do": "save" }), move)),
+    h("div", { class: "frame" }, pic, h("div", { class: "row" }, picked), h("div", { class: "row" }, button("Save the picture", "key", () => { if (ready) { keep(ready, ready.name); tally("share_done", "picture"); tell(`Saved as ${ready.name}.`); } }, { "data-do": "save" }), move)),
     h("div", { class: "how-to" },
       h("p", {}, says),
       h("label", { for: "share-words", class: "small" }, "Your words. Change them if you like."), words,

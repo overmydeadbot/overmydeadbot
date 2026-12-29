@@ -72,8 +72,11 @@ function doors(G) {
 // ---- railway crossings
 function lanes(G) {
   const { S, m, d } = G, n = m.items.length, dark = m.dusk;
+  const flat = () => !S.tall && ((S.H - 4) / n) * S.k < 78;
   const lane = (i) => {
     const lh = (S.H - 4) / n, y = 2 + lh * i;
+    // On a phone held sideways, or in a short window, the name and its lever go on one line
+    if (flat()) return { y, h: lh, rail: y + lh - 5, from: 166, gate: 166 + (S.W - 196) * 0.58, to: S.W - 16, panel: [83, y + 1, 160] };
     return S.tall ? { y, h: lh, rail: y + lh - 5, from: 4, gate: S.W * 0.62, to: S.W - 14, panel: [S.W / 2, y + 1, S.W - 6] } : { y, h: lh, rail: y + lh - 5, from: 104, gate: 104 + (S.W - 134) * 0.58, to: S.W - 16, panel: [52, y + Math.max(1, (lh - 21) / 2), 98] };
   };
   const p = S.add({ x: -40, y: lane(0).rail, mood: "calm", draw(g, t) { cart(g, this.x, this.y + 1, { ...this, t }); } });
@@ -81,6 +84,7 @@ function lanes(G) {
   m.items.forEach((it, i) => S.pin(h("div", { class: "sign lane", "data-item": it.id }, h("b", {}, img(it.picture ?? "gear", 2), it.name), h("span", {}, it.about), lever(`g-${it.id}`, `${it.name}: ${it.about}`, m.levels, d.levels[it.id], (v) => { d.levels[it.id] = v; G.sound("gate"); })), () => lane(i).panel));
   const state = (id) => { const l = m.levels[index(m, d.levels[id])]; return l.asks ? "ask" : l === m.levels[0] ? "off" : "run"; };
   return {
+    layout() { S.box.classList.toggle("flat", flat()); },
     back(g, t) {
       const a = dark ? ["#6B5B8E", "#5F5082"] : [C.grass, "#6FB552"];
       rect(g, a[0], 0, 0, S.W, S.H);

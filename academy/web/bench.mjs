@@ -1,4 +1,5 @@
 // The workshop: plug parts in, switch it on, find the endings.
+import { tell } from "./api.mjs";
 import { plan } from "../engine/workshop.mjs";
 import { C, picture, pim, rect, room } from "./art.mjs";
 import { course, workshop } from "./missions.mjs";
@@ -73,6 +74,7 @@ export function bench() {
     const fresh = !progress.workshop.includes(end.id);
     if (fresh) save({ ...progress, workshop: [...progress.workshop, end.id] });
     const won = gains(collect());
+    tell("workshop", "run");
     count();
     talk.rest();
     const left = w.endings.filter((e) => !progress.workshop.includes(e.id)).length;

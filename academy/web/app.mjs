@@ -3,8 +3,10 @@
 //   mission.mjs  one mission and its result                         scenes*    how each kind of mission looks
 //   share.mjs    dares and cards                                    book.mjs   the notebook and the trophy shed
 //   inspector.mjs  papers and certificates                     certificate.mjs, pdf.mjs, qr.mjs  what gets printed
+//   api.mjs, account.mjs  the server, if this copy has one: on.mjs says so
 //   you.mjs      what kind of boss you are                          bosses.mjs the eight pictures of them
 import { daily } from "../engine/progress.mjs";
+import { arrive } from "./api.mjs";
 import { bench } from "./bench.mjs";
 import { inspector } from "./inspector.mjs";
 import { trophies } from "./book.mjs";
@@ -16,6 +18,7 @@ import { crossroads, map } from "./town.mjs";
 import { you } from "./you.mjs";
 
 function route() {
+  arrive();
   const [, first, rest] = /^\/play\/(?:([a-z0-9-]+)\/?(.*))?$/.exec(location.pathname) ?? [];
   const at = new URLSearchParams(location.hash.slice(1)), code = /^[\w-]+$/.exec(at.get("d") ?? "")?.[0], m = missions.find((x) => x.id === first), w = course.worlds.find((x) => x.id === first);
   if (m) return mission(m, rest?.startsWith("dare") && !(rest.includes("done") && !location.hash) ? { dare: code ?? "none" } : {});

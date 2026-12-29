@@ -116,3 +116,16 @@ test("a medal is given once, never taken away, and never for sharing", async () 
 test("the whole old set is still there, so nobody loses one", () => {
   for (const id of ["first-shift", "read-the-question", "not-that-bank", "open-house", "second-look", "every-ending", "work-done", "nothing-spilled", "gazebo-owner", "sorry-kevin", "it-came-back", "street-smart", "forty-people", "lab-coat", "ten-clean", "dared", "regular"]) assert.ok(course.badges.some((b) => b.id === id), id);
 });
+test("two saves of one person become one, and nothing earned is lost", async () => {
+  const { merge } = await import("../../academy/engine/progress.mjs");
+  const run = (best, more) => ({ best, first: best, plays: 1, seen: [], parts: { job: 40, harm: 40, fit: 0 }, ...more });
+  const a = { ...empty(), sound: true, night: 4, missions: { x: run(80, { code: "aa", seen: ["1"] }) }, badges: { b1: "2027-01-05" }, certs: { home: { id: "omdb-aaaaaaaaaaaaaaaa", day: "2027-01-02" } } };
+  const b = { ...empty(), night: 9, name: "Ana", missions: { x: run(100, { code: "bb", plays: 3, seen: ["2"] }), y: run(60) }, badges: { b1: "2027-01-01", b2: "2027-01-03" }, certs: { home: { id: "omdb-bbbbbbbbbbbbbbbb", day: "2027-01-04", checked: true } }, days: { "2027-01-01": 70 } };
+  const m = merge(a, b);
+  assert.deepEqual([m.missions.x.best, m.missions.x.code, m.missions.x.plays, m.missions.x.seen], [100, "bb", 3, ["1", "2"]]);
+  assert.equal(m.missions.y.best, 60);
+  assert.deepEqual(m.badges, { b1: "2027-01-01", b2: "2027-01-03" });
+  assert.deepEqual([m.night, m.name, m.sound, m.certs.home.checked, m.days["2027-01-01"]], [9, "Ana", true, true, 70]);
+  assert.deepEqual(merge(m, b), m), assert.deepEqual(merge(a, a), a), assert.deepEqual(merge(m, a), m);
+  assert.equal(merge(b, a).missions.x.best, 100);
+});

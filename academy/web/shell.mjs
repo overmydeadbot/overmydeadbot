@@ -1,6 +1,8 @@
 // What every screen shares: your progress, the bar on top, the stage, the talking box and the settings.
-// Your progress stays in this browser. Nothing is sent anywhere.
+// Your progress stays in this browser. The copy on GitHub sends nothing anywhere. The website's copy adds what api.mjs says it adds.
 import { empty, PACES, cleanName, restore, starsOf, xpOf } from "../engine/progress.mjs";
+import { account } from "./account.mjs";
+import { left, ON, setCounting, signedIn, sync } from "./api.mjs";
 import { pim, person, picture, raccoon, rect } from "./art.mjs";
 import { course, missions } from "./missions.mjs";
 import { music, play } from "./sound.mjs";
@@ -22,7 +24,7 @@ export let progress = restore(store.get(), missions);
 export const save = (p) => { store.set((progress = p)); dress(); };
 /** One more of something, for your own eyes. These numbers never leave this browser. */
 export const count = (k) => save({ ...progress, counts: { ...progress.counts, [k]: progress.counts[k] + 1 } });
-export function erase() { const { sound, pace, still, big, name, hat } = progress; store.clear(); progress = { ...empty(), sound, pace, still, big, name, hat }; }
+export function erase() { const { sound, pace, still, big, name, hat, counting } = progress; store.clear(); progress = { ...empty(), sound, pace, still, big, name, hat, counting }; if (signedIn()) save(progress), sync(true).catch(() => {}); }
 export const still = () => asked.matches || progress.still;
 /** You set the speed: nothing is on a clock, and Pim waits when it matters. */
 export const calm = () => still() || progress.pace === "mine" || progress.pace === "step";
@@ -58,6 +60,7 @@ export const home = (path = "/play/", label = "Map") => link([img("map", 2), h("
 export let S;
 export function frame(title, { bar, cls = "", tall }) {
   S?.stop();
+  left();
   document.title = title;
   const box = h("div", { class: "stage" }), talkBox = h("div", { class: "talk" });
   const main = h("main", { class: `game ${cls}` }, tall ? h("div", { class: "scroll" }, box) : box, talkBox);
@@ -108,7 +111,9 @@ export function settings() {
     row("Less motion", "No walking, shaking or confetti.", pick("still", "Less motion", yes, flag(progress.still), (v) => { save({ ...progress, still: v === "on" }); S.still = still(); })),
     row("Bigger words", "For small screens and tired eyes.", pick("big", "Bigger words", yes, flag(progress.big), (v) => { save({ ...progress, big: v === "on" }); S.fit(); })),
     row("Pim's hat", "It doesn't help. Pim thinks it helps.", pick("hat", "Pim's hat", HATS.map((l, i) => [String(i), l.replace(" hat", "")]), String(progress.hat), (v) => save({ ...progress, hat: Number(v) }))),
-    row(h("label", { for: "who" }, "Your name"), "Only for your own result card. It stays on this computer and it's never in a link.", name),
+    row(h("label", { for: "who" }, "Your name"), `Only for your own result card. ${signedIn() ? "It goes with your account, and" : "It stays on this computer, and"} it's never in a link.`, name),
+    ON && row("Your account", signedIn() ? "You're signed in. Your page, your downloads and signing out are in here." : "The same game on your phone and your computer. You don't need one.", button(signedIn() ? "Open it" : "Save with an email", "key", (e) => { e.target.closest("dialog").close(); account(); }, { "data-do": "account" })),
+    ON && row("Count me", "Whether Pim may remember that this browser was here before. It never says who you are. With No, nothing you do is counted.", pick("count", "Count me", [["yes", "Yes"], ["", "Just the jobs"], ["no", "No"]], progress.counting, setCounting)),
     row("Start over", "Scores, badges and everything Pim has done to you.", wipe)));
 }
 

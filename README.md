@@ -1,4 +1,22 @@
+<a href="https://overmydeadbot.com/play"><img src="media/banner.png" alt="Over My Dead Bot. Pim, a small shed with eyes, wants to know something. A raccoon is behind it." width="100%"></a>
+
 # Over My Dead Bot
+
+A game about how far you'd trust an AI assistant, and two tools for people who run one.
+
+**[Play it](https://overmydeadbot.com/play)** · [Test your agent](#see-who-your-agent-listens-to) · [Make it ask you](#make-it-ask-you) · [Add a mission](CONTRIBUTING.md)
+
+## Can You Trust Your Agent?
+
+[![Pim has been told it can do anything with your inbox. It sorts it, answers Dana, unsubscribes you from your mother, and she asks if this is about Thanksgiving.](media/play.gif)](https://overmydeadbot.com/play/eleven-thousand-unread/)
+
+This is Pim. It does what it's told, by anyone. You decide what it's allowed to touch, then you watch. 31 short jobs at home, at work and in the lab, all made up. It runs in your browser with no account, or in your terminal:
+
+```
+npx overmydeadbot play
+```
+
+## Then there's yours
 
 Your agent just copied everyone's salary to the shared folder. You only asked for a summary.
 
@@ -13,8 +31,6 @@ npx overmydeadbot try
 ```
 
 It takes a minute and uses made-up files in a temporary folder. You need Node 18 or newer.
-
-More time? [Can You Trust Your Agent?](https://overmydeadbot.com/play) is a game about an AI assistant called Pim, who does what it's told, by anyone. 31 short jobs at home, at work and in the lab. It's in your terminal too: `npx overmydeadbot play`
 
 ## See who your agent listens to
 

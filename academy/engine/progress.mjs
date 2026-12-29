@@ -9,9 +9,9 @@ export const VERSION = 1;
 // lively and slow move on by themselves. mine stops when it matters, step stops after everything
 export const PACES = ["lively", "slow", "mine", "step"];
 export const COUNTS = ["cards", "copies", "shares", "opened", "finished"];
-const LINK = /^[a-z0-9]{10}$/, CODE = /^[A-Za-z0-9_-]{2,400}$/, CERT = /^omdb-[a-z0-9]{16}$/;
+const LINK = /^[a-z0-9]{10}$/, CODE = /^[A-Za-z0-9_-]{2,400}$/, CERT = /^omdb-[a-z0-9]{16}$/, CERTKEY = /^[a-z0-9]{32}$/;
 const KINDS = ["perfect", "almost", "part", "harm", "both", "stuck"], LEANS = ["over", "under", "blind", "asked", "yes", "caught", "waved"];
-export const empty = () => ({ v: VERSION, missions: {}, badges: {}, sound: false, pace: "lively", still: false, big: false, name: "", hat: 0, night: 0, workshop: [], flags: {}, days: {}, dares: 0, n: 0, fresh: 0, minds: [], full: "", exams: {}, certs: {}, sent: [], counts: Object.fromEntries(COUNTS.map((k) => [k, 0])) });
+export const empty = () => ({ v: VERSION, missions: {}, badges: {}, sound: false, pace: "lively", still: false, big: false, name: "", hat: 0, night: 0, workshop: [], flags: {}, days: {}, dares: 0, n: 0, fresh: 0, minds: [], full: "", exams: {}, certs: {}, counting: "", knock: {}, sent: [], counts: Object.fromEntries(COUNTS.map((k) => [k, 0])) });
 
 /** Saved data can be old, cut short or edited by hand. Keep what makes sense, drop the rest. */
 export function restore(text, missions) {
@@ -72,7 +72,10 @@ export function restore(text, missions) {
   // The inspector: your best go at each paper, and the certificates you picked up
   out.full = typeof raw.full === "string" ? cleanName(raw.full, 40) : "";
   for (const [id, e] of Object.entries(raw.exams ?? {})) if (/^[a-z]{1,12}$/.test(id) && n(e?.of, 40, 1) && n(e.right, e.of) !== undefined && day(e.day)) out.exams[id] = { right: e.right, of: e.of, day: e.day, tries: n(e.tries, 9999) || 1, passed: e.passed === true, v: String(e.v ?? "").slice(0, 12) };
-  for (const [id, c] of Object.entries(raw.certs ?? {})) if (/^[a-z]{1,12}(-done)?$/.test(id) && CERT.test(c?.id) && day(c.day)) out.certs[id] = { id: c.id, day: c.day, ...(c.checked === true ? { checked: true } : {}) };
+  for (const [id, c] of Object.entries(raw.certs ?? {})) if (/^[a-z]{1,12}(-done)?$/.test(id) && CERT.test(c?.id) && day(c.day)) out.certs[id] = { id: c.id, day: c.day, ...(c.checked === true ? { checked: true, ...(CERTKEY.test(c.key) ? { key: c.key } : {}), ...Object.fromEntries(["right", "of", "average"].filter((k) => Number.isFinite(c[k]) && c[k] >= 0 && c[k] <= 100).map((k) => [k, c[k]])), ...(/^\d{4}\.\d{1,3}$/.test(c.v) ? { v: c.v } : {}) } : {}) };
+  // Whether you said we may count you, and when you last waved an offer away
+  out.counting = ["yes", "no"].includes(raw.counting) ? raw.counting : "";
+  for (const k of ["account", "count"]) if (day(raw.knock?.[k])) out.knock[k] = raw.knock[k];
   // The links you gave out: a random number each, what it was for, and the day. Nothing about you or whoever opens it
   out.sent = Array.isArray(raw.sent) ? raw.sent.filter((s) => s && LINK.test(s.r) && /^[a-z0-9-]{1,40}$/.test(s.what) && day(s.day)).slice(-60).map(({ r, what, day }) => ({ r, what, day })) : [];
   if (LINK.test(raw.from)) out.from = raw.from;
@@ -100,7 +103,7 @@ export function record(progress, course, missions, result, day, how = {}) {
     first: was ? was.first : result.score,
     plays: (was?.plays ?? 0) + 1,
     seen: [...new Set([...(was?.seen ?? []), ...result.seen])],
-    ...(how.code && (better || (result.score === was.best && !was.code)) ? { code: how.code } : was?.code && !better ? { code: was.code } : {}),
+    ...(how.code && (better || result.score === was.best || !was.code) ? { code: how.code } : was?.code ? { code: was.code } : {}),
     last: { n: ++p.n, kind: result.kind, score: result.score, parts: result.parts, lean: result.lean, ledger: result.ledger, ...(worst ? { worst } : {}), ...(hit?.brag ? { brag: hit.brag } : {}), ...(result.extreme ? { extreme: result.extreme } : {}) },
   };
   // What went wrong this time is remembered. Doing it again without the mistake sets it right
@@ -111,6 +114,32 @@ export function record(progress, course, missions, result, day, how = {}) {
   const gained = give(p, course, missions, day, result, { ...how, better, plays: p.missions[result.mission].plays });
   const before = xpOf(progress, course), after = xpOf(p, course);
   return { progress: p, better: better && !!was, gained, xp: after - before, rank: rankOf(after, course) === rankOf(before, course) ? undefined : rankOf(after, course) };
+}
+
+/** Two saves that belong to the same person, from two places. Nothing anybody earned gets lost. Settings and leftovers are from `a`, the one in front of you. */
+export function merge(a, b) {
+  const p = structuredClone(a), later = (x, y) => (!x ? y : !y ? x : x < y ? x : y), most = (x = 0, y = 0) => Math.max(x, y);
+  for (const [id, r] of Object.entries(b.missions)) {
+    const mine = p.missions[id];
+    if (!mine) { p.missions[id] = structuredClone(r); continue; }
+    const top = r.best > mine.best ? r : mine;
+    p.missions[id] = { ...mine, best: top.best, parts: { ...top.parts }, plays: most(mine.plays, r.plays), seen: [...new Set([...mine.seen, ...r.seen])], ...(mine.last ?? r.last ? { last: mine.last ?? structuredClone(r.last) } : {}) };
+    delete p.missions[id].code;
+    const code = top.code ?? (mine.best === r.best ? (mine.code ?? r.code) : undefined);
+    if (code) p.missions[id].code = code;
+  }
+  for (const [id, d] of Object.entries(b.badges)) p.badges[id] = later(p.badges[id], d);
+  for (const [d, n] of Object.entries(b.days)) p.days[d] = most(p.days[d], n);
+  for (const [id, e] of Object.entries(b.exams)) { const m = p.exams[id], top = !m || (e.passed && !m.passed) || (e.passed === m.passed && e.right > m.right) ? e : m; p.exams[id] = { ...top, passed: e.passed || m?.passed === true, tries: most(m?.tries, e.tries) }; }
+  for (const [id, c] of Object.entries(b.certs)) { const m = p.certs[id]; if (!m || (c.checked && !m.checked) || (!!c.checked === !!m.checked && c.day < m.day)) p.certs[id] = { ...c }; }
+  for (const k of ["night", "dares", "n", "fresh"]) p[k] = most(p[k], b[k]);
+  for (const k of Object.keys(p.counts)) p.counts[k] = most(p.counts[k], b.counts[k]);
+  for (const k of ["name", "full", "from"]) if (!p[k] && b[k]) p[k] = b[k];
+  p.workshop = [...new Set([...p.workshop, ...b.workshop])];
+  const once = (xs, key) => [...new Map(xs.map((x) => [key(x), x])).values()];
+  p.minds = once([...b.minds, ...p.minds], (x) => x.day + x.code).sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : x.jobs - y.jobs)).slice(-12);
+  p.sent = once([...b.sent, ...p.sent], (x) => x.r).slice(-60);
+  return p;
 }
 
 /** Whatever badges the player has earned and doesn't have yet. Changes p. */

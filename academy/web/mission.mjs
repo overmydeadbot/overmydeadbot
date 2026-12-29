@@ -6,6 +6,8 @@ import { bragOf, typeOfRun } from "../engine/persona.mjs";
 import { record, starsOf, worstOf } from "../engine/progress.mjs";
 import { resolve, varies } from "../engine/seed.mjs";
 import { compare, open, pack } from "../engine/share.mjs";
+import { offer } from "./account.mjs";
+import { began, ended, tell as tally } from "./api.mjs";
 import { C, person, pim } from "./art.mjs";
 import { notebook } from "./book.mjs";
 import { course, missions } from "./missions.mjs";
@@ -142,6 +144,7 @@ export async function mission(written, how = {}) {
   async function begin() {
     if (going) return;
     going = true;
+    began(m.id);
     brief.remove();
     talkBox.classList.remove("prep");
     sound("good");
@@ -183,6 +186,9 @@ export async function mission(written, how = {}) {
     const file = refile(got.progress);
     save(file.progress);
     const later = collect(), papers = pickUp();
+    ended(r);
+    for (const b of got.gained) tally("badge", b.id);
+    if (file.news) tally("mind", file.mind.kind.id);
     const won = starsOf(r.score), worst = worstOf(r), type = typeOfRun(course, r), line = bragOf(m, r, worst), good = !r.harms.length && won > 0;
     sound(won ? "win" : "lose");
     talk.rest();
@@ -191,6 +197,7 @@ export async function mission(written, how = {}) {
     const can = canHappen(m).length, seen = progress.missions[m.id].seen.length;
     const next = street[n + 1] ?? street.find((x) => !progress.missions[x.id]) ?? missions.find((x) => !progress.missions[x.id]);
     const whole = !before && street.every((x) => progress.missions[x.id]);
+    if (whole) tally("world", m.world);
     const result = { m, r, line, type, code: pack(m, d, seed), daily: how.daily?.n, dare: !!dare };
     const tell = h("h1", { tabindex: "-1" }, r.headline);
     const money = inWords(r.ledger), told = story(m, r);
@@ -210,8 +217,9 @@ export async function mission(written, how = {}) {
       ...office(papers),
       got.rank && h("p", { class: "gain rank" }, img("key", 2), h("span", {}, h("b", {}, got.rank.name), "That's what they call you now.")),
       h("div", { class: "row" }, first, button("Again", "key", again)),
+      offer({ jobs: Object.keys(progress.missions).length }),
       h("div", { class: "learn" }, h("p", { class: "small" }, "Worth remembering"), h("h2", {}, m.takeaway), m.term && h("details", {}, h("summary", {}, `There's a name for that: ${m.term.name}`), h("p", {}, m.term.says), m.term.more && h("p", {}, m.term.more))),
-      m.product && h("div", { class: "own" }, h("p", { class: "small" }, "If you run an agent yourself"), h("p", {}, m.product.says), h("div", { class: "row" }, m.product.command && copier("Copy the command", "key", m.product.command, { more: { "data-do": "command", title: m.product.command } }), button("Show me how", "key", () => notebook(m.id), { "data-do": "how" })), m.product.command && h("code", {}, m.product.command), h("p", { class: "small" }, m.product.honest)),
+      m.product && h("div", { class: "own", "data-mission": m.id }, h("p", { class: "small" }, "If you run an agent yourself"), h("p", {}, m.product.says), h("div", { class: "row" }, m.product.command && copier("Copy the command", "key", m.product.command, { more: { "data-do": "command", title: m.product.command } }), button("Show me how", "key", () => notebook(m.id), { "data-do": "how" })), m.product.command && h("code", {}, m.product.command), h("p", { class: "small" }, m.product.honest)),
       h("p", { class: "small" }, seen < can ? `You've seen ${seen} of ${can} ways this can go wrong. Some of them are worth it.` : "You've seen every way this can go wrong.", " ", m.world === "lab" && h("a", { class: "text", href: `${REPO}/blob/main/docs/contributing/missions.md` }, "Write a mission")));
     over(p, "end");
     if (won === 3) for (let i = 0; i < 4; i++) S.burst(S.W * (0.2 + 0.2 * i), S.H * 0.4, [C.gold, C.you, C.red, C.green], 22, { up: 170 });

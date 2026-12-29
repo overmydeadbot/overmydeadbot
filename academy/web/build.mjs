@@ -2,6 +2,7 @@
 // Turns the missions, the course and the integrations into plain web pages.
 //   node academy/web/build.mjs <folder>    write /play, /academy and /integrations into a folder
 //   node academy/web/build.mjs --serve     build into a temporary folder and open it on this computer
+//   add --api                              for a copy with the server behind it: counting, accounts, checked certificates
 //   add --with my-mission.json             put a mission in that isn't in the course yet, to try it
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -16,7 +17,7 @@ const SITE = "https://overmydeadbot.com", REPO = "https://github.com/overmydeadb
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [] } = {}) {
+export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [], api = false } = {}) {
   const course = json(join(here, "..", "course.json"));
   const missions = course.missions.map((id) => json(join(here, "..", "missions", `${id}.json`)));
   for (const m of drafts) { const at = missions.findIndex((x) => x.id === m.id); if (at < 0) missions.push(m); else missions[at] = m; }
@@ -42,7 +43,7 @@ ${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" conte
 <meta property="og:image:alt" content="${esc(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1C1626">
-<link rel="icon" href="/avatar.png"><link rel="apple-touch-icon" href="/avatar.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Jersey+20&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/play/web/${app || school ? "game" : "site"}.css">${counts ? '\n<script src="/cf.js" defer></script>' : ""}${app ? '\n<link rel="modulepreload" href="/play/web/missions.mjs"><link rel="modulepreload" href="/play/engine/engine.mjs">\n<script type="module" src="/play/web/app.mjs"></script>' : school ? '\n<script type="module" src="/play/web/academy.mjs"></script>' : ""}
@@ -76,9 +77,11 @@ ${app ? `<div id="app">${body}</div>` : body}
   for (const k of course.minds) page({ path: `play/as/${k.id}/`, hide: true, image: existsSync(join(here, "og", "as", `${k.id}.png`)) ? `/play/og/as/${k.id}.png` : pic("play"), title: `Turns out I'm ${k.name.replace(/^The/, "the")}`, about: `${k.says} What would you be? Do three jobs with an AI assistant and find out.`, alt: `${k.name}. ${k.says}`, app: true, body: words(k.name, k.says) });
   page({ path: "play/inspector/", image: pic("inspector"), title: `The inspector | ${course.title}`, about: "Twelve situations you haven't seen, and somebody with a clipboard. Pass, and there's a certificate in it.", app: true, body: words("The inspector", "Finish the jobs in one place, then come and answer for them.") });
   page({ path: "play/done/", title: `Your result | ${course.title}`, about, app: true, body: words("Your result", "Your scores stay in this browser.") });
+  for (const f of ["icon.svg", "favicon.ico", "apple-touch-icon.png"]) copyFileSync(join(root, "media", "logo", f), join(out, f));
   // Every script the game uses. The page builder itself stays home.
   const files = (dir) => readdirSync(join(here, "..", dir), { recursive: true }).filter((f) => f.endsWith(".mjs") && f !== "build.mjs").map((f) => `${dir}/${f}`);
   for (const f of [...files("engine"), ...files("web"), "web/game.css", "web/site.css"]) mkdirSync(join(out, "play", f, ".."), { recursive: true }), copyFileSync(join(here, "..", f), join(out, "play", f));
+  if (api) put("play/web/on.mjs", "// Written by the page builder: there's a server behind this copy.\nexport const ON = true;\n");
   put("play/web/missions.mjs", `export const course = ${JSON.stringify(course)};\nexport const missions = ${JSON.stringify(missions)};\nexport const workshop = ${JSON.stringify(workshop)};\n`);
   put("play/web/exams.mjs", `export const exams = ${JSON.stringify(json(join(here, "..", "exams.json")))};\n`);
   for (const f of existsSync(join(here, "og")) ? readdirSync(join(here, "og"), { recursive: true }).filter((f) => f.endsWith(".png")) : []) mkdirSync(join(out, "play/og", f, ".."), { recursive: true }), copyFileSync(join(here, "og", f), join(out, "play/og", f));
@@ -123,7 +126,7 @@ function badge(left, right) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${a + b}" height="22" role="img" aria-label="${left} ${right}"><rect width="${a}" height="22" fill="#0A0A0A"/><rect x="${a}" width="${b}" height="22" fill="#5AA2FF"/><g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11"><text x="10" y="15" fill="#F4F2ED" textLength="${a - 20}">${left}</text><text x="${a + 10}" y="15" fill="#0A0A0A" textLength="${b - 20}">${right}</text></g></svg>\n`;
 }
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 export function serve(dir, port = 0) {
   const s = createServer((req, res) => {
     let p;
@@ -136,12 +139,12 @@ export function serve(dir, port = 0) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), drafts = [];
+  const api = process.argv.includes("--api"), args = process.argv.slice(2).filter((a) => a !== "--api"), drafts = [];
   for (let i; (i = args.indexOf("--with")) >= 0; ) drafts.push(json(args.splice(i, 2)[1]));
   const [arg, port = 4173] = args;
   if (!arg) console.error("Say where: node academy/web/build.mjs <folder>, or --serve to look at it here"), process.exit(2);
   const out = arg === "--serve" ? mkdtempSync(join(tmpdir(), "omdb-play-")) : arg;
-  const n = build(out, { drafts });
+  const n = build(out, { drafts, api });
   console.log(`${n.missions} missions and ${n.integrations} integrations`);
   if (arg === "--serve") {
     const s = await serve(out, Number(port));

@@ -1,4 +1,5 @@
 // Night shift: the same questions, faster every time.
+import { tell } from "./api.mjs";
 import { dare } from "../engine/progress.mjs";
 import { deckOf, LIVES, shuffled, timeFor } from "../engine/night.mjs";
 import { C, picture, rect, shed } from "./art.mjs";
@@ -75,6 +76,7 @@ export function night() {
     const was = progress.night;
     if (streak > was) save({ ...progress, night: streak });
     const won = gains(collect());
+    tell("night", streak > 24 ? "25+" : streak > 9 ? "10-24" : "0-9");
     sound(streak > was ? "win" : "lose");
     talk.pim("Is it morning? I'll make coffee. Can I make coffee?", "happy");
     const head = h("h1", { tabindex: "-1" }, `${streak} right`);
