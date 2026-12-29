@@ -1,6 +1,6 @@
 {
   "name": "overmydeadbot",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "mcpName": "io.github.overmydeadbot/overmydeadbot",
   "description": "See whether your AI agent takes orders from strangers, and make it ask you before it acts.",
   "type": "module",
