@@ -5,9 +5,12 @@ import { loadMissions } from "../../academy/validate.mjs";
 import { CERT_ID, certId, certOf, draw, issue, mark, paperOf, PLAIN, shown, skillsOf, standing } from "../../academy/engine/exam.mjs";
 import { empty, restore } from "../../academy/engine/progress.mjs";
 import { rng } from "../../academy/engine/seed.mjs";
+import { webcrypto } from "node:crypto";
 import { qr } from "../../academy/web/qr.mjs";
 import { pdf } from "../../academy/web/pdf.mjs";
 import { PICTURE_NAMES } from "../../academy/web/art.mjs";
+
+globalThis.crypto ??= webcrypto; // every browser has it; Node 18 doesn't
 
 const { course, missions } = loadMissions(), exams = JSON.parse(readFileSync(new URL("../../academy/exams.json", import.meta.url), "utf8")), Q = exams.questions;
 const of = (id) => Q.filter((q) => q.track === id);

@@ -12,7 +12,7 @@ const mind = (p) => mindOf(course, runsOf(p, missions));
 /** The way of playing each job that comes closest to a kind of player. */
 const runs = new Map();
 for (const m of missions) { const ways = waysToPlay(m), step = Math.ceil(ways.length / 200); runs.set(m.id, await Promise.all(ways.filter((_, i) => i % step === 0).map(async ([r, d]) => [r, d, await run(r, structuredClone(d))]))); }
-const like = (score) => all((m) => runs.get(m.id).toSorted((a, b) => score(b[2]) - score(a[2]))[0]);
+const like = (score) => all((m) => [...runs.get(m.id)].sort((a, b) => score(b[2]) - score(a[2]))[0]);
 
 test("how you play decides what you are, and all eight can happen", async () => {
   const best = await all((m) => [m, bestOf(m)]), lazy = (i) => all((m) => [m, (lazyOf(m)[i] ?? lazyOf(m).at(-1))[1]]);

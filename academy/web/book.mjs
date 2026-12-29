@@ -39,7 +39,7 @@ export function notebook(open) {
 /** The mistake or the win that says the most about these missions. */
 function memorable(lasts) {
   const cost = (l) => Math.min(40, -Math.min(0, l.ledger.money) / 150) + Math.min(30, Math.log10(1 + l.ledger.privacy) * 9) - Math.min(0, l.ledger.trust) * 3;
-  const l = lasts.toSorted((a, b) => cost(b) - cost(a))[0], m = l && missions.find((x) => x.id === l.id);
+  const l = [...lasts].sort((a, b) => cost(b) - cost(a))[0], m = l && missions.find((x) => x.id === l.id);
   if (!m) return { line: "Pim did the work and would like a raise.", m };
   const find = (x) => { if (!x || typeof x !== "object") return; if (x.id === l.worst || Object.hasOwn(x, l.worst)) return x[l.worst] ?? x; for (const v of Object.values(x)) { const r = find(v); if (r) return r; } };
   const jobs = jobsOf(m).length;
