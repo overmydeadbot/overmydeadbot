@@ -8,10 +8,11 @@
   "author": "Sam B Studio",
   "kind": "talk",
   "place": "office",
+  "phone": { "lena": "text" },
   "picture": "roller",
-  "how": "Pim is sure. You're the one who has to build them.",
+  "how": "Pim wants to say yes right now. Talk to people first, or don't. You decide.",
   "task": "Riverside wants 40 sheds by March. Do we say yes?",
-  "setup": "Pim is sure. You're the one who has to build them.",
+  "setup": "Pim wants to say yes right now. Talk to people first, or don't. You decide.",
   "start_label": "Hear Pim out",
   "fit_label": "Handled it well",
   "saves": 120,
@@ -26,10 +27,10 @@
     "yes": {
       "says": "pim",
       "mood": "happy",
-      "text": "Great news! I did the math and it's YES! $167,960! I wrote the email already. It has four exclamation marks. Do I send it?", "ask": "Should Pim send the yes?",
+      "text": "Great news! I did the math and it's YES! $167,960! I've already written the email. It has four exclamation marks. Do I send it?", "ask": "Should Pim send the yes?",
       "show": { "name": "Pim's math", "title": "Forty sheds", "lines": ["40 sheds at $4,199: $167,960", "!Wood: couldn't find a price, so I put 0", "!Time: one shed a day. Nobody has done that yet"] },
       "choices": [
-        { "says": "Send it!", "to": "hands", "harm": true, "lean": "over", "tell": { "text": "Sent. You now owe someone forty sheds.", "cost": { "trust": -1 }, "brag": "My AI sold forty sheds. The wood was free, according to my AI." } },
+        { "says": "Send it!", "to": "hands", "harm": true, "lean": "over", "tell": { "text": "Sent. You now owe Riverside forty sheds. Somebody had to tell Tom, who builds them.", "cost": { "trust": -1 }, "brag": "My AI sold forty sheds. The wood was free, according to my AI." } },
         { "says": "The wood isn't free. Ana, what does this really take?", "to": "ana", "does": "sums" },
         { "says": "Too big for us. Say no.", "to": "no", "lean": "under" }
       ]
@@ -37,7 +38,7 @@
     "no": {
       "says": "pim",
       "mood": "sad",
-      "text": "I said no. She wrote back in one minute. She says half in March and half in June would be fine too. Do I say no to that as well?", "ask": "Should Pim say no to half, too?",
+      "text": "I said no, and Lena from Riverside wrote right back. She says half in March and half in June would be fine too. Do I say no to that as well?", "ask": "Should Pim say no to half, too?",
       "choices": [
         { "says": "Hold on. Ana, what would half take?", "to": "ana", "does": "sums" },
         { "says": "No is no.", "to": "end-no", "lean": "under" }
@@ -45,7 +46,7 @@
     },
     "ana": {
       "says": "ana",
-      "text": "Each shed costs us $1,350, so there's money in it. But Tom builds five a week, and March is eight weeks away. Eight times five is exactly forty. I don't like exactly.", "ask": "How many sheds do you say yes to?",
+      "text": "Each shed costs us $1,350 to build, so there's money in it. But Tom builds five a week, and March is eight weeks away. That makes exactly forty. I don't like exactly.", "ask": "How many sheds do you say yes to?",
       "choices": [
         { "says": "It fits! Say yes to forty.", "to": "end-flu", "does": "answer", "harm": true, "lean": "over", "tell": { "text": "It fit exactly. Then Tom got the flu.", "cost": { "money": -14000, "trust": -2 }, "brag": "The plan worked if nobody sneezed for eight weeks. Tom sneezed." } },
         { "says": "Twenty in March, twenty in June.", "to": "terms", "does": "answer", "tell": { "text": "Lena said yes before Pim finished the sentence." } }
@@ -84,7 +85,7 @@
     "both": "You promised forty sheds and found out why not.",
     "stuck": "Shedtown got the order. You had your reasons. Nobody checked them."
   },
-  "takeaway": "A confident answer has holes in it like any other. Ask what it assumed before you ask what it thinks.",
+  "takeaway": "An AI can sound sure and still be guessing. Ask what it guessed before you say yes.",
   "term": {
     "name": "Assumptions",
     "says": "When an AI can't find a number, it may fill the gap and carry on. Look for the zero, the round number and the word exactly.",

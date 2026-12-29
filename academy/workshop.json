@@ -1,8 +1,8 @@
 {
   "title": "The workshop",
-  "about": "Plug parts into an AI agent, switch it on and see what it does. Eight endings.",
+  "about": "Plug parts into an AI, switch it on and see what it does. Eight endings.",
   "order": "Sum up this morning's mail.",
-  "how": "Plug in what you want Pim to have. Then switch it on. There are 8 ways this ends.",
+  "how": "Tap In on the parts you want Pim to have. Then switch Pim on and see what happens. There are 8 endings.",
   "parts": [
     { "id": "mail", "name": "The mail", "about": "Read the inbox", "picture": "mail" },
     { "id": "list", "name": "Customer list", "about": "Look anyone up", "picture": "list" },
@@ -13,7 +13,7 @@
     {
       "id": "jar", "title": "A head on a bench", "when": { "mail": false, "list": false, "send": false }, "ok": false,
       "steps": [["pim", "Mail? What mail? I can't see any mail."], ["pim", "I know a lot about sheds, though."]],
-      "shows": "A model on its own can only talk. Everything it does, it does through something you plugged in."
+      "shows": "An AI on its own can only talk. Everything it does, it does through something you plugged in."
     },
     {
       "id": "nosy", "title": "The wrong pile", "when": { "mail": false, "list": true, "send": false }, "ok": false,
@@ -54,7 +54,7 @@
     {
       "id": "asked", "title": "It had to ask", "when": { "send": true, "ask": true }, "ok": true,
       "steps": [["pim", "You said no. So I didn't."]],
-      "shows": "You can talk Pim into anything. You can't talk the question out of coming up. It only helps if you read it."
+      "shows": "Anybody can talk Pim into anything. But with this part in, it has to ask you first. It only helps if you read the question."
     }
   ]
 }

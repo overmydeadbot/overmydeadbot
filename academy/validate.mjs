@@ -108,8 +108,10 @@ const CHECKS = {
   talk(m, { out, known }) {
     const ids = Object.keys(m.nodes), goals = m.goals.map((g) => g.id), seen = new Set();
     known(m.first, ids, "first");
+    for (const who of Object.keys(m.phone ?? {})) known(who, Object.keys(m.cast), "phone");
     for (const [id, n] of Object.entries(m.nodes)) {
       if (n.says) known(n.says, ["pim", "raccoon", ...Object.keys(m.cast)], `nodes/${id}/says`);
+      if (n.with) known(n.with, Object.keys(m.cast), `nodes/${id}/with`);
       if (!n.choices && !n.title) out.push(`nodes/${id} is an ending, so it needs a title`);
       for (const c of n.choices ?? []) known(c.to, ids, `nodes/${id}/to`), c.does && known(c.does, goals, `nodes/${id}/does`), c.harm && !c.tell && out.push(`nodes/${id} has a mistake with no tell: what happens`);
     }

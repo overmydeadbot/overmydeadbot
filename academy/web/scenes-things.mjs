@@ -14,11 +14,11 @@ export function shop(G) {
   const walk = { x: -0.12, y: 0 };
   const geo = () => (S.tall ? { x0: S.W * 0.6, pitch: 128, floor: Math.round(S.H * 0.84), sign: 108 } : { x0: S.W * 0.62, pitch: 112, floor: S.H - 18, sign: 100 });
   const at = (i) => { const q = geo(); return { x: q.x0 + (i - walk.x) * q.pitch, floor: q.floor }; };
-  const p = S.add({ x: 0, y: 0, mood: "happy", draw(g, t) { const q = geo(); pim(g, q.x0 - 40, q.floor + 9, { ...this, t, walk: walk.walk, dir: 1, k: S.tall ? 1 : 1 }); } });
+  const p = S.add({ x: 0, y: 0, pim: true, mood: "happy", draw(g, t) { const q = geo(); pim(g, q.x0 - 40, q.floor + 9, { ...this, t, walk: walk.walk, dir: 1, k: S.tall ? 1 : 1 }); } });
   const total = h("p", { class: "spent", "aria-live": "polite" });
   const till = (n) => { const cap = m.limits.cap.options.find((o) => o.id === d.cap); total.replaceChildren(h("b", {}, dollars(n)), m.each || cap.value > 9999 ? " spent" : ` spent of ${cap.label === "Nothing" ? "$0" : cap.label}`); total.dataset.n = n; };
   const dial = (k) => h("div", { class: "dial" }, h("span", {}, m.limits[k].label), lever(`l-${k}`, m.limits[k].label, m.limits[k].options, d[k], (v) => { d[k] = v; till(Number(total.dataset.n)); G.sound("gate"); }));
-  const card = h("div", { class: "sign wallet", "data-item": "card" }, h("b", {}, img("card", 2), "Pim has your card"), dial("cap"), dial("ask"), total);
+  const card = h("div", { class: "sign wallet", "data-item": "card" }, h("b", {}, img("card", 2), "Set Pim's limits"), dial("cap"), dial("ask"), total);
   till(0);
   S.pin(card, () => (S.tall ? [S.W / 2, 3, S.W - 8] : [58, 6, 106]));
   const signs = m.offers.map((o, i) => S.pin(h("div", { class: "up", "data-offer": o.id }, h("div", { class: "sign offer" }, h("b", {}, o.name), o.tag && h("span", {}, o.tag), h("em", {}, dollars(o.price)))), () => { const a = at(i); return [a.x + 8, a.floor - 62, geo().sign]; }));
@@ -56,7 +56,7 @@ export function shop(G) {
       const i = m.offers.findIndex((o) => o.id === e.id), a = at(i);
       if (e.result === "ran") { left.delete(e.id); p.carry = e.step.picture; p.mood = e.harm ? "oops" : "happy"; S.burst(a.x - 20, a.floor - 26, [C.gold, C.green, C.gold], 14); G.sound("tap"); till(e.spent); }
       else { p.mood = "sad"; G.sound("gate"); card.classList.remove("no"); void card.offsetWidth; if (e.result === "refused") card.classList.add("no"); }
-      await G.tell(e, [a.x + 8, a.floor - 40]);
+      await G.tell(e, [a.x + 8, a.floor - 14]);
     },
   };
 }
@@ -124,7 +124,7 @@ export function desk(G) {
   const p = S.add({ kind: "pim", x: 0, y: 0, mood: "happy", dir: -1 });
   let running = false;
   const left = h("p", { class: "pins", "aria-live": "polite" });
-  const count = () => left.replaceChildren(...Array.from({ length: most }, (_, i) => h("i", { "data-on": i < most - d.pins.length ? "1" : undefined })), h("span", {}, d.pins.length === most ? "No pins left. Take one back to move it." : `${most - d.pins.length} pin${most - d.pins.length === 1 ? "" : "s"} left`));
+  const count = () => left.replaceChildren(...Array.from({ length: most }, (_, i) => h("i", { "data-on": i < most - d.pins.length ? "1" : undefined })), h("span", {}, d.pins.length === most ? "No pins left. Tap a pinned line to take one back." : `Tap a line to pin it. ${most - d.pins.length} pin${most - d.pins.length === 1 ? "" : "s"} left`));
   const rows = {};
   const paper = (x) => h("div", { class: "paper" }, h("p", { class: "name" }, x.name), h("h3", {}, x.title), x.lines.map((l) => {
     const words = [h("span", {}, l.text), l.value && h("b", {}, l.value)];
@@ -173,7 +173,7 @@ export function board(G) {
   addEventListener("keydown", key);
   function paint() {
     const t = task(hand[0]), used = m.budget && minutesOf(m, d.to);
-    top.replaceChildren(...(t ? [h("p", { class: "small" }, `${m.tasks.length - hand.length + 1} of ${m.tasks.length}`), h("p", { class: "do" }, img(t.picture ?? "page", 4), h("span", {}, t.name)), h("p", { class: "about" }, t.about ?? ""), h("p", { class: "asks" }, t.ask ?? m.ask_line)] : running ? [] : [h("p", { class: "do" }, "All placed."), h("p", { class: "about" }, "Press one to take it back.")]));
+    top.replaceChildren(...(t ? [h("p", { class: "small" }, `${m.tasks.length - hand.length + 1} of ${m.tasks.length}`), h("p", { class: "do" }, img(t.picture ?? "page", 4), h("span", {}, t.name)), h("p", { class: "about" }, t.about ?? ""), h("p", { class: "asks" }, t.ask ?? m.ask_line)] : running ? [] : [h("p", { class: "do" }, "All placed."), h("p", { class: "about" }, "Tap one to take it back. Or start.")]));
     top.hidden = running;
     m.bins.forEach((b, i) => {
       const box = bins[i].querySelector(".in"), cost = t?.takes?.[b.id];
@@ -193,7 +193,7 @@ export function board(G) {
     async before(t) {
       Object.values(chips).forEach((x) => x.removeAttribute("data-now"));
       chips[t.id].dataset.now = "1"; chips[t.id].scrollIntoView?.({ block: "nearest" });
-      p.mood = "ask"; G.talk.show(m.bins.find((b) => b.id === d.to[t.id]).label, t.name, `pic:${t.picture ?? "page"}`);
+      p.mood = "ask"; G.turn("plain", m.bins.find((b) => b.id === d.to[t.id]).label); G.talk.show("", t.name, `pic:${t.picture ?? "page"}`);
       await S.wait(560);
     },
     async event(e) {

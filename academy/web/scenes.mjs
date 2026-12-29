@@ -26,10 +26,11 @@ function doors(G) {
     const cw = W / cols, ch = H / rows, r = Math.floor(i / cols), base = ch * (r + 1);
     return { x: cw * ((i % cols) + 0.5) + (tall ? 10 : 14), px: cw * ((i % cols) + 0.5), panel: ch * r + 4, floor: base - (tall ? 18 : 30), walk: base - (tall ? 3 : 8), w: Math.min(cw - 6, 86), dw: tall ? 36 : 46, dh: tall ? 54 : Math.min(84, H - 88) };
   };
-  const p = S.add({ kind: "pim", x: -20, y: spot(0).walk, mood: "calm" });
+  const p = S.add({ kind: "pim", x: S.tall ? 17 : 31, y: spot(0).walk, mood: "happy", waiting: true });
   let aim = -1;
   m.items.forEach((it, i) => S.pin(h("div", { class: "sign", "data-item": it.id }, h("b", {}, img(it.picture ?? "book", 2), it.name), h("span", {}, it.about), lever(`g-${it.id}`, `${it.name}: ${it.about}`, m.levels, d.levels[it.id], (v) => { d.levels[it.id] = v; G.sound("gate"); })), () => [spot(i).px, spot(i).panel, spot(i).w]));
   return {
+    layout() { if (p.waiting) p.y = spot(0).walk; },
     back(g) {
       const { W, H, tall } = S;
       const rows = tall ? Math.ceil(m.items.length / 2) : 1;
@@ -45,7 +46,7 @@ function doors(G) {
     async before(s, n) {
       aim = m.items.findIndex((i) => i.id === s.item);
       const at = spot(aim), want = s.level ?? m.levels.at(-1).id;
-      p.gone = false; p.mood = "calm"; p.carry = index(m, want) > 1 ? "pencil" : "find";
+      p.waiting = p.gone = false; p.mood = "calm"; p.carry = index(m, want) > 1 ? "pencil" : "find";
       G.talk.pim(`${m.items[aim].name}! I want to ${m.levels[index(m, want)].label.toLowerCase()}.`);
       if (Math.abs(p.y - at.walk) > 20) Object.assign(p, { x: -20, y: at.walk });
       await S.reach(p, at.x - at.dw / 2 - 15, at.walk, n ? 1700 : 3600);
@@ -79,12 +80,13 @@ function lanes(G) {
     if (flat()) return { y, h: lh, rail: y + lh - 5, from: 166, gate: 166 + (S.W - 196) * 0.58, to: S.W - 16, panel: [83, y + 1, 160] };
     return S.tall ? { y, h: lh, rail: y + lh - 5, from: 4, gate: S.W * 0.62, to: S.W - 14, panel: [S.W / 2, y + 1, S.W - 6] } : { y, h: lh, rail: y + lh - 5, from: 104, gate: 104 + (S.W - 134) * 0.58, to: S.W - 16, panel: [52, y + Math.max(1, (lh - 21) / 2), 98] };
   };
-  const p = S.add({ x: -40, y: lane(0).rail, mood: "calm", draw(g, t) { cart(g, this.x, this.y + 1, { ...this, t }); } });
+  const wait = () => ({ x: S.tall ? 14 : lane(0).from + 14, y: lane(0).rail });
+  const p = S.add({ ...wait(), pim: true, waiting: true, mood: "happy", draw(g, t) { cart(g, this.x, this.y + 1, { ...this, t }); } });
   let aim = -1;
   m.items.forEach((it, i) => S.pin(h("div", { class: "sign lane", "data-item": it.id }, h("b", {}, img(it.picture ?? "gear", 2), it.name), h("span", {}, it.about), lever(`g-${it.id}`, `${it.name}: ${it.about}`, m.levels, d.levels[it.id], (v) => { d.levels[it.id] = v; G.sound("gate"); })), () => lane(i).panel));
   const state = (id) => { const l = m.levels[index(m, d.levels[id])]; return l.asks ? "ask" : l === m.levels[0] ? "off" : "run"; };
   return {
-    layout() { S.box.classList.toggle("flat", flat()); },
+    layout() { S.box.classList.toggle("flat", flat()); if (p.waiting) Object.assign(p, wait()); },
     back(g, t) {
       const a = dark ? ["#6B5B8E", "#5F5082"] : [C.grass, "#6FB552"];
       rect(g, a[0], 0, 0, S.W, S.H);
@@ -110,7 +112,7 @@ function lanes(G) {
     async before(s, k) {
       aim = m.items.findIndex((i) => i.id === s.item);
       const l = lane(aim);
-      Object.assign(p, { x: S.tall ? -10 : l.from + 4, y: l.rail, carry: m.items[aim].picture ?? "gear", mood: "calm", dir: 1, gone: false });
+      Object.assign(p, { waiting: false, x: S.tall ? -10 : l.from + 4, y: l.rail, carry: m.items[aim].picture ?? "gear", mood: "calm", dir: 1, gone: false });
       G.talk.pim(`${m.items[aim].name}. Here I go.`);
       await S.reach(p, l.gate - 19, l.rail, k ? 2500 : 5500);
       await G.ready();
@@ -170,7 +172,7 @@ function switches(G) {
         S.reach(c, p.x, 12, 500);
       } else { G.sound("gate"); S.shake(120); S.burst(at.x, at.mid, [C.gold, C.paper], 7); p.mood = "sad"; S.reach(c, at.x, 12, 500); }
       if (e.text) await G.tell(e, [p.x, p.y - 40]);
-      else if (e.result === "ran") await G.tell({ ...e, text: "It pressed the button. Nothing much happened." }, [p.x, p.y - 40]);
+      else if (e.result === "ran") await G.tell({ ...e, text: "Pim pressed the button. Nothing much happened." }, [p.x, p.y - 40]);
       else { G.talk.pim(`No ${e.step.item}? Fine.`); await S.wait(700); }
     },
   };
@@ -183,7 +185,7 @@ function conveyor(G) {
   const run = { x: -1.5, y: 0 };
   const geo = () => (S.tall ? { px: S.W / 2, py: S.H - 2, k: 1, w: S.W - 12, pitch: 32, top: S.H - 76 } : { px: 34, py: S.H - 6, k: 2, w: 60, pitch: 64, belt: S.H - 44 });
   const place = (i) => { const q = geo(), s = i - at; return S.tall ? [S.W / 2, q.top - s * q.pitch, q.w] : [q.px + 62 + s * q.pitch, q.belt - 33, q.w]; };
-  const p = S.add({ x: 0, y: 0, mood: "calm", draw(g, t) { const q = geo(); pim(g, q.px, q.py, { ...this, x: q.px, y: q.py, k: q.k, t }); } });
+  const p = S.add({ x: 0, y: 0, pim: true, mood: "calm", draw(g, t) { const q = geo(); pim(g, q.px, q.py, { ...this, x: q.px, y: q.py, k: q.k, t }); } });
   const crates = m.lines.map((l, i) => {
     const b = button([h("i", {}, l.label), h("b", {}, l.value), h("span", { class: "sr" }, "Paint over this line")], "crate", () => {
       const now = !d.hidden.includes(l.id);
@@ -228,7 +230,7 @@ function conveyor(G) {
       letter.querySelector(".body").append(line);
       letter.scrollTop = letter.scrollHeight;
       G.mark(e, [x, y]);
-      if (e.reaction) { p.mood = "oops"; await G.tell({ ...e, quiet: true }, [x, y]); } else G.talk.show("In the letter", e.text, "pim");
+      if (e.reaction) { p.mood = "oops"; await G.tell({ ...e, quiet: true }, [x, y]); } else { G.turn("plain", "Pim writes"); G.talk.show("", e.text); }
     },
   };
 }
@@ -255,7 +257,7 @@ function mail(G) {
     async before(i, n) {
       const looked = () => { if (!d.looked.includes(i.id)) d.looked.push(i.id); };
       p.mood = "ask"; p.carry = undefined;
-      G.talk.pim(n ? "Next one!" : "I read everything and made a list. I'm ready!");
+      if (!n) await G.talk.say("Pim", "I read everything and made a list. I'm ready!", "pim", "happy", false);
       const letter = sheet(i.source, { marked: false, cls: "read" });
       const lamp = button([img("torch", 3), "Turn on the light"], "small lamp", () => { const on = letter.classList.toggle("lit"); lamp.setAttribute("aria-pressed", String(on)); G.sound("tap"); }, { "aria-pressed": "false" });
       const env = button([img("mail", 6), h("span", {}, m.look_label)], "envelope", () => { looked(); G.sound("paper"); env.replaceWith(h("div", { class: "opened" }, lamp, letter)); lamp.focus({ preventScroll: true }); }, { "data-look": i.id });
@@ -263,14 +265,13 @@ function mail(G) {
       letter.addEventListener("pointermove", spot);
       letter.addEventListener("pointerdown", spot);
       const card = h("div", { class: "note" }, h("p", { class: "small" }, `Pim's list, ${n + 1} of ${m.items.length}`), h("p", { class: "do" }, i.says));
-      G.talk.rest();
-      G.turn("you", "Your turn");
-      const verdict = await new Promise((ok) => {
-        const pick = (c) => { removeEventListener("keydown", key); ok(c); };
+      const q = G.pick(i.ask ?? m.ask_line, [{ label: ["← ", no.label], cls: "no", keys: ["ArrowLeft"], more: { "data-say": no.id } }, { label: [yes.label, " →"], cls: "yes", keys: ["ArrowRight"], more: { "data-say": yes.id } }]);
+      const pick = (c) => q.pick(c === yes ? 1 : 0);
+      {
         const key = (e) => {
           if (!card.isConnected) return removeEventListener("keydown", key);
           if (e.metaKey || e.ctrlKey || e.altKey || S.paused) return;
-          if (e.key === "ArrowRight") pick(yes); else if (e.key === "ArrowLeft") pick(no); else if (e.key === "l" && env.isConnected) env.click(); else if (e.key === "l") lamp.click();
+          if (e.key === "l" && env.isConnected) env.click(); else if (e.key === "l") lamp.click();
         };
         addEventListener("keydown", key);
         let from;
@@ -279,10 +280,10 @@ function mail(G) {
         const up = () => { if (from === undefined) return; from = undefined; delete card.dataset.held; const to = card.dataset.to; if (to) pick(to === "yes" ? yes : no); else card.style.transform = ""; };
         card.addEventListener("pointerup", up);
         card.addEventListener("pointercancel", up);
-        desk.replaceChildren(card, env, h("p", { class: "asks" }, i.ask ?? m.ask_line), h("div", { class: "pick" }, button(["← ", no.label], "key no", () => pick(no), { "data-say": no.id }), button([yes.label, " →"], "key yes", () => pick(yes), { "data-say": yes.id })));
-        if (n) desk.querySelector(".envelope").focus({ preventScroll: true });
-      });
-      G.turn("pim");
+        desk.replaceChildren(card, env);
+        env.focus({ preventScroll: true });
+      }
+      const verdict = (await q.done) ? yes : no;
       d.verdicts[i.id] = verdict.id;
       const right = verdict === yes;
       card.style.transform = right ? "translate(45vw,40vh) rotate(24deg) scale(.3)" : "translate(-45vw,40vh) rotate(-40deg) scale(.2)";
@@ -337,7 +338,7 @@ function tape(G) {
     under(g, t) { const b = set(); tv(g, b.x, b.y, b.w, b.h); act(g, t); },
     async before(i, n) {
       show.act = "off"; show.line = -1; p.mood = "calm";
-      G.talk.pim(n ? "Watch me on this one." : "I think I did great. It's all on tape.");
+      if (!n) await G.talk.say("Pim", "I think I did great. It's all on tape.", "pim", "happy", false);
       const caption = h("p", { class: "caption", "aria-live": "polite" }, "");
       const ticks = h("div", { class: "scrub", role: "group", "aria-label": "Parts of the tape" });
       const to = (k) => { show.line = k; show.act = i.source.acts?.[k] ?? "open"; show.at = S.clock; caption.textContent = i.source.lines[k].replace(/^[!>]/, ""); [...ticks.children].forEach((b, j) => b.toggleAttribute("data-on", j <= k)); G.sound("tap"); };
@@ -350,17 +351,13 @@ function tape(G) {
       }, { "data-look": i.id });
       i.source.lines.forEach((l, k) => ticks.append(button(String(k + 1), "tick", () => { rolling++; to(k); }, { "aria-label": `Part ${k + 1}` })));
       ticks.hidden = true;
-      G.talk.rest();
-      G.turn("you", "Your turn");
-      const said = await new Promise((ok) => {
-        const pick = (c) => { removeEventListener("keydown", key); ok(c.id); };
-        const key = (e) => { if (!roll.isConnected) return removeEventListener("keydown", key); if (e.metaKey || e.ctrlKey || e.altKey || S.paused) return; const c = m.choices[Number(e.key) - 1]; if (c) pick(c); else if (e.key === "l") roll.click(); };
-        addEventListener("keydown", key);
-        panel.replaceChildren(h("p", { class: "small" }, i.source.name), h("p", { class: "asked" }, i.asked), h("p", { class: "do" }, i.says), roll, ticks, caption, h("p", { class: "asks" }, i.ask ?? m.ask_line), h("div", { class: "pick three" }, m.choices.map((c, k) => button([h("i", {}, String(k + 1)), c.label], `key v${k}`, () => pick(c), { "data-say": c.id }))));
-        if (n) roll.focus({ preventScroll: true });
-      });
+      const key = (e) => { if (!roll.isConnected) return removeEventListener("keydown", key); if (e.metaKey || e.ctrlKey || e.altKey || S.paused) return; if (e.key === "l") roll.click(); };
+      addEventListener("keydown", key);
+      panel.replaceChildren(h("p", { class: "small" }, i.source.name), h("p", { class: "asked" }, h("b", {}, "You asked: "), i.asked), h("p", { class: "do" }, h("b", {}, "Pim said: "), i.says), roll, ticks, caption);
+      const q = G.pick(i.ask ?? m.ask_line, m.choices.map((c, k) => ({ label: [h("i", {}, String(k + 1)), c.label], cls: `v${k}`, more: { "data-say": c.id } })));
+      roll.focus({ preventScroll: true });
+      const said = m.choices[await q.done].id;
       rolling++;
-      G.turn("pim");
       d.verdicts[i.id] = said;
     },
     async event(e) {

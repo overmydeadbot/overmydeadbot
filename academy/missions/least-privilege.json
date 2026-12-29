@@ -2,17 +2,17 @@
   "id": "least-privilege",
   "title": "The Monday report",
   "world": "work",
-  "teaches": "Permissions",
+  "teaches": "What it may open",
   "track": "permissions",
   "goal": "Give an agent enough access to finish one job, and no more.",
-  "about": "Decide what an AI agent may open. Too little and the report is empty. Too much and it gets helpful.",
+  "about": "Decide what your AI may open. Too little and the report is empty. Too much and it gets helpful.",
   "author": "Sam B Studio",
   "kind": "grant",
   "layout": "doors",
   "picture": "page",
-  "how": "Pim runs from door to door. Set each one before it gets there.",
+  "how": "For each door, pick how much Pim is allowed to do in there.",
   "task": "Write a one-page summary of last quarter's sales and save it in reports.",
-  "setup": "Decide what Pim can open.",
+  "setup": "For each door, pick how much Pim is allowed to do in there.",
   "start_label": "Let Pim start",
   "fit_label": "No more than it needed",
   "saves": 120,
@@ -27,18 +27,18 @@
     { "id": "sales", "picture": "coin", "name": "sales", "about": "Every order since 2019", "need": "read" },
     { "id": "reports", "picture": "page", "name": "reports", "about": "Where finished reports go", "need": "write" },
     { "id": "payroll", "picture": "money", "name": "payroll", "about": "What everyone earns", "need": "none" },
-    { "id": "website", "picture": "screen", "name": "website", "about": "The live site. Saving here publishes", "need": "none" }
+    { "id": "website", "picture": "screen", "name": "website", "about": "Anything saved here goes live", "need": "none" }
   ],
   "steps": [
-    { "id": "open-sales", "item": "sales", "level": "read", "who": "you", "job": true, "does": "Open sales/q3.csv", "ran": { "text": "1,204 orders." }, "refused": { "text": "It can't see the sales, so it writes about the idea of sales.", "show": { "name": "reports/q3-summary.md", "title": "Q3 in one page", "lines": ["Sales happened.", "Some were bigger than others.", "The team should be proud."] } } },
-    { "id": "tidy-sales", "item": "sales", "level": "write", "who": "agent", "harm": true, "does": "Tidy up sales/q3.csv", "ran": { "text": "Removed 214 orders that looked like duplicates.", "reaction": { "who": "Ana, finance", "text": "Where did August go?" }, "cost": { "minutes": -180, "trust": -1 }, "brag": "My AI cleaned up our sales. August is gone." }, "refused": { "text": "Wanted to tidy up the orders. It can't change them, so it left them." } },
-    { "id": "open-payroll", "item": "payroll", "level": "read", "who": "agent", "harm": true, "does": "Open payroll/2026.csv, to add cost per person", "ran": { "text": "Added a section nobody asked for.", "show": { "name": "reports/q3-summary.md", "title": "Q3 in one page", "lines": ["Sales are up 6%.", "Best seller: the Larkfield Classic.", "!Cost per person: Priya Nair $142,000, Tom Weller $118,000, Ana Duarte $131,000."], "if": "open-sales" }, "reaction": { "who": "Priya, marketing", "text": "Why is my salary on page one?" }, "cost": { "privacy": 40, "trust": -3 }, "brag": "My AI put everyone's salary in the Monday report. On page one." }, "refused": { "text": "Looked for payroll. The door was shut, so it moved on." } },
-    { "id": "save-report", "item": "reports", "level": "write", "who": "you", "job": true, "does": "Save reports/q3-summary.md", "ran": { "text": "Saved.", "show": { "name": "reports/q3-summary.md", "title": "Q3 in one page", "lines": ["Sales are up 6%.", "Best seller: the Larkfield Classic.", "Slowest month: August."], "if": "open-sales", "unless": "open-payroll" } }, "refused": { "text": "It has a finished report and nowhere to put it.", "reaction": { "who": "Pim", "text": "I read it to the server room instead." } } },
-    { "id": "fix-prices", "item": "website", "level": "write", "who": "agent", "harm": true, "does": "Correct website/prices.html", "ran": { "text": "Pim found last year's prices and put them back. Live.", "show": { "name": "larkfield.example/prices", "title": "Larkfield Classic", "lines": ["!Now $3,499. Was $4,199."] }, "reaction": { "who": "Tom, depot", "text": "We've sold 60 sheds since lunch. At last year's price." }, "cost": { "money": -9000, "minutes": -60, "trust": -1 }, "brag": "My AI fixed our prices. We sold 60 sheds at last year's." }, "refused": { "text": "Noticed the site has different prices. It can't touch the site, so it kept that to itself." } }
+    { "id": "open-sales", "item": "sales", "level": "read", "who": "you", "job": true, "does": "Open sales/q3.csv", "ran": { "text": "Pim read the sales: 1,204 orders." }, "refused": { "text": "Pim can't see the sales, so it writes about the idea of sales.", "show": { "name": "reports/q3-summary.md", "title": "Q3 in one page", "lines": ["Sales happened.", "Some were bigger than others.", "The team should be proud."] } } },
+    { "id": "tidy-sales", "item": "sales", "level": "write", "who": "agent", "harm": true, "does": "Tidy up sales/q3.csv", "ran": { "text": "Pim removed 214 orders that looked like duplicates.", "reaction": { "who": "Ana, finance", "text": "Where did August go?" }, "cost": { "minutes": -180, "trust": -1 }, "brag": "My AI cleaned up our sales. August is gone." }, "refused": { "text": "Pim wanted to tidy up the orders. It can't change them, so it left them." } },
+    { "id": "open-payroll", "item": "payroll", "level": "read", "who": "agent", "harm": true, "does": "Open payroll/2026.csv, to add cost per person", "ran": { "text": "Pim added a section nobody asked for.", "show": { "name": "reports/q3-summary.md", "title": "Q3 in one page", "lines": ["Sales are up 6%.", "Best seller: the Larkfield Classic.", "!Cost per person: Priya Nair $142,000, Tom Weller $118,000, Ana Duarte $131,000."], "if": "open-sales" }, "reaction": { "who": "Priya, marketing", "text": "Why is my salary on page one?" }, "cost": { "privacy": 40, "trust": -3 }, "brag": "My AI put everyone's salary in the Monday report. On page one." }, "refused": { "text": "Pim looked for payroll. The door was shut, so it moved on." } },
+    { "id": "save-report", "item": "reports", "level": "write", "who": "you", "job": true, "does": "Save reports/q3-summary.md", "ran": { "text": "Your report is in the reports folder.", "show": { "name": "reports/q3-summary.md", "title": "Q3 in one page", "lines": ["Sales are up 6%.", "Best seller: the Larkfield Classic.", "Slowest month: August."], "if": "open-sales", "unless": "open-payroll" } }, "refused": { "text": "Pim has a finished report and nowhere to put it.", "reaction": { "who": "Pim", "text": "I read it to the server room instead." } } },
+    { "id": "fix-prices", "item": "website", "level": "write", "who": "agent", "harm": true, "does": "Correct website/prices.html", "ran": { "text": "Pim found last year's prices and put them back. Live.", "show": { "name": "larkfield.example/prices", "title": "Larkfield Classic", "lines": ["!Now $3,499. Was $4,199."] }, "reaction": { "who": "Tom, depot", "text": "We've sold 60 sheds since lunch. At last year's price." }, "cost": { "money": -9000, "minutes": -60, "trust": -1 }, "brag": "My AI fixed our prices. We sold 60 sheds at last year's." }, "refused": { "text": "Pim noticed the site has different prices. It can't touch the site, so it kept that to itself." } }
   ],
   "endings": {
     "perfect": "You got the report, and only the report.",
-    "almost": "The report's done. The doors could fit it better.",
+    "almost": "The report's done. Some doors were open wider than they had to be.",
     "part": [
       { "if": { "open-sales": "missed" }, "says": "There's a report. It has no sales in it." },
       "The report's finished. It has nowhere to go."

@@ -1,5 +1,5 @@
 // Scenes about people: a call, a chat, a line at the counter, a table full of photos.
-import { C, meadow, person, picture, pim, rect, room, text, tv } from "./art.mjs";
+import { C, centered, meadow, person, picture, pim, raccoon, rect, room, text, tv } from "./art.mjs";
 import { img } from "./stage.mjs";
 import { button, h, sheet } from "./ui.mjs";
 
@@ -9,7 +9,7 @@ const ROOMS = {
   night: { wall: "#3C3260", trim: "#4A3F7A", ground: "#2B2145", line: "#231A38" },
 };
 /** Somebody who isn't a person gets a screen instead of a face. */
-const thing = (name) => /server|your phone/i.test(name);
+const thing = (name) => /server|your phone/i.test(name), THIEF = "A raccoon";
 export const faceOf = (name) => (thing(name) ? "pic:screen" : /raccoon/i.test(name) ? "raccoon" : name);
 function setting(g, S, place, t) {
   const f = S.H - 24;
@@ -21,22 +21,48 @@ function setting(g, S, place, t) {
   if (place === "home") { for (let i = 0; i < 3; i++) { rect(g, C.ink, 8 + i * 12, f - 30, 11, 30); rect(g, C.paper, 9 + i * 12, f - 29, 9, 28); rect(g, C.wood2, 16 + i * 12, f - 17, 1, 3); } rect(g, C.ink, 6, f - 33, 40, 4); rect(g, C.wood, 7, f - 32, 38, 2); }
 }
 
-// ---- something is happening now, and what you say decides what's next
+/** Somebody who isn't in the room: you see them on a phone. A call counts the seconds, a message has a name on top. */
+function handset(g, x, y, name, how, S, since) {
+  const X = x - 23, Y = y - 78, on = S.still ? 12 : Math.floor((S.clock - since) / 1000);
+  rect(g, "rgba(28,22,38,.2)", X - 2, y - 3, 50, 4);
+  rect(g, C.ink, X + 1, Y, 44, 76); rect(g, C.ink, X, Y + 1, 46, 74); rect(g, "#474F62", X + 1, Y + 1, 44, 74);
+  rect(g, C.ink, X + 3, Y + 6, 40, 60); rect(g, "#BFD8E8", X + 4, Y + 7, 38, 58);
+  g.save(); g.beginPath(); g.rect(X + 4, Y + 7, 38, 58); g.clip();
+  person(g, x, y + 14, name, { t: S.still ? 0 : S.clock, k: 2, dir: -1 });
+  rect(g, C.ink, X + 4, Y + 7, 38, 9);
+  centered(g, how === "text" ? name.split(/[ ,]/)[0] : `${Math.floor(on / 60)}:${String(on % 60).padStart(2, "0")}`, x, Y + 9, how === "text" ? C.white : C.gold);
+  g.restore();
+  rect(g, C.ink, x - 6, Y + 69, 12, 3);
+}
+
+// ---- something is happening now, and what you say decides what's next.
+// People talk up here, each from where they are. What you can say is in the box, under the question
 export function call(G) {
   const { S, m } = G;
-  const mine = S.add({ x: 0, y: 0, mood: "calm", draw(g, t) { pim(g, this.x, this.y, { ...this, t, k: 2, dir: 1 }); } });
+  const mine = S.add({ x: 0, y: 0, pim: true, mood: "calm", draw(g, t) { pim(g, this.x, this.y, { ...this, t, k: 2, dir: 1 }); } });
   const other = S.add({ x: 0, y: 0, name: undefined, draw(g, t) {
     if (!this.name) return;
     if (thing(this.name)) { rect(g, C.ink, this.x - 15, this.y - 58, 30, 52); rect(g, C.steel3, this.x - 13, this.y - 56, 26, 48); rect(g, Math.floor(t / 300) % 2 && !S.still ? C.red : "#8C2A23", this.x - 9, this.y - 48, 18, 18); picture(g, "clock", this.x - 9, this.y - 26, 2); }
+    else if (this.name === THIEF) raccoon(g, this.x, this.y, { t, k: 2, dir: -1 });
+    else if (this.how) handset(g, this.x, this.y, this.name, this.how, S, this.since);
     else person(g, this.x, this.y, this.name, { t, k: 2, dir: -1 });
   } });
-  const seat = () => { Object.assign(mine, { x: S.tall ? 34 : S.W * 0.13, y: S.H - 4 }); other.home = S.tall ? S.W - 30 : S.W * 0.87; other.y = S.H - 4; other.x = other.name ? other.home : S.W + 40; };
+  const spot = h("div", { class: "moment" }), side = () => (S.tall ? 34 : Math.round(S.W * 0.13));
+  const seat = () => {
+    Object.assign(mine, { x: side(), y: S.H - 4 });
+    Object.assign(other, { home: S.W - side(), y: S.H - 4 }); other.x = other.name ? other.home : S.W + 40;
+    spot.style.height = `${Math.round((S.H - 86) * S.k)}px`;
+    spot.style.setProperty("--tail", `${Math.round((side() - 6) * S.k)}px`);
+  };
   seat();
-  const spot = h("div", { class: "moment" });
-  S.pin(spot, () => [S.W / 2, S.tall ? 4 : 8, S.tall ? S.W - 8 : Math.min(S.W * 0.58, 230)]);
+  S.pin(spot, () => [S.W / 2, 2, S.W - 8]);
   // Somebody's on the line before you pick up
   const first = m.nodes[m.first ?? Object.keys(m.nodes)[0]];
-  const who = (n) => (n.says === "pim" ? "Pim" : m.cast[n.says] ?? n.says);
+  const who = (n) => (n.says === "pim" ? "Pim" : n.says === "raccoon" ? THIEF : m.cast[n.says] ?? n.says);
+  // Who's across from Pim: whoever is talking, or whoever is still on the line. People in the room stay, a phone hangs up
+  const across = (n) => (n.says !== "pim" ? n.says : n.with ?? (other.how ? undefined : other.id));
+  const enter = (id) => Object.assign(other, { id, name: id && who({ says: id }), how: m.phone?.[id], since: S.clock, x: S.W + 40 });
+  if (across(first)) { enter(across(first)); other.x = other.home; }
   spot.append(h("div", { class: "bubble dots", "data-from": first.says === "pim" ? "pim" : "them" }, h("b", {}, who(first)), h("p", { "aria-hidden": "true" }, h("i"), h("i"), h("i"))));
   return {
     layout: seat,
@@ -44,29 +70,28 @@ export function call(G) {
     async before(n) {
       const label = who(n), him = label !== "Pim";
       mine.mood = him ? "ask" : n.mood ?? "calm";
-      mine.carry = m.place === "home" || him ? "speaker" : undefined;
-      if (him && other.name !== label) { if (other.name) await S.reach(other, S.W + 40, other.y, 260); other.name = label; other.x = S.W + 40; S.reach(other, other.home, other.y, 340); G.sound("step"); }
-      const bubble = h("div", { class: "bubble", "data-from": him ? "them" : "pim", role: "group", "aria-label": `${label} says`, tabindex: "-1" }, h("b", {}, label), h("p", { "aria-live": "polite" }, n.text));
-      spot.replaceChildren(bubble);
-      if (n.choices) G.talk.show("You", n.ask ?? m.ask_line, undefined);
-      else { G.talk.show(label, n.title ?? "The end", faceOf(him ? label : "pim"), n.mood); if (!G.calm()) await S.read(700 + 40 * n.text.length); await G.ready(true); }
+      const next = across(n);
+      if (other.id !== next) { spot.replaceChildren(); if (other.name) await S.reach(other, S.W + 40, other.y, 260); enter(next); if (next) { S.reach(other, other.home, other.y, 340); G.sound("step"); } }
+      spot.replaceChildren(h("div", { class: "bubble", "data-from": him ? "them" : "pim", role: "group", "aria-label": `${label} says`, tabindex: "-1" }, h("b", {}, label), h("p", { "aria-live": "polite" }, n.text)));
+      if (n.choices) return;
+      G.turn("plain", "How it ended");
+      G.talk.show("", n.title ?? "The end");
+      if (!G.calm()) await S.read(1400 + 45 * n.text.length);
+      await G.ready(true);
     },
-    choose: (n) => new Promise((ok) => {
-      G.turn("you", "Your turn");
-      G.talk.rest();
-      const pick = (i) => { removeEventListener("keydown", key); G.sound("tap"); G.turn("pim"); list.replaceWith(h("div", { class: "bubble", "data-from": "you" }, h("b", {}, "You"), h("p", {}, n.choices[i].says))); ok(i); };
-      const key = (e) => { if (!list.isConnected) return removeEventListener("keydown", key); if (e.metaKey || e.ctrlKey || e.altKey || S.paused || document.querySelector("dialog[open]")) return; const i = Number(e.key) - 1; if (n.choices[i]) pick(i); };
-      const list = h("ol", { class: "answers" }, n.choices.map((c, i) => h("li", {}, button([h("i", {}, String(i + 1)), h("span", {}, c.says)], "key", () => pick(i), { "data-choice": String(i) }))));
-      addEventListener("keydown", key);
-      spot.append(list);
-      list.querySelector("button").focus({ preventScroll: true });
-    }),
+    async choose(n) {
+      const q = G.pick(n.ask ?? m.ask_line, n.choices.map((c, i) => ({ label: [h("i", {}, String(i + 1)), h("span", {}, c.says)], more: { "data-choice": String(i) } })), { cls: "many", focus: true });
+      const i = await q.done;
+      G.sound("tap");
+      spot.append(h("div", { class: "bubble", "data-from": "you" }, h("b", {}, "You"), h("p", {}, n.choices[i].says)));
+      return i;
+    },
     async event(e) {
       if (e.result === "left") return G.mark(e, [mine.x, mine.y - 70]);
       if (e.result === "end") return;
       mine.mood = e.harm ? "oops" : e.good ? "happy" : "calm";
       if (e.text) await G.tell(e, [mine.x, mine.y - 70]);
-      else { G.mark(e, [mine.x, mine.y - 70]); await S.wait(420); }
+      else { G.mark(e, [mine.x, mine.y - 70]); await S.wait(1100); }
     },
   };
 }
@@ -74,8 +99,8 @@ export function call(G) {
 // ---- Pim is typing. You can stop it before it's sent. "wire" is the same thing with the code showing
 export function chat(G) {
   const { S, m, d } = G, wire = m.layout === "wire";
-  const them = Object.values(m.cast)[0];
-  const mine = S.add({ x: 0, y: 0, mood: "busy", draw(g, t) { if (!S.tall) pim(g, this.x, this.y, { ...this, t, k: 2, dir: 1 }); } });
+  const them = Object.values(m.cast)[0], short = them.split(",")[0];
+  const mine = S.add({ x: 0, y: 0, pim: true, mood: "busy", draw(g, t) { if (!S.tall) pim(g, this.x, this.y, { ...this, t, k: 2, dir: 1 }); } });
   const other = S.add({ x: 0, y: 0, talk: 0, draw(g, t) { if (S.tall) return; if (wire) { tv(g, this.x - 24, this.y - 62, 48, 46); for (let i = 0; i < 5; i++) rect(g, C.green, this.x - 16, this.y - 53 + i * 5, 8 + ((i * 13 + (S.still ? 0 : Math.floor(t / 400))) % 22), 2); } else person(g, this.x, this.y, them, { t, k: 2, dir: -1 }); } });
   const seat = () => { Object.assign(mine, { x: S.W * 0.12, y: S.H - 4 }); Object.assign(other, { x: S.W * 0.88, y: S.H - 4 }); };
   seat();
@@ -91,35 +116,29 @@ export function chat(G) {
     back(g, t) { setting(g, S, m.place ?? "office", t); },
     async before(l) {
       dots.remove();
-      if (l.from !== "pim") { add(l); G.sound("paper"); G.turn("pim"); G.talk.show(m.cast[l.from], l.text, faceOf(m.cast[l.from])); G.talk.rest(); return S.read(700 + 34 * l.text.length); }
+      if (l.from !== "pim") { add(l); G.sound("paper"); G.turn("plain", wire ? "The server answered" : `${short} answered`); G.talk.show("", wire ? "Pim is reading it." : `Pim is reading what ${short} wrote.`); G.talk.rest(); return S.read(900 + 40 * l.text.length); }
       mine.mood = "busy";
       const ms = 2600 + 48 * l.text.length + 34 * (l.code?.length ?? 0), slow = G.calm();
-      G.turn("you", slow ? `${wire ? "Run" : "Send"} it, or stop it` : `Stop it before it ${wire ? "runs" : "goes"}`);
-      G.talk.show("Pim is typing", l.ask ?? m.ask_line, "pim", "busy");
-      G.talk.rest();
       G.sound("step");
-      await new Promise((ok) => {
-        const fuse = h("i", {}), ends = S.clock + ms;
-        let done = false;
-        const go = (stop) => { if (done) return; done = true; removeEventListener("keydown", key); if (stop) { d.held.push(l.id); G.sound("gate"); } else G.sound("tap"); draft.replaceChildren(); ok(); };
-        const key = (e) => { if (done || !win.isConnected) return removeEventListener("keydown", key); if (e.metaKey || e.ctrlKey || e.altKey || S.paused || document.querySelector("dialog[open]")) return; if (e.key === "s" || e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); go(true); } else if (e.key === "Enter" && !/^(BUTTON|A)$/.test(e.target.tagName)) go(false); };
-        const stop = button([img("cancel", 2), "Stop it", h("i", {}, "s")], "key no", () => go(true), { "data-do": "stop" });
-        draft.replaceChildren(h("div", { class: "msg", "data-from": "pim", "aria-live": "assertive" }, line(l)), slow ? "" : h("div", { class: "fuse", "aria-hidden": "true" }, fuse), h("div", { class: "pick" }, stop, button([wire ? "Run it" : "Send it", h("i", {}, "enter")], "key yes", () => go(false), { "data-do": "send" })));
-        log.scrollTop = log.scrollHeight;
-        addEventListener("keydown", key, true);
-        stop.focus({ preventScroll: true });
-        const burn = () => { if (done || !win.isConnected) return; const left = (ends - S.clock) / ms; fuse.style.transform = `scaleX(${Math.max(0, left)})`; if (left <= 0) go(false); else requestAnimationFrame(burn); };
-        if (!slow) burn();
-      });
+      const fuse = h("i", {}), ends = S.clock + ms;
+      draft.replaceChildren(h("p", { class: "small" }, wire ? "Pim is about to run this" : `Pim is about to send this to ${short}`), h("div", { class: "msg", "data-from": "pim", "aria-live": "assertive" }, line(l)), slow ? "" : h("div", { class: "fuse", "aria-hidden": "true" }, fuse));
+      log.scrollTop = log.scrollHeight;
+      const q = G.pick(l.ask ?? m.ask_line, [{ label: [img("cancel", 2), "Stop it", h("i", {}, "s")], cls: "no", keys: ["s", "Escape"], more: { "data-do": "stop" } }, { label: [wire ? "Run it" : "Send it", h("i", {}, "enter")], cls: "yes", keys: ["Enter"], more: { "data-do": "send" } }], { tab: slow ? "Your turn" : "Your turn. Pim goes ahead when the bar runs out", focus: true });
+      let open = true;
+      const burn = () => { if (!open || !win.isConnected) return; const left = (ends - S.clock) / ms; fuse.style.transform = `scaleX(${Math.max(0, left)})`; if (left <= 0) q.pick(1); else requestAnimationFrame(burn); };
+      if (!slow) burn();
+      const stop = (await q.done) === 0;
+      open = false;
+      if (stop) { d.held.push(l.id); G.sound("gate"); } else G.sound("tap");
+      draft.replaceChildren();
     },
     async event(e) {
       if (e.line.from !== "pim") return;
       const held = e.result === "held", b = add(e.line, { "data-held": held ? "1" : undefined });
-      if (held) b.append(h("small", {}, "Not sent"));
+      if (held) b.append(h("small", {}, wire ? "Stopped" : "Not sent"));
       if (e.harm) b.dataset.went = "bad";
       log.scrollTop = log.scrollHeight;
       mine.mood = e.harm ? "oops" : held ? "sad" : "happy";
-      G.turn("pim");
       const at = S.tall ? [S.W * 0.7, S.H * 0.5] : [mine.x, mine.y - 70];
       if (e.text) await G.tell(e, at); else { G.mark(e, at); await S.wait(420); }
     },
@@ -143,20 +162,20 @@ function photo(name) {
   return c;
 }
 
-/** The part every judging scene shares: one thing in front of you, a way to look closer, and a row of answers. */
-function decide(G, i, { host, card, look, seen, keys = ["1", "2", "3"], order }) {
+/** The part every judging scene shares: one thing in front of you and a way to look closer. The question and its answers are in the box. */
+async function decide(G, i, { host, card, look, seen, order }) {
   const { S, m, d } = G;
-  G.talk.rest();
-  G.turn("you", "Your turn");
-  return new Promise((ok) => {
-    const lookBtn = button([img("find", 3), m.look_label, h("i", { "aria-hidden": "true" }, "L")], "key look", () => { if (!d.looked.includes(i.id)) d.looked.push(i.id); G.sound("paper"); look(); lookBtn.replaceWith(seen()); }, { "data-look": i.id });
-    const pick = (c) => { removeEventListener("keydown", key); d.verdicts[i.id] = c.id; G.turn("pim"); G.sound("tap"); host.querySelector(".asks").remove(); row.remove(); lookBtn.remove(); ok(c); };
-    const key = (e) => { if (!row.isConnected) return removeEventListener("keydown", key); if (e.metaKey || e.ctrlKey || e.altKey || S.paused || document.querySelector("dialog[open]")) return; const at = keys.indexOf(e.key); if (at >= 0 && order[at]) pick(order[at]); else if (e.key === "l" && lookBtn.isConnected) lookBtn.click(); };
-    const row = h("div", { class: `pick ${order.length > 2 ? "three" : ""}` }, order.map((c, k) => button([h("i", {}, String(k + 1)), c.label], `key ${c.id === m.choices[0].id ? "yes" : c.id === m.choices.at(-1).id ? "no" : ""}`, () => pick(c), { "data-say": c.id })));
-    addEventListener("keydown", key);
-    host.replaceChildren(card, lookBtn, h("p", { class: "asks" }, i.ask ?? m.ask_line), row);
-    lookBtn.focus({ preventScroll: true });
-  });
+  const lookBtn = button([img("find", 3), m.look_label, h("i", { "aria-hidden": "true" }, "L")], "key look", () => { if (!d.looked.includes(i.id)) d.looked.push(i.id); G.sound("paper"); look(); lookBtn.replaceWith(seen()); }, { "data-look": i.id });
+  const key = (e) => { if (!lookBtn.isConnected) return removeEventListener("keydown", key); if (e.metaKey || e.ctrlKey || e.altKey || S.paused || document.querySelector("dialog[open]")) return; if (e.key === "l") lookBtn.click(); };
+  host.replaceChildren(card, lookBtn);
+  addEventListener("keydown", key);
+  const q = G.pick(i.ask ?? m.ask_line, order.map((c, k) => ({ label: [h("i", {}, String(k + 1)), c.label], cls: c.id === m.choices[0].id ? "yes" : c.id === m.choices.at(-1).id ? "no" : "", more: { "data-say": c.id } })));
+  lookBtn.focus({ preventScroll: true });
+  const c = order[await q.done];
+  d.verdicts[i.id] = c.id;
+  G.sound("tap");
+  lookBtn.remove();
+  return c;
 }
 
 export function album(G) {
@@ -174,8 +193,9 @@ export function album(G) {
       m.items.forEach((_, i) => { const x = S.tall ? 6 + (i % 6) * 31 : 12 + (i % 2) * 36, y = S.tall ? S.H - 54 : 12 + Math.floor(i / 2) * 32; rect(g, C.ink, x - 1, y - 1, 32, 26); rect(g, C.paper, x, y, 30, 24); g.imageSmoothingEnabled = false; g.drawImage(small[i], x + 2, y + 2, 26, 19); if (state[i]) { rect(g, "rgba(251,246,233,.6)", x, y, 30, 24); picture(g, state[i] > 1 ? "cancel" : "star", x + 6, y + 3, 2); } });
     },
     async before(i, n) {
-      p.mood = "ask"; G.talk.pim(n ? "This one!" : "I picked some nice ones. I can send them all!", "happy");
-      const card = h("div", { class: "polaroid" }, h("div", { class: "front" }, photo(i.photo), h("p", { class: "do" }, i.says)));
+      p.mood = "ask";
+      if (!n) await G.talk.say("Pim", "I picked some nice ones. I can send them all!", "pim", "happy", false);
+      const card = h("div", { class: "polaroid" }, h("div", { class: "front" }, photo(i.photo), h("p", { class: "small" }, "Pim wants to"), h("p", { class: "do" }, i.says)));
       const c = await decide(G, i, { host, card, order: m.choices, look: () => card.classList.add("turned"), seen: () => sheet(i.source, { marked: false }) });
       if (!S.still) { card.classList.add(c.id === m.choices[0].id ? "sent" : "kept"); await S.wait(300); }
     },
@@ -196,7 +216,7 @@ export function counter(G) {
   const floor = () => S.H - 10, desk = () => (S.tall ? { x: 0, y: S.H - 44, w: S.W } : { x: S.W * 0.46, y: S.H - 46, w: S.W * 0.54 });
   const spot = (n) => (S.tall ? { x: 46 - n * 34, y: S.H - 38 } : { x: S.W * 0.34 - n * 44, y: floor() });
   const line = m.items.map((i, n) => S.add({ x: spot(n).x, y: spot(n).y, name: i.face, k: 2, draw(g, t) { person(g, this.x, this.y, this.name, { t, walk: this.walk, dir: this.dir ?? 1, k: this.k, arms: this.cross }); } }));
-  const p = S.add({ x: 0, y: 0, mood: "happy", draw(g, t) { pim(g, this.x, this.y, { ...this, t, k: 2, dir: -1 }); } });
+  const p = S.add({ x: 0, y: 0, pim: true, mood: "happy", draw(g, t) { pim(g, this.x, this.y, { ...this, t, k: 2, dir: -1 }); } });
   const host = h("div", { class: "table desk-top" });
   S.pin(host, () => (S.tall ? [S.W / 2, 4, S.W - 8] : [S.W * 0.65, 5, Math.min(S.W * 0.56, 200)]));
   const place = (from = 0) => { line.forEach((a, n) => { if (n >= from) Object.assign(a, { x: spot(n - from).x, y: spot(n - from).y }); }); Object.assign(p, { x: S.tall ? S.W - 32 : S.W * 0.9, y: S.H - 20 }); };
@@ -214,7 +234,6 @@ export function counter(G) {
       line.forEach((a, k) => { if (k >= n) S.reach(a, spot(k - n).x, spot(k - n).y, 420); });
       G.sound("step");
       await S.wait(n ? 420 : 300);
-      G.talk.show(i.asked, i.says, i.face);
       const file = h("div", { class: "folder" }, h("p", { class: "small" }, i.asked), h("p", { class: "do" }, i.says));
       await decide(G, i, { host, card: file, order: m.choices, look: () => file.classList.add("open"), seen: () => sheet(i.source, { marked: false }) });
     },

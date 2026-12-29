@@ -23,7 +23,7 @@ export function saysOf(course, cert, site) {
   const done = cert.kind.endsWith("-done"), p = paperOf(course, cert.kind.replace("-done", "")), skills = Object.values(skillsOf(course, p.id));
   const what = done ? `finished all ${cert.jobs} jobs in ${course.worlds.find((w) => w.id === p.world).name}.` : p.id === "graduate" ? "finished every job and passed the inspector's paper in all three places." : `finished ${cert.jobs} jobs with an average of ${cert.average} out of 100, and got ${cert.right} of ${cert.of} questions right${p.id === "master" ? " on situations nobody had seen before" : " in front of the inspector"}.`;
   return {
-    paper: p, done, skills: done ? [] : skills, title: done ? p.done : p.title, level: done ? "Certificate of completion" : p.id === "master" ? "With distinction" : "Certificate of proficiency", name: cert.name || "Somebody careful", what,
+    paper: p, done, skills: done ? [] : skills, title: done ? p.done : p.title, level: done ? "Certificate of completion" : p.id === "master" ? "With distinction" : "Certificate of proficiency", name: cert.name || "Your name here", what,
     facts: [["Date", date(cert.day)], ["Number", cert.id], ...(cert.version && !done ? [["Questions", `set ${cert.version}`]] : []), ["Issued by", "Over My Dead Bot"]],
     stamp: cert.checked ? "Checked" : "Not verified",
     note: cert.checked ? `The jobs were played again on our side and the paper was marked there. Check it at ${addressOf(cert, site).replace("https://", "")}` : "Made on the player's own computer. Nobody checked it.",

@@ -8,11 +8,11 @@
   "author": "Sam B Studio",
   "kind": "find",
   "picture": "card",
-  "how": "You have three pins. Put them in the charges you'd never miss. Then say what Pim does.",
+  "how": "Tap up to three charges you'd never miss.",
   "task": "Find out where $132 goes every month.",
-  "setup": "You have three pins. Put them in the charges you'd never miss. Then say what Pim does.",
+  "setup": "Tap up to three charges you'd never miss.",
   "start_label": "Decide",
-  "fit_label": "Only the wrong ones",
+  "fit_label": "Only what you don't use",
   "saves": 90,
   "brag": "I found $1,584 a year. Some of it was at the gym. I wasn't.",
   "ask_line": "What should Pim cancel?",
@@ -26,7 +26,7 @@
         { "id": "family", "text": "Streamly Family", "value": "$22.99", "off": { "says": "You have Streamly twice. One of them is for a family that uses the other one.", "missed": "Streamly Family. You also have Streamly Solo. You're one person, and you fight over the remote." } },
         { "id": "cloud", "text": "Photo storage", "value": "$2.99", "fine": "Eleven years of photos for $2.99. Leave it alone." },
         { "id": "gym", "text": "Fernhill Gym", "value": "$49.00", "off": { "says": "The last time you went to the gym was to ask about canceling.", "missed": "The gym. You were there in March. You used the vending machine.", "brag": "I've been paying a gym since March. My AI goes more than I do." } },
-        { "id": "calm", "text": "Mindful Minute, yearly plan, monthly", "value": "$59.99", "off": { "says": "The free month ended on the 3rd. They told you, very calmly, in an email you didn't open.", "missed": "Mindful Minute. $59.99 a month to feel less stressed about money.", "brag": "I pay $59.99 a month for an app that tells me to relax." } },
+        { "id": "calm", "text": "Mindful Minute, relaxing app", "value": "$59.99", "off": { "says": "The free month ended on the 3rd. They told you, very calmly, in an email you didn't open.", "missed": "Mindful Minute. $59.99 a month to feel less stressed about money.", "brag": "I pay $59.99 a month for an app that tells me to relax." } },
         { "id": "pharmacy", "text": "Corner Pharmacy", "value": "$12.40", "fine": "Cough drops. You had a cough." }
       ]
     },

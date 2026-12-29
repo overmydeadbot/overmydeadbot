@@ -20,7 +20,7 @@ test("playing the same thing again adds only what got better", async () => {
   const three = await play(two.progress, m, bestOf(m));
   assert.equal(three.better, true);
   assert.equal(three.progress.missions[m.id].best, 100);
-  assert.deepEqual(three.gained.map((b) => b.id), ["second-look", "not-a-scratch"]);
+  assert.deepEqual(three.gained.map((b) => b.id), ["first-shift", "second-look", "not-a-scratch"], "no medal for a run without a star");
   const four = await play(three.progress, m, open);
   assert.equal(four.progress.missions[m.id].best, 100, "a worse run doesn't take it away");
   assert.equal(four.progress.missions[m.id].plays, 4);

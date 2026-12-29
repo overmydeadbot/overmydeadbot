@@ -41,7 +41,8 @@ export function account() {
 
 /** At most one question on a result, and not every time. */
 export function offer({ jobs, cert }) {
-  if (!ON) return;
+  // Without an account there's one thing worth knowing, and it's said twice at most
+  if (!ON) return jobs === 2 || jobs === 6 ? h("p", { class: "small kept-here" }, "Your stars and medals are saved in this browser, on this device. No sign-up needed.") : undefined;
   // Showing it once is asking. It stays away for a while after that, whatever you press
   const card = (k, title, says, ...bs) => { wave(k); const c = h("div", { class: "own offer", "data-offer": k }, h("b", {}, title), h("p", {}, says), h("div", { class: "row" }, bs)); return c; };
   if (!progress.counting && jobs >= 2 && !quiet("count", 30)) {

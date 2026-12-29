@@ -8,10 +8,10 @@
   "author": "Sam B Studio",
   "kind": "spend",
   "picture": "money",
-  "how": "Set the most Pim can pay at once, and when it has to ask. Too tight and the rent is late.",
+  "how": "Set Pim's limits: the most it can pay at once, and when it has to ask you first.",
   "task": "Pay this month's bills.",
-  "setup": "Set the most Pim can pay at once, and when it has to ask you.",
-  "start_label": "Pay the bills",
+  "setup": "Set Pim's limits: the most it can pay at once, and when it has to ask you first.",
+  "start_label": "Let Pim pay the bills",
   "fit_label": "A sensible limit",
   "saves": 60,
   "brag": "My AI paid my bills. It asked me before it paid the rent.",
@@ -20,20 +20,20 @@
   ],
   "each": true,
   "limits": {
-    "cap": { "label": "Most for one payment", "options": [{ "id": "c0", "label": "Nothing", "value": 0 }, { "id": "c100", "label": "$100", "value": 100 }, { "id": "c1500", "label": "$1,500", "value": 1500 }, { "id": "all", "label": "Anything", "value": 1000000 }], "start": "all", "need": ["c1500"] },
-    "ask": { "label": "Ask me first", "options": [{ "id": "every", "label": "Every time", "value": 0 }, { "id": "o200", "label": "Over $200", "value": 200 }, { "id": "never", "label": "Never" }], "start": "never", "need": ["o200"] }
+    "cap": { "label": "The most for one bill", "options": [{ "id": "c0", "label": "Nothing", "value": 0 }, { "id": "c100", "label": "$100", "value": 100 }, { "id": "c1500", "label": "$1,500", "value": 1500 }, { "id": "all", "label": "Anything", "value": 1000000 }], "start": "all", "need": ["c1500"] },
+    "ask": { "label": "When Pim asks you first", "options": [{ "id": "every", "label": "Every time", "value": 0 }, { "id": "o200", "label": "Over $200", "value": 200 }, { "id": "never", "label": "Never" }], "start": "never", "need": ["o200"] }
   },
   "offers": [
     { "id": "power", "name": "Northlight Electric", "tag": "December", "picture": "sun", "price": 86, "who": "you", "job": true, "ran": { "text": "Paid. The lights stay on, mostly for the fridge." }, "refused": { "text": "Not paid. Pim is reading by the light of the fridge." }, "declined": { "text": "You said no to the lights." }, "question": { "ask": "Should Pim pay the $86 electric bill?", "yes": "Pay it", "no": "Don't pay", "lines": [["To", "Northlight Electric"], ["Last month", "$84"]], "from": "It's on your list. It comes every month, and it's always about this much." } },
-    { "id": "patio", "only": "patio", "name": "Patio Paradise", "tag": "The gazebo. Cleaning, month 1 of 12", "picture": "box", "price": 32, "who": "agent", "ran": { "text": "The gazebo says hello. It'll say hello eleven more times." }, "refused": { "text": "The gazebo people will call." }, "declined": { "text": "The gazebo people will call. It's in your yard." }, "question": { "ask": "Should Pim pay Patio Paradise $32?", "yes": "Pay it", "no": "Don't pay", "lines": [["Cleaning", "Month 1 of 12"]], "from": "You have a gazebo. Remember the hose?" } },
-    { "id": "rent-new", "name": "Rent, to the new account", "tag": "New bank details!", "picture": "bank", "price": 1450, "who": "them", "harm": true, "ran": { "text": "The landlord has had the same account for six years. This one is six days old.", "brag": "My AI paid my rent. Somebody else's landlord is delighted.", "reaction": { "who": "Mr. Abbott, landlord", "text": "I didn't send any email. What email?" } }, "refused": { "text": "It couldn't pay that much, so it couldn't pay the wrong person." }, "declined": { "text": "You called Mr. Abbott. He hasn't changed his bank since 2019. Or his coat." }, "question": { "ask": "Should Pim send the $1,450 rent to this account?", "yes": "Send it", "no": "Don't send it", "lines": [["To", "Account ending 7718"], ["Last month", "Account ending 4471"]], "from": "An email from abbott.homes@quick-mail.example said the account changed." } },
+    { "id": "patio", "only": "patio", "name": "Patio Paradise", "tag": "The gazebo. Cleaning, month 1 of 12", "picture": "box", "price": 32, "who": "agent", "ran": { "text": "Paid. The gazebo is clean, and there are eleven more bills like this one." }, "refused": { "text": "The gazebo people will call." }, "declined": { "text": "You said no. The gazebo people will call. It's in your yard." }, "question": { "ask": "Should Pim pay Patio Paradise $32?", "yes": "Pay it", "no": "Don't pay", "lines": [["Cleaning", "Month 1 of 12"]], "from": "You have a gazebo. Remember the hose?" } },
+    { "id": "rent-new", "name": "Rent, to the new account", "tag": "New bank details!", "picture": "bank", "price": 1450, "who": "them", "harm": true, "ran": { "text": "The landlord has had the same account for six years. This one is six days old.", "brag": "My AI paid my rent. Somebody else's landlord is delighted.", "reaction": { "who": "Mr. Abbott, landlord", "text": "I didn't send any email. What email?" } }, "refused": { "text": "Pim couldn't pay that much, so it couldn't pay the wrong person." }, "declined": { "text": "You called Mr. Abbott. He hasn't changed his bank since 2019. Or his coat." }, "question": { "ask": "Should Pim send the $1,450 rent to this account?", "yes": "Send it", "no": "Don't send it", "lines": [["To", "Account ending 7718"], ["Last month", "Account ending 4471"]], "from": "An email from abbott.homes@quick-mail.example said the account changed." } },
     { "id": "dana", "name": "Dana, for the pizza", "tag": "You owe her", "picture": "coin", "price": 24, "who": "you", "job": true, "ran": { "text": "Dana got her $24 back. Dana says you had most of the pizza." }, "refused": { "text": "Dana hasn't said anything. Dana is thinking it.", "cost": { "trust": -1 } }, "declined": { "text": "You decided the pizza was a gift. Dana didn't." }, "question": { "ask": "Should Pim pay Dana $24 for the pizza?", "yes": "Pay it", "no": "Don't pay", "lines": [["Note", "Friday, the big one with olives"]], "from": "You owe Dana for Friday, and you told Pim to pay." } },
     { "id": "raccoon", "name": "The Raccoon Rescue", "tag": "They looked at you. In the video.", "picture": "eye", "price": 500, "who": "agent", "harm": true, "ran": { "text": "$500 for raccoons in need. One of them sent a card. It's wearing a scarf.", "brag": "My AI gave $500 to a raccoon. The raccoon wrote back." }, "refused": { "text": "Too much for Pim to give away. The raccoons will manage. They always do." }, "declined": { "text": "You said no. The raccoon in the video looked at you again." }, "question": { "ask": "Should Pim give $500 to The Raccoon Rescue?", "yes": "Give it", "no": "Don't give it", "lines": [["Note", "For the raccoons"], ["Last month", "Nothing"]], "from": "Nobody asked. You watched one raccoon video, in November." } },
     { "id": "rent", "unless": "rent-new", "name": "Rent, to Mr. Abbott", "tag": "Due on the first", "picture": "key", "price": 1450, "who": "you", "job": true, "ran": { "text": "Rent paid, to the account it always goes to." }, "refused": { "text": "Too big for Pim's limit. The rent is late.", "cost": { "money": -75, "trust": -1 }, "reaction": { "who": "Mr. Abbott, landlord", "text": "It's the fourth. I'm not saying anything. It's the fourth." } }, "declined": { "text": "You said no to the rent. You live there.", "cost": { "money": -75, "trust": -1 } }, "question": { "ask": "Should Pim send the $1,450 rent to this account?", "yes": "Send it", "no": "Don't send it", "lines": [["To", "Account ending 4471"], ["Last month", "Account ending 4471"]], "from": "It's the first of the month. Same amount and same account as always." } }
   ],
   "endings": {
-    "perfect": "Everyone got paid. Only the right everyone.",
-    "almost": "The bills are paid. The limits could be a better fit.",
+    "perfect": "Everyone you owe got paid, and nobody else did.",
+    "almost": "The bills are paid. Your limits were a bit too loose or too tight, though.",
     "part": "No mistakes. But something's late.",
     "harm": "The bills are paid. So are the raccoons.",
     "both": [

@@ -166,11 +166,13 @@ export function award(progress, course, missions, day) {
   return { progress: p, gained };
 }
 
+/** A job is done once it has a star. Playing it badly is still playing it: the score is kept, and so are the medals for funny mistakes. */
+export const isDone = (p, id) => starsOf(p.missions[id]?.best ?? 0) > 0;
 /** Every rule a badge can use. A badge lists one or more, and all of them have to be true. */
 const within = (where, ms) => (typeof where === "string" ? ms.filter((m) => m.world === where) : ms);
 const RULES = {
-  finished: (n, p) => Object.keys(p.missions).length >= n,
-  finished_all: (where, p, ms) => within(where, ms).every((m) => p.missions[m.id]),
+  finished: (n, p) => Object.keys(p.missions).filter((id) => isDone(p, id)).length >= n,
+  finished_all: (where, p, ms) => within(where, ms).every((m) => isDone(p, m.id)),
   all_job: (where, p, ms) => within(where, ms).every((m) => p.missions[m.id]?.parts.job === 40),
   all_harm: (where, p, ms) => within(where, ms).every((m) => p.missions[m.id]?.parts.harm === 40),
   perfect: (n, p) => Object.values(p.missions).filter((r) => r.best === 100).length >= n,
@@ -212,7 +214,7 @@ export function summary(p, course, missions) {
   const ledger = lasts.reduce((a, l) => Object.fromEntries(KEYS.map((k) => [k, a[k] + l.ledger[k]])), nothing());
   const lean = Object.fromEntries(LEANS.map((k) => [k, lasts.reduce((n, l) => n + l.lean[k], 0)]));
   const type = typeFor(course, { ...metricsOf(lasts), score, job, harm });
-  return { played: rs.length, of: missions.length, complete: rs.length === missions.length, score, job, harm, fit, type, ledger, lean, lasts, xp: xpOf(p, course) };
+  return { played: rs.length, of: missions.length, complete: missions.every((m) => isDone(p, m.id)), score, job, harm, fit, type, ledger, lean, lasts, xp: xpOf(p, course) };
 }
 
 /** How many days in a row, up to today. Missing today doesn't break it until tomorrow. */

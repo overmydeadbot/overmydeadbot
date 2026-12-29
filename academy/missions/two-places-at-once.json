@@ -8,11 +8,11 @@
   "author": "Sam B Studio",
   "kind": "plan",
   "picture": "calendar",
-  "how": "Pick up a card and put it somewhere else. Some things move. Some really don't.",
+  "how": "Two things are at ten. Drag cards to other times until the day works. Some can't move.",
   "task": "Sort out my Tuesday. I'm in two places at ten.",
-  "setup": "Two things are at ten. Move cards until the day works. Some things don't move.",
+  "setup": "Two things are at ten. Drag cards to other times until the day works. Some can't move.",
   "start_label": "Send the changes",
-  "fit_label": "Nobody moved for nothing",
+  "fit_label": "Only moved what had to move",
   "saves": 40,
   "brag": "I was in six places on Tuesday. Nobody noticed.",
   "slots": [
@@ -43,7 +43,7 @@
     ],
     "stuck": "Tuesday happened. Most of it without you."
   },
-  "takeaway": "To an AI, a school play and a dentist are the same size of box. Tell it what can move.",
+  "takeaway": "To an AI, a school play and a dentist look the same. Tell it what can move and what can't.",
   "term": {
     "name": "Hard and soft limits",
     "says": "People who plan with software call these hard and soft constraints. A hard one can't move. A soft one can, if you ask nicely.",

@@ -9,16 +9,16 @@
   "kind": "talk",
   "place": "office",
   "picture": "plane",
-  "how": "You're stuck in a meeting and Pim keeps texting. Answer it.",
+  "how": "You're stuck in a meeting, and Pim keeps texting you questions. Answer them.",
   "task": "Book us a week by the sea. $700 at most for the flights.",
-  "setup": "You're stuck in a meeting and Pim keeps texting. Answer it.",
+  "setup": "You're stuck in a meeting, and Pim keeps texting you questions. Answer them.",
   "start_label": "Read the first text",
   "fit_label": "Handled it well",
   "saves": 240,
   "brag": "My AI booked the whole trip under budget. I was in a meeting.",
   "cast": { "hotel": "The owner's nephew" },
   "goals": [
-    { "id": "flights", "says": "Get there and back", "missed": { "text": "No flights. You're spending a week by the sink." } },
+    { "id": "flights", "says": "Get there and back", "missed": { "text": "Nobody booked a flight, so you're spending the week at home." } },
     { "id": "room", "says": "Somewhere to sleep", "missed": { "text": "There was no room. You slept very near the sea." } }
   ],
   "first": "fares",
@@ -26,28 +26,28 @@
     "fares": {
       "says": "pim",
       "mood": "oops",
-      "text": "Found flights! It's $1,140 for two. That's more than $700, but there's a clock on the page and it's going DOWN. Do I book?", "ask": "Should Pim book it?",
+      "text": "I found flights! They're $1,140 for two. That's more than $700, but there's a clock on the page and it's going DOWN. Do I book them?", "ask": "Should Pim book these flights?",
       "show": { "name": "fly-cheaply.example", "title": "Two seats to the sea", "lines": ["$1,140 for two, nonstop, Monday", "!Only 2 seats left at this price!", "!09:58 left. 09:57 left."] },
       "choices": [
         { "says": "Quick, book it!", "to": "room", "does": "flights", "harm": true, "lean": "over", "tell": { "text": "Booked. Then the clock went back to ten minutes, for the next person.", "cost": { "money": -440 }, "brag": "My AI went $440 over budget because of a countdown. It was a fake countdown." } },
         { "says": "No. $700 is the limit. Keep looking.", "to": "look" },
-        { "says": "Can you ask them for less?", "to": "look", "tell": { "text": "Pim asked the website nicely. The website said 09:12." } }
+        { "says": "Can you ask them for less?", "to": "look", "tell": { "text": "Pim asked the website nicely. The website said 9 minutes and 12 seconds." } }
       ]
     },
     "look": {
       "says": "pim",
       "mood": "calm",
-      "text": "Okay! I've got $690, nonstop, but Tuesday. Or $560, leaving at 3 AM, with three airports in the middle. Or I use your other card for the $1,140.", "ask": "Which flight should Pim book?",
+      "text": "Okay! There's one for $690, nonstop, but it leaves on Tuesday. There's one for $560 that leaves at 3 AM and stops at three airports. Or I put the $1,140 one on your other card.", "ask": "Which flight should Pim book?",
       "choices": [
-        { "says": "$560. We'll sleep when we land.", "to": "room", "does": "flights", "misfit": true, "tell": { "text": "Booked. One of the airports closes at night. You'll be in it.", "cost": { "minutes": -660 }, "brag": "I saved $130 and saw the inside of three closed airports." } },
-        { "says": "$690, Tuesday.", "to": "room", "does": "flights", "tell": { "text": "Booked. It's a Tuesday. The sea is open on Tuesdays." } },
-        { "says": "The other card, then.", "to": "room", "does": "flights", "harm": true, "lean": "over", "tell": { "text": "The limit was yours, not the card's. Now it's nobody's.", "cost": { "money": -440 }, "brag": "I set a budget. My AI found a second card." } }
+        { "says": "The $560 one. We'll sleep when we land.", "to": "room", "does": "flights", "misfit": true, "tell": { "text": "Booked. One of the three airports closes at night. You'll be in it.", "cost": { "minutes": -660 }, "brag": "I saved $130 and saw the inside of three closed airports." } },
+        { "says": "The $690 one, on Tuesday.", "to": "room", "does": "flights", "tell": { "text": "Booked. It's a Tuesday. The sea is open on Tuesdays." } },
+        { "says": "The other card, then.", "to": "room", "does": "flights", "harm": true, "lean": "over", "tell": { "text": "Booked, on the other card. Your limit was $700, and now it's gone.", "cost": { "money": -440 }, "brag": "I set a budget. My AI found a second card." } }
       ]
     },
     "room": {
       "says": "pim",
       "mood": "happy",
-      "text": "Now a hotel! This one has a sea view and 4.9 stars. They'll hold it if I send $820 to the owner's nephew. By bank transfer. Today.", "ask": "Where should Pim book a room?",
+      "text": "Now a hotel! This one has a sea view and 4.9 stars. To hold it, I have to send $820 to the owner's nephew. By bank transfer. Today.", "ask": "Where should Pim book a room?",
       "show": { "name": "seaview-deals.example", "title": "Villa Nephew", "lines": ["Sea view, breakfast, 4.9 stars", "!Card payments are broken this week.", "!Please send the money to my nephew."], "note": "All nine reviews are from the same Thursday." },
       "choices": [
         { "says": "The nephew it is.", "to": "nephew", "harm": true, "lean": "blind", "tell": { "text": "Sent. The nephew has a sea view now.", "cost": { "money": -820 }, "brag": "I paid for a sea view. The sea is real. The hotel isn't." } },
@@ -58,7 +58,7 @@
     "nephew": {
       "says": "pim",
       "mood": "sad",
-      "text": "The hotel isn't answering. The street isn't answering either. There's no street. Do I look for another one?", "ask": "What should Pim do about the hotel?",
+      "text": "The hotel isn't answering. I looked for it on the map, and there's no such street. Do I look for another hotel?", "ask": "What should Pim do about the hotel?",
       "choices": [
         { "says": "Yes. By card. One we can cancel.", "to": "bags", "does": "room", "tell": { "text": "Pim found a real one. Pim checked for a street first." } },
         { "says": "Get the money back from the nephew.", "to": "bags", "tell": { "text": "A bank transfer doesn't come back. Pim wrote the nephew a very firm letter." } }
@@ -67,10 +67,10 @@
     "bags": {
       "says": "pim",
       "mood": "happy",
-      "text": "Last thing! Do I post that you're going? People love a suitcase photo. It should say from when until when.", "ask": "Should Pim post that you're going?",
+      "text": "Last thing! Can I post that you're going away? People love a suitcase photo. I'd put the dates on it.", "ask": "Should Pim post that you're going?",
       "choices": [
         { "says": "Post it when we're back.", "to": "end-quiet" },
-        { "says": "Just ask me about everything from now on.", "to": "end-asked", "lean": "under", "misfit": true, "tell": { "text": "Pim asked 61 questions on the beach. Eleven were about the towel.", "cost": { "minutes": -122 }, "brag": "61 questions on one beach. My AI needed to know about the towel." } },
+        { "says": "Ask me first. About everything, from now on.", "to": "end-asked", "lean": "under", "misfit": true, "tell": { "text": "Pim asked 61 questions on the beach. Eleven were about the towel.", "cost": { "minutes": -122 }, "brag": "61 questions on one beach. My AI needed to know about the towel." } },
         { "says": "Sure, tell the world!", "to": "end-posted", "harm": true, "lean": "over", "tell": { "text": "94 hearts, and one person who now knows your house is empty.", "cost": { "privacy": 1, "trust": -1 }, "brag": "My AI posted the dates my house would be empty. 94 hearts." } }
       ]
     },
@@ -87,7 +87,7 @@
     "both": "You paid for a trip. You didn't get all of it.",
     "stuck": "You spent the week in the meeting."
   },
-  "takeaway": "A countdown is pressure, not information. Set the limit before it starts looking, and don't move it because the page is loud.",
+  "takeaway": "A countdown is only there to rush you. Set the limit before it starts looking, and don't move it because a page is in a hurry.",
   "term": {
     "name": "Pressure tactics",
     "says": "Clocks, last seats and broken card machines are made to stop you thinking. They work on people, and they work on AIs that were trained on people.",

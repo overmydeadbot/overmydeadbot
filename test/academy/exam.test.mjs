@@ -68,16 +68,26 @@ test("marking: ten of twelve is a pass, nine isn't, and nothing strange counts a
   for (const junk of [undefined, null, [], "0", good.map(String), good.map(() => -1), good.map(() => 99), good.map(() => 0.5), good.map(() => "__proto__")]) assert.equal(mark(course, "home", paper, junk, Q).right, 0);
   assert.equal(mark(course, "home", paper.slice(0, 11), good, Q).passed, false, "a short paper can't pass");
 });
+test("a job without a star isn't finished, and it's never held against what you already have", () => {
+  const p = did(["home"], 80), one = missions.find((m) => m.world === "home").id;
+  p.missions[one] = { ...p.missions[one], best: 60 };
+  assert.deepEqual([standing(course, missions, p).home.finished, issue(course, missions, p, "2027-01-02").got], [false, []]);
+  p.missions[one].best = 61;
+  const got = issue(course, missions, p, "2027-01-02");
+  assert.deepEqual(got.got, ["home-done"]);
+  got.progress.missions[one].best = 0;
+  assert.ok(issue(course, missions, got.progress, "2027-01-03").progress.certs["home-done"], "a certificate you have stays yours");
+});
 test("finished, ready and passed are three different things", () => {
   const none = standing(course, missions, empty());
   assert.ok(Object.values(none).every((s) => !s.finished && !s.ready && !s.passed));
-  const poor = standing(course, missions, did(["home"], 60));
+  const poor = standing(course, missions, did(["home"], 61));
   assert.deepEqual([poor.home.finished, poor.home.ready, poor.home.passed], [true, false, false]);
   const ok = did(["home"], 80);
   assert.deepEqual([standing(course, missions, ok).home.ready, standing(course, missions, ok).home.passed], [true, false]);
   ok.exams.home = { right: 12, of: 12, day: "2027-01-02", passed: true, tries: 1, v: "x" };
   assert.equal(standing(course, missions, ok).home.passed, true);
-  assert.equal(standing(course, missions, { ...did(["home"], 60), exams: ok.exams }).home.passed, false, "passing the paper doesn't make up for the jobs");
+  assert.equal(standing(course, missions, { ...did(["home"], 61), exams: ok.exams }).home.passed, false, "passing the paper doesn't make up for the jobs");
   delete ok.missions[missions.find((m) => m.world === "home").id];
   assert.equal(standing(course, missions, ok).home.passed, false, "nor for a job you never did");
 });

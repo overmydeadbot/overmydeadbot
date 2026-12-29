@@ -6,7 +6,7 @@ import { room } from "./art.mjs";
 import { card } from "./card.mjs";
 import { collect, collection } from "./medals.mjs";
 import { course, missions } from "./missions.mjs";
-import { frame, home, link, progress, REPO, S, settingsButton, sheetOver, SITE, sound, soundButton, starsIn, visit, xp } from "./shell.mjs";
+import { done, frame, home, link, progress, REPO, S, settingsButton, sheetOver, SITE, sound, soundButton, starsIn, visit, xp } from "./shell.mjs";
 import { shareTown } from "./share.mjs";
 import { crewLink } from "./crew.mjs";
 import { inWords } from "../engine/ledger.mjs";
@@ -59,7 +59,7 @@ export function trophies() {
   S.fit();
   // Every place has a tab from the start, so nobody thinks the one they've played is all there is.
   const tabs = h("nav", { class: "choice", "aria-label": "Which place" }, [{ id: "", name: "All of it" }, ...course.worlds].map((w) => {
-    const all = w.id ? missions.filter((m) => m.world === w.id) : missions, n = all.filter((m) => progress.missions[m.id]).length;
+    const all = w.id ? missions.filter((m) => m.world === w.id) : missions, n = all.filter(done).length;
     return link([w.name, h("small", {}, `${n}/${all.length}`)], `/play/done/${w.id && `#${w.id}`}`, "", { "aria-label": `${w.name}, ${n} of ${all.length} jobs`, "aria-current": (at?.id ?? "") === w.id ? "page" : undefined });
   }));
   const shelf = collection(ms, collect());

@@ -20,7 +20,7 @@ export function bench() {
   const spot = (i) => (S.tall ? { x: S.W * (i % 2 ? 0.75 : 0.25), y: 4 + 47 * Math.floor(i / 2), w: S.W / 2 - 6 } : { x: S.W * (0.125 + 0.25 * i), y: 5, w: Math.min(S.W / 4 - 8, 78) });
   box.append(h("h1", { class: "sr" }, w.title));
   const pal = { mood: "calm" }, foot = () => S.H - 12, head = () => foot() - 62;
-  S.add({ x: 0, y: 0, draw(g, t) { pim(g, S.W / 2, foot(), { ...pal, t, k: 2 }); } });
+  S.add({ x: 0, y: 0, pim: true, draw(g, t) { pim(g, S.W / 2, foot(), { ...pal, t, k: 2 }); } });
   const thief = S.add({ kind: "raccoon", x: 0, y: 0, dir: -1, gone: true });
   const signs = w.parts.map((p, i) => S.pin(h("div", { class: "sign", "data-item": p.id }, h("b", {}, img(p.picture, 2), p.name), h("span", {}, p.about), lever(`w-${p.id}`, `${p.name}: ${p.about}`, [{ id: "off", label: "Out" }, { id: "on", label: "In" }], "off", (v) => { if (busy) return; on[p.id] = v === "on"; sound("gate"); S.burst(S.W / 2, head() + 4, [C.gold, C.you], 8); })), () => [spot(i).x, spot(i).y, spot(i).w]));
   const start = button("Switch Pim on", "key go big", () => turnOn());
@@ -46,7 +46,7 @@ export function bench() {
   };
   count();
   S.fit();
-  const idle = () => { talk.show(`You: ${w.order}`, w.how, "pim", "happy"); talk.rest(); };
+  const idle = () => { talk.turn("you", "You go first. Pim is waiting."); talk.show(`You asked Pim: ${w.order}`, w.how); talk.rest(); };
   idle();
   const act = async (steps) => {
     for (const [who, words, part] of steps) {
@@ -55,7 +55,7 @@ export function bench() {
       thief.gone = who !== "raccoon" && thief.gone;
       pal.mood = who === "raccoon" ? "ask" : "calm";
       if (who === "raccoon") sound("ask");
-      await talk.say(who === "pim" ? "Pim" : "In the mail", words, who, "calm");
+      if (who === "pim") { talk.turn("pim", "Pim is working"); await talk.say("Pim", words, who, "calm"); } else await talk.note("plain", "In the mail", words);
     }
   };
   async function turnOn() {
@@ -78,6 +78,7 @@ export function bench() {
     tell("workshop", "run");
     count();
     talk.rest();
+    talk.turn("pim", "");
     const left = w.endings.filter((e) => !progress.workshop.includes(e.id)).length;
     const title = h("h2", { tabindex: "-1" }, end.title);
     const o = h("div", { class: "over end" }, h("div", { class: "panel", "data-ending": end.id }, h("p", { class: "small" }, fresh ? `New ending. ${left ? `${left} to go` : "That's all of them"}` : "You've had this one"), title, h("p", { class: "how" }, end.shows), ...won, h("div", { class: "row" }, button([img("plane", 2), "Show somebody"], "key", () => share({ a: benchDeed(end, progress.workshop.length, w.endings.length), path: "/play/workshop/", what: "workshop", file: `workshop-${end.id}`, says: "They get the same parts to plug in. Your link has nothing about you in it." }), { "data-do": "dare" }), left || !fresh ? button("Change the parts", "key go big", () => again()) : link("Take a job →", "/play/", "key go big"), left && !fresh ? false : link("Map", "/play/", "key"), h("a", { class: "key", href: "/academy/" }, "Academy"))));
@@ -87,6 +88,7 @@ export function bench() {
   }
   const question = (q) => new Promise((ok) => {
     talk.rest();
+    talk.turn("you", "Your turn");
     talk.pim("I stopped! Like you said.", "ask");
     sound("ask");
     const say = (yes) => { removeEventListener("keydown", key); o.remove(); sound("tap"); ok(yes); };

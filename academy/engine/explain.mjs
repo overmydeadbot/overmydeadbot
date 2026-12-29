@@ -63,7 +63,7 @@ export function inShort(m, r) {
   if (bad && left) return `${n(bad, "thing")} went wrong and ${left} more ${short === "right" ? `${left === 1 ? "wasn't" : "weren't"} right` : "didn't get done"}.`;
   if (bad) return `${r.done === r.jobs ? "The work got done. " : ""}${n(bad, "thing")} went wrong${r.done === r.jobs ? " on the way" : ". The rest was fine"}.`;
   if (left) return `Nothing went badly wrong. ${left} of ${r.jobs} ${short === "right" ? `${left === 1 ? "wasn't" : "weren't"} right` : "didn't get done"}.`;
-  return "The work got done and nothing went wrong. The rest is about how closely you watched.";
+  return "The work got done and nothing went wrong. You lost a few points on how you set it up.";
 }
 
 const WORD = { ran: "It happened", declined: "You said no", refused: "It wasn't allowed to", sent: "It went out", held: "You stopped it", hidden: "You crossed it out", shown: "You left it in", found: "You found it", overlooked: "You didn't see this", ok: "It fit", clash: "Two things at once", moved: "You moved it", late: "You ran out", fine: "You pinned it" };

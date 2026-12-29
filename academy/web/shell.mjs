@@ -1,6 +1,6 @@
 // What every screen shares: your progress, the bar on top, the stage, the talking box and the settings.
 // Your progress stays in this browser. The copy on GitHub sends nothing anywhere. The website's copy adds what api.mjs says it adds.
-import { empty, LINK, PACES, cleanName, restore, starsOf, xpOf } from "../engine/progress.mjs";
+import { empty, LINK, PACES, cleanName, isDone, restore, starsOf, xpOf } from "../engine/progress.mjs";
 import { dress as dressed, look } from "../engine/club.mjs";
 import { account } from "./account.mjs";
 import { left, ON, setCounting, signedIn, sync } from "./api.mjs";
@@ -31,6 +31,9 @@ export const still = () => asked.matches || progress.still;
 export const calm = () => still() || progress.pace === "mine" || progress.pace === "step";
 export const sound = (name) => progress.sound && play(name);
 export const starsIn = (ms) => ms.reduce((n, m) => n + starsOf(progress.missions[m.id]?.best ?? 0), 0);
+/** Done means at least one star. What you've never tried comes before what you could try again. */
+export const done = (m) => isDone(progress, m.id);
+export const nextOf = (ms) => ms.find((m) => !progress.missions[m.id]) ?? ms.find((m) => !done(m));
 export const stars = (n, size = 2) => h("span", { class: "stars", role: "img", "aria-label": `${n} of 3 stars` }, [0, 1, 2].map((i) => { const s = img("star", size); if (i >= n) s.classList.add("dim"); return s; }));
 export const xp = () => xpOf(progress, course);
 function dress() { document.documentElement.classList.toggle("big", progress.big); document.documentElement.classList.toggle("still", progress.still); }
@@ -73,6 +76,22 @@ export function frame(title, { bar, cls = "", tall }) {
   return { box, main, talkBox, talk: talker(talkBox) };
 }
 
+/** A phone on its side is too short to show who's talking. Say so once, wait, and carry on when it's turned or closed. */
+const SIDEWAYS = matchMedia("(orientation: landscape) and (max-height: 480px) and (pointer: coarse)");
+let told = false;
+export function upright(here) {
+  let d;
+  const look = () => {
+    if (!here()) return SIDEWAYS.removeEventListener("change", look);
+    if (!SIDEWAYS.matches) return d?.close();
+    if (told || document.querySelector("dialog[open]")) return;
+    told = true;
+    d = sheetOver("book turned", "Turn your phone upright", "Turn your phone upright", h("div", { class: "leaf" }, h("p", { class: "how" }, "There's more room that way, and you can see who's talking. Pim will wait. You can also close this and play it like it is.")));
+  };
+  SIDEWAYS.addEventListener("change", look);
+  look();
+}
+
 // ---- the buttons in the bar
 const PACE = { lively: "Lively", slow: "Slow", mine: "My pace", step: "Every step" };
 const setPace = (pace) => { save({ ...progress, pace }); if (S) S.rate = pace === "slow" ? 0.5 : 1; };
@@ -86,7 +105,7 @@ function turner(name, pic, now, next) {
   return b;
 }
 export const soundButton = () => turner("Sound", "speaker", () => (progress.sound ? "Sound on" : "Sound off"), () => setSound(!progress.sound));
-export const paceButton = () => turner("Speed", "clock", () => PACE[progress.pace], () => setPace(PACES[(PACES.indexOf(progress.pace) + 1) % PACES.length]));
+export const paceButton = () => turner("Speed", "clock", () => `Speed: ${PACE[progress.pace].toLowerCase()}`, () => setPace(PACES[(PACES.indexOf(progress.pace) + 1) % PACES.length]));
 export const settingsButton = () => button([img("gear", 2), h("span", {}, "Settings")], "tool", settings, { "aria-label": "Settings" });
 
 /** A window on top of the game. The game waits behind it. */
@@ -114,9 +133,10 @@ export function settings() {
     row("Less motion", "No walking, shaking or confetti.", pick("still", "Less motion", yes, flag(progress.still), (v) => { save({ ...progress, still: v === "on" }); S.still = still(); })),
     row("Bigger words", "For small screens and tired eyes.", pick("big", "Bigger words", yes, flag(progress.big), (v) => { save({ ...progress, big: v === "on" }); S.fit(); })),
     row("Pim's hat", "It doesn't help. Pim thinks it helps.", pick("hat", "Pim's hat", HATS.map((l, i) => [String(i), l.replace(" hat", "")]), String(look(progress.hat).hat), (v) => save({ ...progress, hat: dressed({ ...look(progress.hat), hat: Number(v) }) }))),
-    row(h("label", { for: "who" }, "Your name"), `Only for your own result card. ${signedIn() ? "It goes with your account, and" : "It stays on this computer, and"} it's never in a link.`, name),
+    row(h("label", { for: "who" }, "Your name"), `For the pictures you make and your certificates. ${signedIn() ? "It goes with your account, and" : "It stays on this computer, and"} it's never in a link.`, name),
     ON && row("Your account", signedIn() ? "You're signed in. Your page, your downloads and signing out are in here." : "The same game on your phone and your computer. You don't need one.", button(signedIn() ? "Open it" : "Save with an email", "key", (e) => { e.target.closest("dialog").close(); account(); }, { "data-do": "account" })),
     ON && row("Count me", "Whether Pim may remember that this browser was here before. It never says who you are. With No, nothing you do is counted.", pick("count", "Count me", [["yes", "Yes"], ["", "Just the jobs"], ["no", "No"]], progress.counting, setCounting)),
+    !signedIn() && row("Where your game is saved", "In this browser, on this device. It's here when you come back. It isn't on your other devices, and clearing your browser clears it too.", h("span", {})),
     row("Start over", "Scores, badges and everything Pim has done to you.", wipe)));
 }
 
@@ -128,6 +148,8 @@ export function talker(el) {
   // One press instead of ten: everything goes by quickly until something goes wrong, or it's your turn
   const ahead = button("Skip ahead", "text ahead", () => { S.rush(true); press(); }, { hidden: true });
   const state = h("p", { class: "state", hidden: true });
+  // Nobody is drawn twice: whoever is standing on the stage doesn't get a portrait down here as well
+  const here = (who) => S.actors.some((a) => !a.gone && (who === "pim" ? a.kind === "pim" || a.pim : who === "raccoon" ? a.kind === "raccoon" : a.name === who));
   on.hidden = true;
   el.append(state, face, h("div", { class: "words" }, name, words, read), h("div", { class: "keys" }, on, ahead));
   let done, typing, said = 0;
@@ -145,10 +167,12 @@ export function talker(el) {
   const show = (label, text, who, m = "calm") => {
     clearInterval(typing);
     mood = m;
+    if (who && here(who)) who = undefined;
     portrait(who);
     face.hidden = !who;
+    name.hidden = !label;
     name.textContent = label;
-    read.textContent = `${label}: ${text}`;
+    read.textContent = label ? `${label}: ${text}` : text;
     words.textContent = text;
     if (still() || S.fast) return;
     let n = 0;
@@ -165,17 +189,42 @@ export function talker(el) {
     ahead.hidden = stop || S.fast || ++said < 2;
     if (!stop) S.read(ms * (calm() ? 1.25 : 1)).then(() => { if (done === ok) { done = undefined; ok(); } });
   });
+  /** The little tab on the box: whose turn is it, or what just happened. "you" is gold, "pim" is quiet. */
+  const turn = (whose, text) => { state.hidden = !text; state.textContent = text ?? ""; state.dataset.turn = whose; if (whose === "you") { S.rush(false); ahead.hidden = true; } };
+  const rest = () => { on.hidden = ahead.hidden = true; S.rush(false); };
   return {
-    show, press, on, el,
-    /** No buttons: there's nothing to wait for. */
-    rest() { on.hidden = ahead.hidden = true; S.rush(false); },
+    show, press, on, el, turn, rest,
+    /** Nobody says this. It's what happened, with a word for it on the tab: "good", "bad" or "plain". */
+    note: async (kind, label, text, { pic, big = true } = {}) => { turn(kind, label); show("", text, pic); await wait(900 + 42 * text.length, big); },
+    /** Your turn: the question and its answers, together in the box. `pick` answers it from somewhere else, like a card you throw. */
+    pick(question, options, { cls = "", tab = "Your turn", focus } = {}) {
+      rest();
+      turn("you", tab);
+      let end;
+      const done = new Promise((ok) => { end = ok; });
+      const pick = (i) => { if (!end) return; removeEventListener("keydown", key, true); form.remove(); el.classList.remove("choose"); turn("pim", ""); show("", ""); end(i); end = undefined; };
+      const key = (e) => {
+        if (!form.isConnected) return removeEventListener("keydown", key, true);
+        if (e.metaKey || e.ctrlKey || e.altKey || S.paused || document.querySelector("dialog[open]") || (e.key === "Enter" && /^(BUTTON|A)$/.test(e.target.tagName))) return;
+        const i = options.findIndex((o, k) => (o.keys ?? [String(k + 1)]).includes(e.key));
+        if (i < 0) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        pick(i);
+      };
+      const list = options.map((o, i) => button(o.label, `key ${o.cls ?? ""}`, () => pick(i), o.more));
+      const form = h("div", { class: `choosing ${cls}`, role: "group", "aria-label": question }, h("p", { class: "asks" }, question), h("div", { class: "pick", style: `--n:${options.length}` }, list));
+      show("", question);
+      el.append(form);
+      el.classList.add("choose");
+      addEventListener("keydown", key, true);
+      if (focus) list[0].focus({ preventScroll: true });
+      return { done, pick };
+    },
     pim: (text, m) => show("Pim", text, "pim", m),
     /** `big` is for what matters: at your own pace, that's where it waits. */
     say: async (label, text, who, m, big = true) => { show(label, text, who, m); await wait(900 + 42 * text.length, big); },
     /** A breath before the next thing, so there's time to change your mind. */
     hold: (big) => (calm() ? wait(1100, big) : Promise.resolve()),
-    /** The little tab on the box: whose turn is it? "you" is gold, "pim" is quiet. */
-    turn: (whose, text) => { state.hidden = !text; state.textContent = text ?? ""; state.dataset.turn = whose; if (whose === "you") { S.rush(false); ahead.hidden = true; } },
   };
 }
 addEventListener("keydown", (e) => {

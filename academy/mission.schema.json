@@ -582,6 +582,11 @@
    ],
    "description": "watch and talk: the room behind it."
   },
+  "phone": {
+   "type": "object",
+   "description": "talk only: who isn't in the room. They're shown on a phone. call has a clock on it, text has a name.",
+   "additionalProperties": { "enum": ["call", "text"] }
+  },
   "nodes": {
    "type": "object",
    "minProperties": 4,
@@ -1797,6 +1802,10 @@
      "type": "string",
      "description": "Who's talking."
     },
+      "with": {
+       "type": "string",
+       "description": "While Pim talks: who is still on the phone."
+      },
     "text": {
      "type": "string",
      "maxLength": 240

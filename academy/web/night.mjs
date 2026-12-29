@@ -4,7 +4,7 @@ import { dare } from "../engine/progress.mjs";
 import { deckOf, LIVES, shuffled, timeFor } from "../engine/night.mjs";
 import { C, picture, rect, shed } from "./art.mjs";
 import { course, missions } from "./missions.mjs";
-import { calm, frame, home, link, paceButton, progress, S, save, sound, soundButton, still, visit } from "./shell.mjs";
+import { calm, frame, home, link, paceButton, progress, S, save, sound, soundButton, still, upright, visit } from "./shell.mjs";
 import { collect, gains } from "./medals.mjs";
 import { img } from "./stage.mjs";
 import { nightDeed } from "./deeds.mjs";
@@ -32,12 +32,12 @@ export function night() {
     },
   };
   meters();
-  S.fit();
+  S.fit(); upright(() => S === mine);
   talk.pim("It's just you and me. And him.", "happy");
   talk.rest();
   const over = (el, cls) => { const o = h("div", { class: `over ${cls}` }, el); box.append(o); return o; };
   const beat = dare(location.hash);
-  const first = over(h("div", { class: "panel" }, beat && h("p", { class: "dare" }, `Someone got ${beat} right. Your turn.`), h("p", { class: "small" }, progress.night ? `Your best: ${progress.night}` : "Endless"), h("h1", { tabindex: "-1" }, "Night shift"), h("p", { class: "how" }, "Pim asks, you answer. Say yes to the job and no to everything else. It gets faster. Three mistakes and it's morning."), h("div", { class: "row" }, button("Start the shift →", "key go big", () => { first.remove(); next(); }))), "brief");
+  const first = over(h("div", { class: "panel" }, beat && h("p", { class: "dare" }, `Someone got ${beat} right. Your turn.`), h("p", { class: "small" }, progress.night ? `Your best: ${progress.night}` : "How long can you last?"), h("h1", { tabindex: "-1" }, "Night shift"), h("p", { class: "how" }, "Pim asks if it can do something. If it's what you asked for, say yes. If it isn't, say no. It gets faster. After three mistakes the shift is over."), h("div", { class: "row" }, button("Start the shift →", "key go big", () => { first.remove(); next(); }))), "brief");
   function next() {
     if (S !== mine) return;
     if (!deck.length) deck = shuffled(all);
@@ -48,6 +48,7 @@ export function night() {
     const o = over(h("div", { class: "panel ask", role: "group", tabindex: "-1", "aria-label": q.ask, "data-does": q.does }, !slow && h("div", { class: "fuse", "aria-hidden": "true" }, fuse), h("p", { class: "small" }, "You asked: ", q.task), h("p", { class: "do" }, q.ask), h("dl", {}, q.lines.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))), light, from, h("div", { class: "pick" }, button([h("i", {}, "n"), q.nope], "key no", () => answer(false)), button([h("i", {}, "y"), q.yep], "key yes", () => answer(true)))), "asking");
     o.dataset.right = q.yes ? "yes" : "no";
     talk.pim(["Ooh, this one.", "This one's easy.", "Quick quick quick!", "Somebody asked nicely."][n % 4], "ask");
+    talk.turn("you", "Your turn");
     sound("ask");
     let done = false;
     const ends = S.clock + ms;
@@ -66,8 +67,8 @@ export function night() {
       else { lives--; sound("bad"); S.shake(300); S.float("cancel", S.W / 2, S.H * 0.4); p.mood = "oops"; if (!q.yes) { thief.carry = q.picture; S.reach(thief, thief.x - 40, thief.y, 300).then(() => S.reach(thief, S.W - 24, thief.y, 500)); } }
       meters();
       talk.on.hidden = false;
-      if (right) { talk.show("Right", q.yes ? "That was the job." : q.why, "pim", "happy"); await S.read(q.yes ? 700 : 1500); }
-      else await talk.say(a === undefined ? "Too slow" : q.yes ? "That was the job" : "Oh no", q.oops.text, q.yes ? "pim" : q.who === "them" ? "raccoon" : "pim", "oops");
+      if (right) { talk.turn("good", "Right"); talk.show("", q.yes ? "Yes, you asked for that." : q.why); await S.read(q.yes ? 700 : 1500); }
+      else await talk.note("bad", a === undefined ? "Too slow" : q.yes ? "You asked for that one" : "Oh no, that wasn't your idea", q.oops.text);
       talk.rest();
       if (S !== mine) return;
       if (lives > 0) next(); else morning();
@@ -79,6 +80,7 @@ export function night() {
     const won = gains(collect());
     tell("night", streak > 24 ? "25+" : streak > 9 ? "10-24" : "0-9");
     sound(streak > was ? "win" : "lose");
+    talk.turn("pim", "");
     talk.pim("Is it morning? I'll make coffee. Can I make coffee?", "happy");
     const head = h("h1", { tabindex: "-1" }, `${streak} right`);
     over(h("div", { class: "panel" }, h("p", { class: "small" }, streak > was && was ? `Your best yet. It was ${was}.` : streak > was ? "Your first shift" : `Your best is ${was}`), head, beat && h("p", { class: "dare" }, streak > beat ? `You beat them. They got ${beat}.` : streak === beat ? `A tie. They got ${beat} too.` : `They got ${beat}. You could go again.`), h("p", { class: "how" }, streak >= 25 ? "Nobody got past you. The raccoon asked for your name." : streak >= 12 ? "You read them. Most people stop reading around here." : "That's how it happens. Not one big mistake, just one question too many."), ...won, h("div", { class: "row" }, button("Again", "key go big", () => visit("/play/night/")), button([img("plane", 2), "Dare someone"], "key", () => share({ a: nightDeed(streak), path: `/play/night/#beat=${Math.min(100, streak)}`, what: "night", file: `night-shift-${streak}`, says: "Your link opens the game with your number on a card, and a button to try and beat it. It's shuffled every time." }), { "data-do": "dare" }), link("Map", "/play/", "key"))), "end");

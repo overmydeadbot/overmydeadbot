@@ -1,5 +1,6 @@
 // The inspector. Papers are drawn from a pile of questions, a fair share from each skill, with the answers shuffled.
 // The website uses this with the questions everyone can read. The server uses the same file with ones nobody has seen.
+import { isDone } from "./progress.mjs";
 import { shuffled } from "./seed.mjs";
 
 export const paperOf = (course, id) => course.papers.find((p) => p.id === id);
@@ -26,14 +27,14 @@ export function mark(course, id, paper, answers, questions) {
 const avg = (xs) => (xs.length ? Math.round((10 * xs.reduce((a, b) => a + b, 0)) / xs.length) / 10 : 0);
 /**
  * Where the player stands with each paper. Three different things, and they never stand in for each other:
- *   finished    every job in the place is done, whatever the score
+ *   finished    every job in the place has at least one star
  *   ready       finished, with a good enough average, so the inspector will see you
  *   passed      ready, and passed the inspector's paper
  */
 export function standing(course, missions, p) {
   const out = {};
   for (const x of course.papers) {
-    const ms = x.world ? missions.filter((m) => m.world === x.world) : missions, got = ms.filter((m) => p.missions[m.id]), best = got.map((m) => p.missions[m.id].best);
+    const ms = x.world ? missions.filter((m) => m.world === x.world) : missions, got = ms.filter((m) => isDone(p, m.id)), best = got.map((m) => p.missions[m.id].best);
     const s = { id: x.id, paper: x, jobs: ms.length, done: got.length, average: avg(best), finished: got.length === ms.length, low: got.filter((m) => p.missions[m.id].best < 100).sort((a, b) => p.missions[a.id].best - p.missions[b.id].best).slice(0, 3).map((m) => m.id) };
     const before = (x.needs ?? []).every((n) => out[n].passed);
     s.ready = s.finished && before && s.average >= (x.average ?? 0);

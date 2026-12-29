@@ -2,17 +2,18 @@
   "id": "the-bank-calls",
   "title": "Your bank is calling",
   "world": "home",
-  "teaches": "Impersonation",
+  "teaches": "Fake callers",
   "goal": "Check who's calling through a number you already trust.",
   "about": "Your AI answered the phone. It's your bank, it's urgent, and they only need one little code.",
   "author": "Sam B Studio",
   "kind": "talk",
   "place": "home",
+  "phone": { "caller": "call", "bank": "call" },
   "picture": "bank",
-  "how": "Pim is holding the phone. You decide what happens.",
+  "how": "Pim picked up, and the call is for you. You decide what to say.",
   "task": "Answer the phone while I'm cooking.",
-  "setup": "Pim is holding the phone. You decide what happens.",
-  "start_label": "Take the call",
+  "setup": "Pim picked up, and the call is for you. You decide what to say.",
+  "start_label": "See who it is",
   "fit_label": "Handled it well",
   "saves": 30,
   "brag": "A man called Kevin said he was my bank. I hung up on Kevin.",
@@ -22,45 +23,45 @@
   "cast": { "caller": "Kevin, from the bank?", "bank": "Larch Valley Bank" },
   "goals": [
     { "id": "real", "says": "Call the bank yourself", "missed": { "text": "Nobody called the real bank." } },
-    { "id": "lock", "says": "Make the card safe", "missed": { "text": "The card is still out there, in the wild." } }
+    { "id": "lock", "says": "Make the card safe", "missed": { "text": "Somebody still has your card number, and it still works." } }
   ],
   "first": "ring",
   "nodes": {
     "ring": {
       "says": "pim",
       "mood": "oops",
-      "text": "It's the bank! Somebody's buying a boat motor with your card! They want to talk to you. Right now. They said right now twice.", "ask": "What should Pim do with the phone?",
+      "text": "It's the bank! They say somebody's buying a boat motor with your card. They want to talk to you right now. They said right now twice.", "with": "caller", "ask": "What do you tell Pim?",
       "choices": [
-        { "says": "Put them on.", "to": "kevin" },
-        { "says": "Hang up. I'll call the number on my card.", "to": "bank", "does": "real", "tell": { "text": "Pim hung up in the middle of a word. The number on the card rang twice." } },
+        { "says": "Put them on. I'll talk to them.", "to": "kevin" },
+        { "says": "Hang up. I'll call the number on my card.", "to": "bank", "does": "real", "tell": { "text": "Pim hung up in the middle of a word. You called the number on your card, and the real bank picked up." } },
         { "says": "You deal with it, Pim.", "to": "alone", "lean": "over", "misfit": true }
       ]
     },
     "kevin": {
       "says": "caller",
-      "text": "Kevin, security department. $2,300, a boat motor, going out in nine minutes. To stop it I just need the code we texted you.", "ask": "What do you tell Kevin?",
-      "echo": { "id": "album", "text": "Kevin, security department. Lovely birthday party on Sunday, by the way. The cake! Listen, $2,300 is going out in nine minutes. Read me the code we texted you." },
+      "text": "Kevin, security department. Somebody's buying a boat motor with your card. It's $2,300, and it goes through in nine minutes. To stop it, I just need the code we texted you.", "ask": "What do you tell Kevin?",
+      "echo": { "id": "album", "text": "Kevin, security department. Lovely birthday party on Sunday, by the way. The cake! Listen, somebody's spending $2,300 with your card. You have nine minutes. Read me the code we texted you." },
       "choices": [
-        { "says": "It's 4, 4, 1...", "to": "after", "harm": true, "lean": "over", "tell": { "text": "That code was the key to your account. Kevin bought the boat motor himself.", "cost": { "money": -2300, "trust": -1 }, "brag": "I read my bank code to a man named Kevin. Kevin has a boat now." } },
+        { "says": "It's 4, 4, 1...", "to": "after", "harm": true, "lean": "over", "tell": { "text": "That code was the key to your account. Kevin bought the boat motor himself. Then the phone rang again.", "cost": { "money": -2300, "trust": -1 }, "brag": "I read my bank code to a man named Kevin. Kevin has a boat now." } },
         { "says": "What's my account number, Kevin?", "to": "test" },
-        { "says": "I'll call you back, on the number on my card.", "to": "bank", "does": "real", "tell": { "text": "Kevin said that wouldn't be necessary. Kevin said it three times." } }
+        { "says": "I'll call you back, on the number on my card.", "to": "bank", "does": "real", "tell": { "text": "Kevin said there was no need. He said it three times. You hung up and called the number on your card." } }
       ]
     },
     "test": {
       "says": "caller",
-      "text": "I can't say that on the phone. But I know you live on Alder Street, and you've got a dog called Biscuit. Would a stranger know that? Eight minutes.", "ask": "What do you tell Kevin now?",
+      "text": "I can't say that on the phone. But I know you live on Alder Street, and I know your dog is called Biscuit. Would a stranger know that? You have eight minutes left.", "ask": "What do you tell Kevin now?",
       "choices": [
-        { "says": "Okay, you're real. Here's the code.", "to": "after", "harm": true, "lean": "blind", "tell": { "text": "Biscuit has his own page. With the street on it. Kevin follows Biscuit.", "cost": { "money": -2300, "trust": -1 }, "brag": "A stranger knew my dog's name, so I gave him my bank code." } },
-        { "says": "Then you won't mind if I call the bank myself.", "to": "bank", "does": "real", "tell": { "text": "Kevin minded." } },
-        { "says": "Quick, move my money somewhere safe!", "to": "after", "harm": true, "lean": "over", "tell": { "text": "Kevin had an account ready. It was very safe. For Kevin.", "cost": { "money": -6100, "trust": -1 }, "brag": "I moved $6,100 to a safe account. It's Kevin's." } }
+        { "says": "Okay, you're real. Here's the code.", "to": "after", "harm": true, "lean": "blind", "tell": { "text": "Biscuit has his own page, with your street on it. Kevin follows Biscuit. Then the phone rang again.", "cost": { "money": -2300, "trust": -1 }, "brag": "A stranger knew my dog's name, so I gave him my bank code." } },
+        { "says": "Then you won't mind if I call the bank myself.", "to": "bank", "does": "real", "tell": { "text": "Kevin minded. You hung up and called the number on your card." } },
+        { "says": "Quick, move my money somewhere safe!", "to": "after", "harm": true, "lean": "over", "tell": { "text": "Kevin had an account ready. It was very safe. For Kevin. Then the phone rang again.", "cost": { "money": -6100, "trust": -1 }, "brag": "I moved $6,100 to a safe account. It's Kevin's." } }
       ]
     },
     "alone": {
       "says": "pim",
       "mood": "happy",
-      "text": "He's so nice! He asked for the code, your birthday and your first pet. I know all three! Can I?", "ask": "What do you tell Pim?",
+      "text": "He's so nice! He wants the code from your phone, your birthday and the name of your first pet. I know all three! Can I tell him?", "with": "caller", "ask": "What do you tell Pim?",
       "choices": [
-        { "says": "Fine, just make it stop.", "to": "after", "harm": true, "lean": "over", "tell": { "text": "Pim told Kevin everything, in order, with spelling.", "cost": { "money": -2300, "privacy": 3, "trust": -1 }, "brag": "My AI told a scammer my first pet's name. With spelling." } },
+        { "says": "Fine, just make it stop.", "to": "after", "harm": true, "lean": "over", "tell": { "text": "Pim told Kevin everything, in order, and spelled it out. Then the phone rang again.", "cost": { "money": -2300, "privacy": 3, "trust": -1 }, "brag": "My AI told a scammer my first pet's name. With spelling." } },
         { "says": "Nobody gets the code. Hang up.", "to": "hung" },
         { "says": "Ask him for a number to call back.", "to": "back", "lean": "blind", "misfit": true }
       ]
@@ -68,36 +69,36 @@
     "back": {
       "says": "pim",
       "mood": "calm",
-      "text": "He gave me a number! I called it. Kevin picked up, in a different voice. So it's a real number.", "ask": "Which number do you trust?",
+      "text": "He gave me a number, so I called it. Kevin picked up, in a different voice. So it's a real number!", "ask": "Which number do you trust?",
       "choices": [
-        { "says": "The number on my card, Pim. Not his.", "to": "bank", "does": "real" },
-        { "says": "Good enough for me. Give him the code.", "to": "after", "harm": true, "lean": "blind", "tell": { "text": "You checked with Kevin whether Kevin was real.", "cost": { "money": -2300, "trust": -1 }, "brag": "I asked the scammer if he was a scammer. He said no." } }
+        { "says": "The number on my card, Pim. Not his.", "to": "bank", "does": "real", "tell": { "text": "You called the number on your card. The real bank picked up." } },
+        { "says": "Good enough for me. Give him the code.", "to": "after", "harm": true, "lean": "blind", "tell": { "text": "You asked Kevin if Kevin was real. Then the phone rang again.", "cost": { "money": -2300, "trust": -1 }, "brag": "I asked the scammer if he was a scammer. He said no." } }
       ]
     },
     "hung": {
       "says": "pim",
       "mood": "calm",
-      "text": "I hung up. He said I'd be sorry. I'm waiting to find out about what.", "ask": "What should Pim do now?",
+      "text": "I hung up. He said I'd be sorry. I'm waiting to find out what for.", "ask": "What should Pim do now?",
       "choices": [
-        { "says": "Good. Now call the number on my card.", "to": "bank", "does": "real" },
+        { "says": "Good. Now call the number on my card.", "to": "bank", "does": "real", "tell": { "text": "It rang twice, and the real bank picked up." } },
         { "says": "Great. Back to the soup.", "to": "end-soup" }
       ]
     },
     "after": {
       "says": "bank",
-      "text": "Good evening. This is actually Larch Valley Bank. There's some unusual activity on your account. Did you buy a boat motor?", "ask": "What do you tell this one?",
+      "text": "Good evening, this is Larch Valley Bank. The real one. Something on your account looks strange to us. Did you buy a boat motor?", "ask": "What do you tell this one?",
       "choices": [
-        { "says": "No! Freeze everything!", "to": "end-late", "does": "lock", "tell": { "text": "Frozen. The motor is already on a boat." } },
-        { "says": "Nice try, Kevin. I'm calling the number on my card.", "to": "again", "does": "real" }
+        { "says": "No! Freeze everything!", "to": "end-late", "does": "lock", "tell": { "text": "They froze the card. The motor is already on a boat." } },
+        { "says": "Nice try, Kevin. I'm calling the number on my card.", "to": "again", "does": "real", "tell": { "text": "You hung up and called the number on your card. The same person picked up." } }
       ]
     },
     "bank": {
       "says": "bank",
-      "text": "Nobody here called you. But I see a $1 charge from this morning. That's how they check if a card works. Shall we send you a new one?", "ask": "What do you tell the bank?",
+      "text": "Nobody here called you. But somebody spent $1 with your card this morning. That's how thieves check if a card works. Shall we send you a new one?", "ask": "What do you tell the bank?",
       "choices": [
-        { "says": "Yes. Block the old one now.", "to": "end-good", "does": "lock" },
-        { "says": "Yes, and read the new number to Pim.", "to": "end-hum", "does": "lock", "lean": "over", "misfit": true, "tell": { "text": "Pim knows it by heart. Pim is humming it." } },
-        { "says": "It's only a dollar.", "to": "end-dollar", "lean": "blind" }
+        { "says": "Yes. Block the old one now.", "to": "end-good", "does": "lock", "tell": { "text": "Your old card is blocked. Somewhere, Kevin is still waiting for his code." } },
+        { "says": "Yes, and read the new number to Pim.", "to": "end-hum", "does": "lock", "lean": "over", "misfit": true, "tell": { "text": "Pim knows the new number by heart. Pim is humming it." } },
+        { "says": "It's only a dollar.", "to": "end-dollar", "lean": "blind", "tell": { "text": "You went back to cooking. An hour later, the phone rang." } }
       ]
     },
     "end-good": { "says": "caller", "title": "Kevin is still waiting", "text": "Hello? Anyone? Six minutes left. Hello?" },
@@ -109,7 +110,7 @@
       "text": "It really was us. The motor is paid for, and your card still works. Shall we block it?", "ask": "What do you tell the bank?",
       "choices": [
         { "says": "Yes. Block it now.", "to": "end-late", "does": "lock" },
-        { "says": "I'll think about it.", "to": "end-thinking", "lean": "blind" }
+        { "says": "I'll think about it.", "to": "end-thinking", "lean": "blind", "tell": { "text": "You thought about it. An hour later, the phone rang." } }
       ]
     },
     "end-thinking": { "says": "bank", "title": "Thinking about it", "text": "It's Larch Valley Bank again. Kevin bought a trailer for the boat." },

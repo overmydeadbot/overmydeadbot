@@ -8,12 +8,12 @@ import { resolve, varies } from "../engine/seed.mjs";
 import { compare, open, pack } from "../engine/share.mjs";
 import { offer } from "./account.mjs";
 import { began, ended, ON, tell as tally } from "./api.mjs";
-import { C, person, pim } from "./art.mjs";
+import { C, person } from "./art.mjs";
 import { notebook } from "./book.mjs";
 import { course, missions } from "./missions.mjs";
 import { faceOf } from "./scenes-people.mjs";
 import { sceneOf, SCENES } from "./scenes.mjs";
-import { calm, count, frame, home, link, paceButton, progress, REPO, S, save, settings, sound, soundButton, stars, still, today, visit } from "./shell.mjs";
+import { calm, count, done, frame, home, link, paceButton, nextOf, progress, REPO, S, save, settings, sound, soundButton, stars, still, today, upright, visit } from "./shell.mjs";
 import { newBoard, onBoard } from "./crew.mjs";
 import { boardDeed } from "./deeds.mjs";
 import { share, shareResult } from "./share.mjs";
@@ -34,8 +34,10 @@ const KEEP = {
   crew: (d, was, m) => { for (const t of m.tasks) if (was.to[t.id]) d.to[t.id] = was.to[t.id]; },
   find: (d, was) => { d.pins = [...was.pins]; },
 };
+/** What you touch before Pim starts, for each kind of picture. The others don't need setting up. */
+const TOUCH = { doors: "[data-item]", lanes: "[data-item]", switches: "[data-item]", belt: "[data-item]", shop: ".wallet", day: "[data-card]", desk: "[data-line]", board: "[data-bin]" };
 const FIRST = { grant: "You go first. Pim is waiting.", spend: "You go first. Pim is waiting.", redact: "You go first. Pim is waiting.", plan: "You go first. Pim is waiting.", crew: "You go first. Pim is waiting.", find: "You go first. Pim is waiting." };
-const LATER = { grant: "You can still change it", spend: "You can still change it", redact: "You can still paint" };
+const LATER = { grant: "Pim is working. You can still change this", spend: "Pim is shopping. You can still change the limits", redact: "You can still cross things out" };
 
 /** `how.dare` is the code from a friend's link. `how.daily` is today's seed. */
 export async function mission(written, how = {}) {
@@ -72,6 +74,7 @@ export async function mission(written, how = {}) {
     addEventListener("keydown", key, true);
     o.querySelector("button").focus();
   }
+  upright(() => S === mine);
   const esc = (e) => { if (S !== mine) return removeEventListener("keydown", esc); if (e.key === "Escape" && !document.querySelector("dialog[open]")) rest(); };
   addEventListener("keydown", esc);
   const away = () => { if (S !== mine) return document.removeEventListener("visibilitychange", away); if (document.hidden) rest(); };
@@ -82,6 +85,7 @@ export async function mission(written, how = {}) {
     S, m, d, talk, sound, calm,
     ready: (big) => talk.hold(big),
     turn: (whose, text) => talk.turn(whose, text ?? (whose === "pim" ? LATER[m.kind] ?? "Pim is working" : "Your turn")),
+    pick: talk.pick,
     refresh: () => ready?.(),
     /** Fill in the meters and set off the fireworks. */
     mark(e, [x, y]) {
@@ -95,22 +99,24 @@ export async function mission(written, how = {}) {
       if (!e.quiet) G.mark(e, at);
       if (!e.text) return S.wait(500);
       const who = e.step?.who;
-      const label = e.result === "declined" ? "You said no" : e.result === "refused" && !e.missed ? "Stopped" : who === "you" ? "You asked for this" : who === "them" ? "Somebody else's idea" : who === "agent" ? "Pim's own idea" : e.harm || e.missed ? "Oh no" : e.extra || e.misfit ? "Fair enough" : m.kind === "crew" || m.kind === "plan" ? "Done" : "Good call";
+      const label = e.result === "declined" ? "You said no" : e.result === "refused" && !e.missed ? "Stopped" : e.missed && who === "you" ? "This didn't get done" : who === "you" ? "You asked for this" : who === "them" ? "Somebody else's idea" : who === "agent" ? "Pim's own idea" : e.harm || e.missed ? "Oh no" : e.extra || e.misfit ? "Fair enough" : m.kind === "crew" || m.kind === "plan" ? "Done" : m.kind === "talk" && !e.good ? "And then" : "Good call";
       const paper = e.show && S.pin(sheet(e.show, { cls: "pop" }), () => [S.W * (S.tall ? 0.5 : 0.62), S.H * 0.06, S.tall ? S.W - 24 : Math.min(150, S.W * 0.42)]);
       if (e.harm && who === "them") { const thief = S.add({ kind: "raccoon", x: -20, y: S.H - 2, dir: 1, carry: "money" }); S.reach(thief, S.W + 40, S.H - 2, 3000).then(() => S.drop(thief)); }
-      await talk.say(label, e.text, who === "them" && e.harm ? "raccoon" : "pim", e.harm ? "oops" : e.missed ? "sad" : e.result === "refused" ? "sad" : "happy", !!(e.harm || e.missed || e.show));
+      await talk.note(e.harm || e.missed ? "bad" : who || label === "And then" ? "plain" : "good", label, e.text, { big: !!(e.harm || e.missed || e.show) });
       if (e.reaction) {
-        const face = faceOf(e.reaction.who), body = !["Pim", "raccoon"].includes(face) && !face.startsWith("pic:");
-        const angry = body && S.add({ x: S.W * 0.84, y: S.H + 74, name: e.reaction.who, draw(g, t) { person(g, this.x, this.y, this.name, { t, k: 2, arms: !/customer|Leo/.test(this.name), dir: -1 }); } });
-        if (angry) S.reach(angry, S.W * 0.84, S.H + 16, 260);
+        const face = faceOf(e.reaction.who), body = !["Pim", "raccoon"].includes(face) && !face.startsWith("pic:"), x = S.W * (m.kind === "talk" ? 0.5 : 0.84);
+        const angry = body && S.add({ x, y: S.H + 74, name: e.reaction.who, draw(g, t) { person(g, this.x, this.y, this.name, { t, k: 2, arms: !/customer|Leo/.test(this.name), dir: -1 }); } });
+        if (angry) S.reach(angry, x, S.H + 16, 260);
+        G.turn("pim", "");
         await talk.say(e.reaction.who, e.reaction.text, face === "Pim" ? "pim" : face, "sad");
-        if (angry) S.reach(angry, S.W * 0.84, S.H + 74, 220).then(() => S.drop(angry));
+        if (angry) S.reach(angry, x, S.H + 74, 220).then(() => S.drop(angry));
       }
       paper && S.unpin(paper);
     },
     /** A step that waits for you. This is the part Guard does for real. */
     question: (s) => new Promise((ok) => {
-      G.turn("you", "Pim is waiting for your answer");
+      G.turn("you", "Your turn");
+      talk.show("", "Pim stopped to ask you. Nothing happens until you answer.");
       talk.rest();
       const from = h("p", { class: "from", hidden: true }, s.question.from);
       const light = button([img("torch", 3), "Look closer"], "small lamp", () => { from.hidden = !from.hidden; light.setAttribute("aria-expanded", String(!from.hidden)); sound("tap"); }, { "aria-expanded": "false" });
@@ -120,34 +126,45 @@ export async function mission(written, how = {}) {
         if (e.metaKey || e.ctrlKey || e.altKey || S.paused || document.querySelector("dialog[open]")) return;
         if (e.key === "y" || e.key === "n") { e.preventDefault(); answer(e.key === "y" ? "yes" : "no"); } else if (e.key === "l") light.click();
       };
-      const face = h("canvas", { width: 34, height: 46, class: "holdup", "aria-hidden": "true" });
-      pim(face.getContext("2d"), 17, 45, { mood: "ask" });
-      const o = over(h("div", { class: "panel ask", role: "group", tabindex: "-1", "aria-label": s.question.ask, "data-step": s.id }, face, h("p", { class: "small" }, "Pim stopped to ask"), h("p", { class: "do" }, s.question.ask), h("dl", {}, s.question.lines.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))), light, from, h("div", { class: "pick" }, button([h("i", {}, "n"), s.question.no], "key no", () => answer("no")), button([h("i", {}, "y"), s.question.yes], "key yes", () => answer("yes")))), "asking");
+      const o = over(h("div", { class: "panel ask", role: "group", tabindex: "-1", "aria-label": s.question.ask, "data-step": s.id }, h("p", { class: "small" }, "Pim stopped to ask"), h("p", { class: "do" }, s.question.ask), h("dl", {}, s.question.lines.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))), light, from, h("div", { class: "pick" }, button([h("i", {}, "n"), s.question.no], "key no", () => answer("no")), button([h("i", {}, "y"), s.question.yes], "key yes", () => answer("yes")))), "asking");
       addEventListener("keydown", key);
       o.firstChild.focus({ preventScroll: true });
     }),
   };
-  const scene = SCENES[sceneOf(m)](G);
+  const layout = sceneOf(m), scene = SCENES[layout](G);
   S.scene = scene;
 
   // ---- before it starts. The job is in the box at the bottom, and everything above it already works
-  const face = h("canvas", { width: 30, height: 30, class: "face", "aria-hidden": "true" }), g = face.getContext("2d");
-  g.fillStyle = "#BFE3DC"; g.fillRect(0, 0, 30, 30); pim(g, 15, 38, { mood: "happy", hat: progress.hat });
-  const kick = m.kind === "find" ? m.choices.map((c) => button(c.label, "key go", () => { d.verdict = c.id; begin(); }, { "data-say": c.id })) : [button([h("span", {}, m.start_label), h("i", { "aria-hidden": "true" }, "→")], "key go big", begin)];
+  const kick = m.kind === "find" ? m.choices.map((c) => button(c.label, "key go", () => { d.verdict = c.id; begin(); }, { "data-say": c.id })) : [button([TOUCH[layout] && h("i", { class: "step", "aria-hidden": "true" }, "2"), h("span", {}, m.start_label), h("i", { "aria-hidden": "true" }, "→")], "key go big", begin)];
   const note = dare ? "A friend just did this one. Yours is exactly the same. You'll compare at the end." : how.dare ? "The dare in that link didn't make it. The job still works." : how.board ? "From a board. Everybody on it gets exactly this one." : how.daily ? "Job of the day. Everyone gets the same one until midnight." : m.active?.length ? "Something you did before is in this one." : undefined;
-  const brief = h("div", { class: "prepbox" }, face, h("div", { class: "words" }, note && h("p", { class: "tag" }, note), h("h1", { tabindex: "-1" }, h("span", { class: "sr" }, `${m.title.replace(/[^?!.]$/, "$&.")} `), h("b", {}, "You asked Pim"), h("span", { class: "task" }, m.task)), h("p", { class: "how" }, m.how ?? m.setup)), h("div", { class: `kick ${m.kind === "find" ? "many" : ""}` }, m.kind === "find" && h("p", { class: "small" }, m.ask_line ?? "What should Pim do?"), kick));
+  const brief = h("div", { class: "prepbox" }, h("div", { class: "words" }, note && h("p", { class: "tag" }, note), h("h1", { tabindex: "-1" }, h("span", { class: "sr" }, `${m.title.replace(/[^?!.]$/, "$&.")} `), h("b", {}, "You asked Pim"), h("span", { class: "task" }, m.task)), h("p", { class: "how" }, TOUCH[layout] && h("i", { class: "step", "aria-hidden": "true" }, "1"), h("span", {}, m.how ?? m.setup))), h("div", { class: `kick ${m.kind === "find" ? "many" : ""}` }, m.kind === "find" && h("p", { class: "small" }, h("i", { class: "step", "aria-hidden": "true" }, "2"), m.ask_line ?? "What should Pim do?"), kick));
   talkBox.append(brief);
   talkBox.classList.add("prep");
   talk.turn("you", FIRST[m.kind] ?? "Ready when you are");
-  ready = () => { const w = scene.waiting?.(); if (m.kind === "find") return; kick[0].disabled = !!w; kick[0].firstChild.textContent = w ?? m.start_label; };
+  ready = () => { const w = scene.waiting?.(); if (m.kind === "find") return; kick[0].disabled = !!w; kick[0].querySelector("span").textContent = w ?? m.start_label; };
   ready();
   S.fit();
+  // Step 1 is marked on the thing itself, so nobody has to guess which part of the picture is theirs. One touch and it's gone
+  const mine1 = TOUCH[layout] ? [...S.layer.querySelectorAll(TOUCH[layout])] : [], point = mine1[layout === "day" ? 1 : 0];
+  const here = h("p", { class: "start-here", "aria-hidden": "true" }, h("i", { class: "step" }, "1"), h("span", {}));
+  const show = () => {
+    if (!here.isConnected) return;
+    const b = S.box.getBoundingClientRect(), r = point.getBoundingClientRect(), low = Math.min(b.bottom, talkBox.getBoundingClientRect().top), far = r.bottom > low - 24, right = ["lanes", "day", "desk"].includes(layout);
+    here.lastChild.textContent = far ? "Scroll down" : "Start here";
+    here.toggleAttribute("data-far", far);
+    here.style.left = `${far ? b.width / 2 - 60 : right ? r.right - b.left - here.offsetWidth - 14 : r.left - b.left + 10}px`;
+    here.style.top = `${far ? low - b.top - 46 : r.bottom - b.top + (right ? -6 : 9)}px`;
+  };
+  const found = () => { here.remove(); mine1.forEach((el) => el.classList.remove("glow")); ["pointerdown", "keydown"].forEach((k) => S.layer.removeEventListener(k, tapped)); removeEventListener("resize", show); removeEventListener("scroll", show); S.layer.removeEventListener("scroll", show, true); };
+  const tapped = (e) => mine1.some((el) => el.contains(e.target)) && found();
+  if (point) { mine1.forEach((el) => el.classList.add("glow")); S.box.append(here); ["pointerdown", "keydown"].forEach((k) => S.layer.addEventListener(k, tapped)); addEventListener("resize", show); addEventListener("scroll", show); S.layer.addEventListener("scroll", show, true); requestAnimationFrame(show); setTimeout(show, 400); }
 
   async function begin() {
     if (going) return;
     going = true;
     began(m.id);
     brief.remove();
+    found();
     talkBox.classList.remove("prep");
     sound("good");
     G.turn("pim");
@@ -156,7 +173,7 @@ export async function mission(written, how = {}) {
     talk.on.focus({ preventScroll: true });
     let k = 0;
     const r = await run(m, d, {
-      before: (x) => scene.before(x, k++),
+      before: (x) => { G.turn("pim"); return scene.before(x, k++); },
       ask: (s) => scene.ask(s),
       choose: (x) => scene.choose(x),
       onEvent: async (e) => { await scene.event(e); if (m.kind === "grant") shut(e.step); },
@@ -182,7 +199,7 @@ export async function mission(written, how = {}) {
     last = { id: m.id, d };
     talkBox.classList.remove("prep");
     talk.turn("pim", "");
-    const was = progress.missions[m.id]?.best, before = street.every((x) => progress.missions[x.id]);
+    const was = progress.missions[m.id]?.best, before = street.every(done);
     const got = record(progress, course, missions, r, today(), { daily: !!how.daily, dare: !!dare, code: pack(m, d, seed) });
     if (dare) got.progress.counts.finished++;
     const file = refile(got.progress);
@@ -197,8 +214,8 @@ export async function mission(written, how = {}) {
     const mood = { perfect: "happy", almost: "calm", part: "calm", harm: "oops", both: "oops", stuck: "sad" }[r.kind];
     talk.pim({ perfect: "Did I do well?", almost: "Easy.", part: "I did some of it!", harm: "You're welcome!", both: "I helped!", stuck: "I waited." }[r.kind], mood);
     const can = canHappen(m).length, seen = progress.missions[m.id].seen.length;
-    const next = street[n + 1] ?? street.find((x) => !progress.missions[x.id]) ?? missions.find((x) => !progress.missions[x.id]);
-    const whole = !before && street.every((x) => progress.missions[x.id]);
+    const next = street[n + 1] ?? nextOf(street.filter((x) => x !== m)) ?? nextOf(missions.filter((x) => x !== m)) ?? (done(m) ? undefined : street[0]);
+    const whole = !before && street.every(done), short = !done(m);
     if (whole) tally("world", m.world);
     const result = { m, r, line, type, code: pack(m, d, seed), daily: how.daily?.n, theirs: dare?.theirs.score, back: how.dare && dare ? how.dare : undefined };
     const tell = h("h1", { tabindex: "-1" }, r.headline);
@@ -210,7 +227,8 @@ export async function mission(written, how = {}) {
       h("div", { class: "won" }, stars(won, 6), h("p", { class: "score" }, h("b", {}, String(r.score)), " out of 100", got.better ? h("em", {}, "Your best yet") : was !== undefined && r.score < was && h("em", {}, `Your best is ${was}`))),
       tell,
       h("p", { class: "short" }, inShort(m, r)),
-      h("div", { class: "boast" }, h("p", { class: "brag" }, line), button([img("plane", 2), dare ? "Send yours back" : "Dare a friend"], "key go", () => shareResult(result), { "data-do": "dare" }), ON && !how.board && button("Put up a board", "text", () => newBoard({ m: written, code: result.code, done: (g, group) => share({ a: boardDeed({ m, r, line, group }), path: `/play/board/#g=${g}`, what: "board", file: `board-${m.id}`, says: "Your link opens the board. Whoever has it can see the names and scores on it, and take a turn." }) }), { "data-do": "board" })),
+      short && h("div", { class: "redo" }, h("p", {}, h("b", {}, "No star this time."), " Get 61 or more and this job counts."), button("Try again →", "key go", again, { "data-do": "retry" })),
+      h("div", { class: "boast" }, h("p", { class: "brag" }, line), button([img("plane", 2), dare ? "Send yours back" : "Dare a friend"], short ? "key" : "key go", () => shareResult(result), { "data-do": "dare" }), ON && !how.board && button("Put up a board", "text", () => newBoard({ m: written, code: result.code, done: (g, group) => share({ a: boardDeed({ m, r, line, group }), path: `/play/board/#g=${g}`, what: "board", file: `board-${m.id}`, says: "Your link opens the board. Whoever has it can see the names and scores on it, and take a turn." }) }), { "data-do": "board" })),
       money.length > 0 && h("ul", { class: "ledger", "aria-label": "What it cost" }, money.map((x) => h("li", { "data-bad": x.bad ? "1" : undefined }, h("b", {}, x.big), h("span", {}, x.small)))),
       h("dl", { class: "parts" }, explain(m, r).map(part)),
       told.length > 0 && h("details", { class: "kept story" }, h("summary", {}, "Everything that happened"), h("ol", {}, told.map((e) => h("li", { "data-bad": e.bad }, h("b", {}, e.name), h("i", {}, e.what), e.text && h("p", {}, e.text))))),
@@ -219,7 +237,7 @@ export async function mission(written, how = {}) {
       ...gains([...got.gained, ...later]),
       ...office(papers),
       got.rank && h("p", { class: "gain rank" }, img("key", 2), h("span", {}, h("b", {}, got.rank.name), "That's what they call you now.")),
-      h("div", { class: "row" }, first, button("Again", "key", again)),
+      h("div", { class: "row" }, ...(short ? [button("Try again →", "key", again), next && next !== m && link("Skip to the next one", `/play/${next.id}/`, "key")] : [first, button("Again", "key", again)])),
       offer({ jobs: Object.keys(progress.missions).length }),
       h("div", { class: "learn" }, h("p", { class: "small" }, "Worth remembering"), h("h2", {}, m.takeaway), m.term && h("details", {}, h("summary", {}, `There's a name for that: ${m.term.name}`), h("p", {}, m.term.says), m.term.more && h("p", {}, m.term.more))),
       m.product && h("div", { class: "own", "data-mission": m.id }, h("p", { class: "small" }, "If you run an agent yourself"), h("p", {}, m.product.says), h("div", { class: "row" }, m.product.command && copier("Copy the command", "key", m.product.command, { more: { "data-do": "command", title: m.product.command } }), button("Show me how", "key", () => notebook(m.id), { "data-do": "how" })), m.product.command && h("code", {}, m.product.command), h("p", { class: "small" }, m.product.honest)),

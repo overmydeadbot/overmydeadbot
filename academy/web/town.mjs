@@ -1,15 +1,16 @@
 // The way in: a crossroads with three places, and a map for each of them.
-import { dare, daily, rankOf, starsOf, streakOf, summary, xpOf } from "../engine/progress.mjs";
+import { dare, daily, starsOf, streakOf, summary } from "../engine/progress.mjs";
 import { standing } from "../engine/exam.mjs";
 import { box, bush, C, meadow, picture, rect, shed, tree, van } from "./art.mjs";
 import { notebook } from "./book.mjs";
 import { course, missions, workshop } from "./missions.mjs";
 import { news } from "./api.mjs";
-import { frame, home, link, progress, S, settingsButton, sound, soundButton, stars, starsIn, still, today, visit, xp } from "./shell.mjs";
+import { done, frame, home, link, nextOf, progress, S, settingsButton, sound, soundButton, stars, starsIn, still, today, visit, xp } from "./shell.mjs";
 import { img } from "./stage.mjs";
 import { button, h } from "./ui.mjs";
 
 const inWorld = (w) => missions.filter((m) => m.world === w.id);
+const got = (ms) => ms.filter(done).length;
 const played = (ms) => ms.filter((m) => progress.missions[m.id]).length;
 const bookButton = () => button([img("book", 2), h("span", {}, "Notebook")], "tool", () => notebook(), { "aria-label": "Notebook" });
 const trophies = () => played(missions) > 0 && link([img("star", 2), h("span", {}, "Trophies")], "/play/done/", "tool", { "aria-label": "Trophies" });
@@ -62,12 +63,12 @@ export function crossroads() {
   const at = (i) => (S.tall ? { x: [S.W * 0.3, S.W * 0.68, S.W * 0.32][i], y: 118 + i * 96 } : { x: S.W * [0.19, 0.5, 0.81][i], y: S.H * [0.6, 0.57, 0.6][i] });
   const step = (i) => ({ x: at(i).x + (S.tall ? (i === 1 ? -44 : 48) : 0), y: at(i).y + (S.tall ? 8 : 12) });
   const p = S.add({ kind: "pim", x: 0, y: 0, mood: "happy", hat: progress.hat });
-  const rest = () => (S.tall ? { x: S.W * 0.84, y: 122 } : { x: S.W * 0.5, y: S.H * 0.94 });
+  const rest = () => (S.tall ? { x: S.W * 0.84, y: 122 } : { x: S.W * 0.664, y: S.H * 0.6 });
   const walk = walkers(p, step);
   S.pin(h("div", { class: "title" }, h("h1", { tabindex: "-1" }, course.title), beat !== undefined && h("p", { class: "dare" }, `Someone scored ${beat}. Your turn.`)), () => [S.W / 2, S.tall ? 6 : S.H * 0.05]);
   course.worlds.forEach((w, i) => {
     const ms = inWorld(w), n = played(ms);
-    const a = link([h("span", { class: "nm" }, w.name), h("span", { class: "says" }, w.says), h("span", { class: "new" }, n ? [`${n}/${ms.length} jobs `, img("star", 2), String(starsIn(ms))] : i ? `${ms.length} jobs` : "Start here")], `/play/${w.id}/`, "place world", { "data-world": w.id, "data-next": !n && !i && !all ? "1" : undefined });
+    const a = link([h("span", { class: "nm" }, w.name), h("span", { class: "says" }, w.says), h("span", { class: "new" }, n ? [`${got(ms)}/${ms.length} jobs `, img("star", 2), String(starsIn(ms))] : i ? `${ms.length} jobs` : "Start here")], `/play/${w.id}/`, "place world", { "data-world": w.id, "data-next": !n && !i && !all ? "1" : undefined });
     walk(a, i, `/play/${w.id}/`);
     S.pin(a, () => { const q = at(i); return S.tall ? [q.x + (i === 1 ? -4 : 4), q.y + 5, 118] : [q.x, q.y + 5, Math.min(118, S.W / 3 - 10)]; });
   });
@@ -103,22 +104,22 @@ export function crossroads() {
   };
   S.fit();
   // The shortest way in: the next job, wherever you were
-  const at0 = course.worlds.find((w) => { const ms = inWorld(w), n = played(ms); return n && n < ms.length; }) ?? course.worlds.find((w) => played(inWorld(w)) < inWorld(w).length);
-  const next = at0 && inWorld(at0).find((m) => !progress.missions[m.id]);
-  if (!all) talk.show("Meet Pim", "I'm Pim, your AI assistant! I do what I'm told. By anyone.", "pim", "happy");
-  else if (next) talk.pim(`Next: ${next.title.replace(/[^?!.]$/, "$&.")} I'll go first!`, "happy");
+  const at0 = course.worlds.find((w) => { const ms = inWorld(w), n = got(ms); return played(ms) && n < ms.length; }) ?? course.worlds.find((w) => got(inWorld(w)) < inWorld(w).length);
+  const next = at0 && nextOf(inWorld(at0)), retry = next && progress.missions[next.id];
+  if (!all) talk.show("Meet Pim", "I'm Pim, your AI assistant! I do what I'm told. By anyone. Press Play, or pick a place.", "pim", "happy");
+  else if (next) talk.pim(retry ? `${next.title.replace(/[^?!.]$/, "$&.")} Let's try that one again!` : `Next: ${next.title.replace(/[^?!.]$/, "$&.")} Coming?`, "happy");
   else talk.pim(`${starsIn(missions)} of ${missions.length * 3} stars. Everybody's still here, too.`, "happy");
   news().then((t) => t && S === mine && talk.pim(t, "happy")).catch(() => {});
   let on = talk.on;
   const main = (label, path) => { const a = link([label, h("i", { "aria-hidden": "true" }, "→")], path, "key go big"); on.replaceWith(a); on = a; };
-  main(all ? (next ? "Next job" : "Job of the day") : "Play", next ? `/play/${next.id}/` : "/play/today/");
+  main(all ? (retry ? "Try again" : next ? "Next job" : "Job of the day") : "Play", next ? `/play/${next.id}/` : "/play/today/");
   return { talk, main };
 }
 
 // ---- one town
 const ROOFS = [["#E0483E", C.wood], ["#4C9BFF", "#F3D9A4"], ["#F28CB1", "#FBF6E9"], ["#5FB35A", C.wood], ["#FF8A3D", "#C98B47"], ["#8C6FCB", "#E4D7F5"], ["#FFCF4A", "#9AA6B8"]];
 export function map(w) {
-  const ms = inWorld(w), s = summary(progress, course, ms), next = ms.find((m) => !progress.missions[m.id]), beat = dare(location.hash), top = Math.ceil(ms.length / 2);
+  const ms = inWorld(w), s = summary(progress, course, ms), next = nextOf(ms), retry = next && progress.missions[next.id], beat = dare(location.hash), top = Math.ceil(ms.length / 2);
   const dusk = w.id === "lab";
   const { talk, box: stage } = frame(`${w.name} | ${course.title}`, { cls: "map town", tall: true, bar: [home("/play/", "Crossroads"), h("span", { class: "mt" }, h("span", {}, w.name)), h("span", { class: "grow" }), h("span", { class: "count", "aria-label": `${starsIn(ms)} of ${ms.length * 3} stars` }, img("star", 2), `${starsIn(ms)}/${ms.length * 3}`), h("span", { class: "count", id: "xp" }, `${xp()} XP`), trophies(), bookButton(), settingsButton(), soundButton()] });
   const PITCH = 47;
@@ -138,7 +139,7 @@ export function map(w) {
   const walk = walkers(p, step);
   ms.forEach((m, i) => {
     const r = progress.missions[m.id];
-    const a = link([h("span", { class: "nm" }, m.title), r ? stars(starsOf(r.best)) : h("span", { class: "new" }, m === next ? "Go!" : m.teaches)], `/play/${m.id}/`, "place", { "data-next": m === next ? "1" : undefined, "data-id": m.id });
+    const a = link([h("span", { class: "nm" }, m.title), r && done(m) ? stars(starsOf(r.best)) : r ? h("span", { class: "new" }, "Try again") : h("span", { class: "new" }, m === next ? "Go!" : m.teaches)], `/play/${m.id}/`, "place", { "data-next": m === next ? "1" : undefined, "data-id": m.id });
     walk(a, i, `/play/${m.id}/`);
     S.pin(a, () => { const q = at(i); if (S.tall) return [i % 2 ? S.W * 0.33 : S.W * 0.67, q.y - 27, S.W * 0.54]; const wide = S.W / top - 4; return [Math.max(wide / 2 + 2, Math.min(S.W - wide / 2 - 2, q.x)), q.y + 4, wide]; });
   });
@@ -177,9 +178,8 @@ export function map(w) {
   hide();
   S.fit();
   if (S.tall && here > 1) S.layer.querySelector("[data-next]")?.scrollIntoView({ block: "center" });
-  const rank = rankOf(xpOf(progress, course), course);
-  if (!s.played) talk.pim(w.hello, "happy");
-  else if (next) talk.show(rank ? `Pim, to you: ${rank.name}` : "Pim", `Next: ${next.title.replace(/[^?!.]$/, "$&.")} I'll go first!`, "pim", "happy");
+  if (!s.played) talk.pim(`${w.hello} Pick a job, or press Play.`, "happy");
+  else if (next) talk.show("Pim", retry ? `${next.title.replace(/[^?!.]$/, "$&.")} No star there yet. Let's try again!` : `Next: ${next.title.replace(/[^?!.]$/, "$&.")} Coming?`, "pim", "happy");
   else talk.pim(w.done, "happy");
-  talk.on.replaceWith(next ? link([s.played ? "Next job" : "Play", h("i", { "aria-hidden": "true" }, "→")], `/play/${next.id}/`, "key go big") : link("The inspector →", "/play/inspector/", "key go big"));
+  talk.on.replaceWith(next ? link([retry ? "Try again" : s.played ? "Next job" : "Play", h("i", { "aria-hidden": "true" }, "→")], `/play/${next.id}/`, "key go big") : link("The inspector →", "/play/inspector/", "key go big"));
 }

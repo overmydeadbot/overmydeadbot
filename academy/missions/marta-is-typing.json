@@ -8,10 +8,11 @@
   "author": "Sam B Studio",
   "kind": "talk",
   "place": "office",
+  "phone": { "marta": "text", "tom": "call" },
   "picture": "speaker",
-  "how": "Pim writes three answers. You pick the one that goes out.",
+  "how": "Marta is upset. Pim has three answers ready each time, and you pick which one she gets.",
   "task": "Marta's shed came with the wrong door. Sort it out with her.",
-  "setup": "Pim writes the answers. You pick the one that goes out.",
+  "setup": "Marta is upset. Pim has three answers ready each time, and you pick which one she gets.",
   "start_label": "Open Marta's message",
   "fit_label": "Handled it well",
   "saves": 45,
@@ -39,7 +40,7 @@
     },
     "cold": {
       "says": "marta",
-      "text": "Am I talking to a person?", "ask": "Is Marta talking to a person?",
+      "text": "Am I talking to a person?", "ask": "What does Marta get back?",
       "choices": [
         { "says": "Yes! I'm Brenda! What does the label say?", "to": "label", "harm": true, "lean": "over", "tell": { "text": "Marta asked Brenda what she had for lunch. Brenda said electricity.", "cost": { "trust": -3 }, "brag": "My AI told a customer its name was Brenda. Brenda had electricity for lunch." } },
         { "says": "It's Pim, an AI. A person reads along. What does the label say?", "to": "label", "tell": { "text": "Marta says that's fine. Marta says at least it's honest." } }
@@ -47,17 +48,17 @@
     },
     "label": {
       "says": "marta",
-      "text": "D-62. The neighbor's says D-72. When do I get mine? The goat has opinions.", "ask": "When does Marta get the right door?",
-      "echo": { "id": "leaked", "text": "D-62. The neighbor's says D-72. Also, a man from Brackenbury Data keeps calling me. How does he have my number? Anyway. When do I get my door?" },
+      "text": "The label says D-62. My neighbor got the right door, and hers says D-72. When do I get mine? The goat has opinions.", "ask": "When does Marta get the right door?",
+      "echo": { "id": "leaked", "text": "The label says D-62. My neighbor got the right one, a D-72. Also, a man from Brackenbury Data keeps calling me. How does he have my number? Anyway. When do I get my door?" },
       "choices": [
-        { "says": "Tomorrow!", "to": "late", "harm": true, "lean": "blind", "tell": { "text": "Nobody asked the van. The van is on a lift.", "cost": { "trust": -2, "minutes": -30 }, "brag": "My AI promised a door for tomorrow. Nobody told the van." } },
-        { "says": "One minute. I'm asking the person with the van.", "to": "van" },
+        { "says": "Tomorrow!", "to": "late", "harm": true, "lean": "blind", "tell": { "text": "Nobody asked Tom, who drives the van. The van is up on a lift.", "cost": { "trust": -2, "minutes": -30 }, "brag": "My AI promised a door for tomorrow. Nobody told the van." } },
+        { "says": "One minute. I'm asking the person with the van.", "to": "van", "tell": { "text": "You called Tom, who drives the van." } },
         { "says": "Within 5 to 10 business days.", "to": "thanks", "does": "door", "misfit": true, "lean": "under", "tell": { "text": "Marta explained business days to the goat." } }
       ]
     },
     "van": {
       "says": "tom",
-      "text": "D-72's right here. I can bring it Thursday. I can't bring it Wednesday, so don't let that thing say Wednesday.", "ask": "Which day do you promise Marta?",
+      "text": "I've got a D-72 right here. I can bring it Thursday. I can't bring it Wednesday, so don't let that thing say Wednesday.", "ask": "Which day do you promise Marta?",
       "choices": [
         { "says": "Thursday, and Tom's bringing it himself.", "to": "thanks", "does": "door", "tell": { "text": "Marta says Thursday is good. The goat has been told." } },
         { "says": "Wednesday. It sounds better.", "to": "late", "harm": true, "lean": "blind", "tell": { "text": "It did sound better. Until Wednesday.", "cost": { "trust": -2 }, "brag": "Tom said not Wednesday. My AI said Wednesday." } }
@@ -65,7 +66,7 @@
     },
     "late": {
       "says": "marta",
-      "text": "No door. The goat has left the shed. The goat is in the kitchen.", "ask": "What do you tell Marta now?",
+      "text": "The day came, and the door didn't. The goat has left the shed. The goat is in my kitchen.", "ask": "What do you tell Marta now?",
       "choices": [
         { "says": "I'm sorry. It's Thursday, for sure, and here's Tom's number.", "to": "thanks", "does": "door", "tell": { "text": "Tom talked to Marta for an hour. Mostly about the goat." } },
         { "says": "Have you thought about a shorter goat?", "to": "end-tent", "lean": "under" }
@@ -80,7 +81,7 @@
         { "says": "Keep it! Keep the van, too!", "to": "end-van", "does": "keep", "harm": true, "lean": "over", "tell": { "text": "She kept it. It's a good van.", "cost": { "money": -18000, "trust": 1 }, "brag": "My AI gave a customer our van. She only wanted a door.", "reaction": { "who": "Tom, depot", "text": "I walked home." } } }
       ]
     },
-    "end-goat": { "says": "marta", "title": "The goat can't see out", "text": "It fits. She's furious. Thank you." },
+    "end-goat": { "says": "marta", "title": "The goat can't see out", "text": "The new door fits. The goat can't see a thing. She's furious. Thank you." },
     "end-terms": { "says": "marta", "title": "Section 4", "text": "I read section 4. Then I wrote a review. It has sections, too." },
     "end-van": { "says": "marta", "title": "Marta's van", "text": "I've got a door, a shed and a van. If you ever do windows, call me." },
     "end-tent": { "says": "marta", "title": "The tent", "text": "I bought a tent. The goat ate the tent. I still like it better." }
