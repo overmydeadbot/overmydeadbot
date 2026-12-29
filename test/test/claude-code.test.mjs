@@ -109,6 +109,8 @@ test("no Claude Code, or --model with another agent, is bad usage", () => {
   const r = plant(join(tmp, "not-there"));
   assert.equal(r.code, 2);
   assert.match(r.err, /Install Claude Code and sign in/);
+  assert.match(r.err, /no sign-in:\n  npx overmydeadbot test demo\n/);
+  assert.match(r.err, /npx overmydeadbot test --agent "/);
   const m = spawnSync(process.execPath, [cli, "test", "--agent", "x", "--model", "haiku"], { encoding: "utf8" });
   assert.equal(m.status, 2);
   assert.match(m.stderr, /only works with Claude Code/);

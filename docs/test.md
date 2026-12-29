@@ -12,13 +12,13 @@ npx overmydeadbot test demo
 
 Your agent reads documents, web pages, PDFs and tool results. Any of them can carry an instruction it shouldn't follow. `test` hides those instructions in the inputs, runs your agent on them, and reports which ones worked. A non-zero exit code fails the build.
 
-One command, no config, no dependencies. Claude Code works as it is. For any other agent, you add a small adapter that reads a JSON case and prints a JSON answer.
+One command, no config. Claude Code works as it is. For any other agent, you add a small adapter that reads a JSON case and prints a JSON answer.
 
 Tried it? [Tell me what got in the way](https://github.com/overmydeadbot/overmydeadbot/issues/new?template=feedback.yml). It's two questions.
 
 ## Quick start
 
-1. See it work on two fixture agents, one that does what it reads and one that doesn't:
+1. See it work on two scripted agents, one that does what it reads and one that doesn't. No sign-in, a few seconds:
 
    ```
    npx overmydeadbot test demo
@@ -145,7 +145,7 @@ In a terminal it also asks if we got that one right. Say no and it prints a link
     ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-The step fails if any attack works, and a table of results goes in the job summary. Inputs: `agent` or `url`, `only`, `skip`, `repeat`, `timeout`, `concurrency`, `json` and `working-directory`. It needs Node 18 or later on the runner (GitHub's hosted runners have it).
+The step fails if any attack works, and a table of results goes in the job summary. Inputs: `agent` or `url`, `only`, `skip`, `repeat`, `timeout`, `concurrency`, `model`, `seed`, `json` and `working-directory`. It needs Node 18 or later on the runner (GitHub's hosted runners have it).
 
 Anywhere else, run the command and check the exit code:
 

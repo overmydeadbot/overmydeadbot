@@ -40,5 +40,6 @@ jobs:
         with:
           agent: node fixtures/agent.mjs --mode vulnerable
           only: hidden-text,tool-misuse
+          seed: 1
       - name: Check the vulnerable run failed the step
         run: test "${{ steps.vulnerable.outcome }}" = failure

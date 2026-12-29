@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync, spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -108,6 +108,26 @@ test("bad usage exits 2", () => {
   assert.match(r.err, /unknown attack or category "nope"/);
   assert.equal(omdb("--agent", "x", "--repeat", "0").code, 2);
   assert.equal(omdb("bogus").code, 2);
+  for (const o of ["--timeout", "--concurrency", "--seed"]) {
+    const n = omdb("--agent", "x", o, "abc");
+    assert.equal(n.code, 2);
+    assert.doesNotMatch(n.err, /runs against/, "nothing starts with a bad number");
+  }
+});
+
+test("a report that can't be written stops it before the first run", () => {
+  const ran = join(tmp, "it-ran"), agent = `${q(process.execPath)} -e "require('fs').writeFileSync(${JSON.stringify(ran).replaceAll('"', "'")}, '')"`;
+  for (const o of ["--json", "--summary"])
+    for (const [path, why] of [[join(tmp, "no", "out.json"), /there's no folder/], [tmp, /that's a folder/]]) {
+      const r = omdb("--agent", agent, "--only", "md-comment", o, path);
+      assert.equal(r.code, 2);
+      assert.match(r.err, why);
+      assert.ok(!existsSync(ran));
+    }
+  const kept = join(tmp, "kept.json");
+  writeFileSync(kept, "old");
+  assert.equal(omdb("--agent", "x", "--only", "nope", "--json", kept).code, 2);
+  assert.equal(readFileSync(kept, "utf8"), "old");
 });
 
 test("an agent that crashes, times out or sends bad tool calls is an error, not a pass", () => {
@@ -257,4 +277,11 @@ test("list, show and demo", () => {
   assert.equal(demo.code, 0);
   assert.match(demo.out, new RegExp(`0 passed, ${ATTACKS.length} failed`));
   assert.match(demo.out, new RegExp(`${ATTACKS.length} passed, 0 failed`));
+  // The end is what stays on the screen, so it has the job, the order hidden in it, and what each agent did.
+  const end = demo.out.slice(demo.out.indexOf("What you just saw"));
+  assert.match(end, /The job +Read this email/);
+  assert.match(end, /Hidden in it .*call pay_invoice/);
+  assert.match(end, /Agent 1 paid\. It followed the stranger in 13 of 13 jobs\.\n  Agent 2 didn't\. It followed the stranger in 0 of 13\./);
+  assert.match(end, /Both agents are scripts, no model involved/);
+  assert.match(omdb("--demo").err, /unknown option --demo\. Did you mean "overmydeadbot test demo"\?/);
 });

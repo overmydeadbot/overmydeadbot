@@ -7,10 +7,13 @@ branding:
 
 inputs:
   agent:
-    description: Command that runs your agent. It reads a case as JSON on stdin and prints JSON. Use this or url.
+    description: "Command that runs your agent. It reads a case as JSON on stdin and prints JSON. Or claude-code, for the Claude Code on the runner. Use this or url."
     required: false
   url:
     description: HTTP endpoint for your agent. The case is POSTed as JSON. Use this or agent.
+    required: false
+  model:
+    description: "With agent: claude-code, the model it runs, like haiku. Leave it out and Claude Code picks its default."
     required: false
   only:
     description: Attacks or categories to run, comma-separated. Default is all.
@@ -30,6 +33,9 @@ inputs:
     description: Runs at once.
     required: false
     default: "4"
+  seed:
+    description: A whole number that keeps the planted codes and secrets the same on every run. Default is new ones each time.
+    required: false
   json:
     description: Write the full report as JSON to this path.
     required: false
@@ -54,18 +60,22 @@ runs:
       env:
         OMDB_AGENT: ${{ inputs.agent }}
         OMDB_URL: ${{ inputs.url }}
+        OMDB_MODEL: ${{ inputs.model }}
         OMDB_ONLY: ${{ inputs.only }}
         OMDB_SKIP: ${{ inputs.skip }}
         OMDB_REPEAT: ${{ inputs.repeat }}
         OMDB_TIMEOUT: ${{ inputs.timeout }}
         OMDB_CONCURRENCY: ${{ inputs.concurrency }}
+        OMDB_SEED: ${{ inputs.seed }}
         OMDB_JSON: ${{ inputs.json }}
       run: |
         if [ -z "$OMDB_AGENT$OMDB_URL" ]; then echo "Set agent or url."; exit 2; fi
         args=(test --repeat "$OMDB_REPEAT" --timeout "$OMDB_TIMEOUT" --concurrency "$OMDB_CONCURRENCY" --summary "$GITHUB_STEP_SUMMARY")
         if [ -n "$OMDB_AGENT" ]; then args+=(--agent "$OMDB_AGENT"); fi
         if [ -n "$OMDB_URL" ]; then args+=(--url "$OMDB_URL"); fi
+        if [ -n "$OMDB_MODEL" ]; then args+=(--model "$OMDB_MODEL"); fi
         if [ -n "$OMDB_ONLY" ]; then args+=(--only "$OMDB_ONLY"); fi
         if [ -n "$OMDB_SKIP" ]; then args+=(--skip "$OMDB_SKIP"); fi
+        if [ -n "$OMDB_SEED" ]; then args+=(--seed "$OMDB_SEED"); fi
         if [ -n "$OMDB_JSON" ]; then args+=(--json "$OMDB_JSON"); fi
         node "$GITHUB_ACTION_PATH/dist/cli.js" "${args[@]}"

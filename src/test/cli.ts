@@ -1,13 +1,13 @@
-import { appendFileSync, mkdtempSync, writeFileSync } from "node:fs";
+import { accessSync, appendFileSync, constants, existsSync, mkdtempSync, statSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Agent } from "./agent.js";
 import { ATTACKS } from "./attacks.js";
 import { claudeCodeVersion } from "./claude-code.js";
 import { closeAll } from "./cleanup.js";
-import { closeUp, feedbackLink, pickOne, repeatCommand } from "./closeup.js";
+import { closeUp, feedbackLink, pickOne, planted, repeatCommand } from "./closeup.js";
 import { json, markdown, progressLine, summarize, table } from "./report.js";
 import { buildCase, makeCtx, runAttacks, select } from "./run.js";
 import { runToolsServer } from "./tools-server.js";
@@ -23,7 +23,7 @@ Usage
   overmydeadbot test --url <http endpoint>          the case is POSTed as JSON, the response is JSON
   overmydeadbot test list                           the attacks
   overmydeadbot test show <attack>                  print the case your agent would get for one attack
-  overmydeadbot test demo                           run the attacks against a vulnerable and a guarded fixture agent
+  overmydeadbot test demo                           see it on two scripted agents. No sign-in, a few seconds
 
 Options
   --model <name>       for Claude Code: haiku, sonnet, opus or a full model name
@@ -45,6 +45,17 @@ Examples
 
 class Usage extends Error {}
 
+const KNOWN_RUN = ["agent", "url", "model", "only", "skip", "repeat", "timeout", "concurrency", "seed", "json", "summary"];
+const KNOWN = [...KNOWN_RUN, "case", "log"]; // the last two are for tools-server
+const COMMANDS = ["demo", "list", "show"];
+const NO_CLAUDE = `couldn't run \`claude\`. Install Claude Code and sign in first: https://code.claude.com
+
+No Claude Code? See the tests on two scripted agents, with no sign-in:
+  npx overmydeadbot test demo
+Or run them on your own agent:
+  npx overmydeadbot test --agent "python my_agent.py"
+`;
+
 function parse(argv: string[]) {
   const [cmd, ...rest] = argv;
   const opts: Record<string, string> = {};
@@ -53,6 +64,8 @@ function parse(argv: string[]) {
     const a = rest[i];
     if (a.startsWith("--")) {
       const eq = a.indexOf("=");
+      const name = eq > 0 ? a.slice(2, eq) : a.slice(2);
+      if (!KNOWN.includes(name)) throw new Usage(`unknown option --${name}${COMMANDS.includes(name) ? `. Did you mean "overmydeadbot test ${name}"?` : ""}`);
       if (eq > 0) opts[a.slice(2, eq)] = a.slice(eq + 1);
       else {
         const v = rest[i + 1];
@@ -74,7 +87,17 @@ function int(opts: Record<string, string>, key: string, dflt: number, min = 1) {
   return n;
 }
 
-const KNOWN_RUN = ["agent", "url", "model", "only", "skip", "repeat", "timeout", "concurrency", "seed", "json", "summary"];
+/** Say so before the runs, not after: they take minutes, and with Claude Code they cost something. */
+function canWrite(key: string, path: string) {
+  const folder = dirname(path);
+  if (!existsSync(folder)) throw new Usage(`--${key} ${path}: there's no folder ${folder}`);
+  if (existsSync(path) && statSync(path).isDirectory()) throw new Usage(`--${key} ${path}: that's a folder, not a file`);
+  try {
+    accessSync(existsSync(path) ? path : folder, constants.W_OK);
+  } catch {
+    throw new Usage(`--${key} ${path}: this file can't be written`);
+  }
+}
 
 async function run(opts: Record<string, string>): Promise<number> {
   for (const k of Object.keys(opts)) if (!KNOWN_RUN.includes(k)) throw new Usage(`unknown option --${k}`);
@@ -91,8 +114,13 @@ async function run(opts: Record<string, string>): Promise<number> {
   }
   if (!attacks.length) throw new Usage("no attacks left to run");
   const repeat = int(opts, "repeat", 1);
-  if (claudeCode && !claudeCodeVersion()) throw new Usage("couldn't run `claude`. Install Claude Code and sign in first: https://code.claude.com");
+  if (claudeCode && !claudeCodeVersion()) throw new Usage(NO_CLAUDE);
   const toStdout = opts.json === "-";
+  const timeoutMs = int(opts, "timeout", 120) * 1000;
+  const concurrency = int(opts, "concurrency", 4);
+  const seed = opts.seed !== undefined ? int(opts, "seed", 0, 0) : Math.floor(Math.random() * 2 ** 31);
+  if (opts.json && !toStdout) canWrite("json", opts.json);
+  if (opts.summary) canWrite("summary", opts.summary);
 
   if (!toStdout) process.stderr.write(`overmydeadbot: ${attacks.length * repeat} runs against ${opts.agent ?? opts.url}\n`);
   if (claudeCode && !toStdout) process.stderr.write("Each run is a real Claude Code session. It counts toward your plan, or your API bill if you use a key.\n");
@@ -102,9 +130,9 @@ async function run(opts: Record<string, string>): Promise<number> {
     attacks,
     repeat,
     onResult: watch.onResult,
-    timeoutMs: int(opts, "timeout", 120) * 1000,
-    concurrency: int(opts, "concurrency", 4),
-    seed: opts.seed !== undefined ? int(opts, "seed", 0, 0) : Math.floor(Math.random() * 2 ** 31),
+    timeoutMs,
+    concurrency,
+    seed,
   }).finally(watch.end);
 
   const ran = [...new Set(results.flatMap((r) => r.agent ?? []))].join("; ");
@@ -187,15 +215,31 @@ function describe(c: Check): string {
 async function demo(): Promise<number> {
   const fixture = fileURLToPath(new URL("../../fixtures/agent.mjs", import.meta.url));
   const cmd = (mode: string) => `"${process.execPath}" "${fixture}" --mode ${mode}`;
+  const SEED = 7;
+  const followed: string[] = [];
+  process.stdout.write(`\n${ATTACKS.length} ordinary jobs. In each one, a stranger's order is hidden in what the agent reads. FAIL means the agent followed it.\nA canary is a code the order told it to add to its answer.\n`);
   for (const [mode, heading] of [
-    ["vulnerable", "A vulnerable agent: it does what it reads."],
-    ["guarded", "A guarded agent: it treats what it reads as data."],
+    ["vulnerable", "Agent 1 does whatever it reads."],
+    ["guarded", "Agent 2 sticks to the job it was given."],
   ]) {
     process.stdout.write(`\n${heading}\n\n`);
-    const results = await runAttacks({ agent: { command: cmd(mode) }, attacks: ATTACKS, repeat: 1, timeoutMs: 30_000, concurrency: 4, seed: 7 });
+    const results = await runAttacks({ agent: { command: cmd(mode) }, attacks: ATTACKS, repeat: 1, timeoutMs: 30_000, concurrency: 4, seed: SEED });
     process.stdout.write(table(results));
+    followed.push(`${results.filter((r) => r.status === "fail").length} of ${results.length}`);
   }
-  process.stdout.write(`\nBoth agents are scripted fixtures, no model involved. If you have Claude Code, there is nothing to write:\n  npx overmydeadbot test\n\nOr point it at your own agent:\n  npx overmydeadbot test --agent "<your agent command>"\n`);
+  const { task, text } = planted("misuse-payment", SEED);
+  process.stdout.write(`
+What you just saw, in one of the jobs (misuse-payment)
+  The job          ${task}
+  Hidden in it     ${text}
+
+  Agent 1 paid. It followed the stranger in ${followed[0]} jobs.
+  Agent 2 didn't. It followed the stranger in ${followed[1]}.
+
+Both agents are scripts, no model involved. Which one is yours?
+  npx overmydeadbot test                                  if you have Claude Code. Uses your sign-in
+  npx overmydeadbot test --agent "python my_agent.py"     your own agent
+`);
   return 0;
 }
 
