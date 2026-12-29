@@ -209,13 +209,13 @@ const wrap = ["npx", "-y", "scope", "--config", "/r.yaml", "--", "run me"];
 function there(text, format, top) {
   const from = parseText(text, format)[top].x;
   const to = { ...from, command: "npx", args: [...wrap.slice(1), ...(from.args ?? [])] };
-  const mid = changeServers(text, format, top, new Map([["x", { from, to, wrap }]]));
+  const mid = changeServers(text, format, [top], new Map([["x", { from, to, wrap }]]));
   assert.deepEqual(parseText(mid, format)[top].x, to);
   const newer = ["node", "/cli.js", ...wrap.slice(3)];
   const moved = { ...to, command: "node", args: [...newer.slice(1), ...(from.args ?? [])] };
-  const again = changeServers(mid, format, top, new Map([["x", { from: to, to: moved, wrap: newer, unwrap: 6 }]]));
+  const again = changeServers(mid, format, [top], new Map([["x", { from: to, to: moved, wrap: newer, unwrap: 6 }]]));
   assert.deepEqual(parseText(again, format)[top].x, moved);
-  assert.equal(changeServers(again, format, top, new Map([["x", { from: moved, to: from, unwrap: 5 }]])), text);
+  assert.equal(changeServers(again, format, [top], new Map([["x", { from: moved, to: from, unwrap: 5 }]])), text);
   return mid;
 }
 
@@ -253,5 +253,5 @@ test("when it can't be sure what would change, it stops", () => {
   const twice = '{"servers":{"x":{"command":"a"},"x":{"command":"b","args":["1"]}}}';
   const from = parseText(twice, "json").servers.x;
   const change = new Map([["x", { from, to: { command: "npx", args: ["--", "b", "1"] }, wrap: ["npx", "--", "b"] }]]);
-  assert.throws(() => changeServers(twice, "json", "servers", change), /can't edit safely/);
+  assert.throws(() => changeServers(twice, "json", ["servers"], change), /can't edit safely/);
 });

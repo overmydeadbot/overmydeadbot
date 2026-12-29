@@ -1,6 +1,6 @@
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import type { ScopeConfig } from "./config.js";
-import { checkNames, missingNote } from "./names.js";
+import { checkNames, missingArgs, missingNote } from "./names.js";
 import { describePermit, loadPermit, WorkPermits } from "./permit.js";
 import { isReadOnly, NO_MARKS, Policy } from "./policy.js";
 import { connectUpstream, disconnect, estimateTokens, fill, listAllTools, type Target } from "./upstream.js";
@@ -29,6 +29,11 @@ export function report(tools: Tool[], config: ScopeConfig, label: string, config
   const { errors, missing } = checkNames(config, tools);
   for (const e of errors) lines.push(`Error: ${e} The guard won't start until this is fixed.`);
   if (missing.length) lines.push(`Note: ${missingNote(missing)}`);
+  for (const m of missingArgs(config, tools)) lines.push(`Note: ${m}. Check the spelling: the rule does nothing for the one you meant.`);
+  for (const t of kept) {
+    const skip = Object.entries(policy.limits(t.name)).filter(([k, l]) => l.required !== true && !(k in policy.locks(t.name)) && t.inputSchema.properties?.[k] && !t.inputSchema.required?.includes(k)).map(([k]) => k);
+    if (skip.length) lines.push(`Note: ${t.name} runs without ${skip.join(" or ")} too, and then the limit doesn't count. To refuse that, add required: true to the limit. An app still on 0.11.0 or older won't start with that, so update it first: npx overmydeadbot guard`);
+  }
   lines.push("");
 
   const width = Math.min(40, Math.max(4, ...tools.map((t) => t.name.length)));
@@ -82,7 +87,7 @@ export function starterConfig(tools: Tool[], label: string): string {
   out.push("# Bounds on arguments the agent does set.");
   out.push("# limit:");
   out.push("#   some_tool:");
-  out.push("#     row_limit: { max: 500 }");
+  out.push("#     row_limit: { max: 500, required: true }  # required: refuse a call that leaves it out");
   out.push("");
   out.push("# Tools a person has to approve before each call (needs a client with elicitation).");
   out.push("# approve: [\"create_*\", \"send_*\"]");

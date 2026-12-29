@@ -18,20 +18,23 @@ import { isDeepStrictEqual } from "node:util";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { readingTools } from "./classify.js";
 import { isTeamPath, loadConfig, TEAM_DIR } from "./config.js";
+import { checkNames } from "./names.js";
 import { Policy } from "./policy.js";
 import { changeServers, entryText, isObj, parseText, type Change, type Format, type Obj } from "./settings.js";
 import { connectUpstream, disconnect, fill, listAllTools, SignInNeeded, VERSION } from "./upstream.js";
 
-const PACKAGE = "overmydeadbot";
+export const PACKAGE = "overmydeadbot";
 const APPS = ["claude-desktop", "claude-code", "cursor", "codex", "vscode"] as const;
 
-type App = {
+export type App = {
   id: string;
   name: string;
   file: string;
   format: Format;
   /** The setting that holds the servers. */
   key: string;
+  /** One project's own servers, in Claude Code: the project's folder. */
+  project?: string;
 };
 export type InstallOptions = {
   /** Only these apps. */
@@ -43,22 +46,49 @@ export type InstallOptions = {
   /** Cover the servers a project shares through .mcp.json, with the rules in the project too. */
   team?: boolean;
   dryRun?: boolean;
+  /** Asks the person, once they've seen what would change. Left out, nobody is asked. */
+  confirm?: (question: string) => Promise<boolean>;
   /** How an app starts the guard. Set by tests; worked out from where this file is otherwise. */
   self?: string[];
   timeoutMs?: number;
   out?: (line: string) => void;
 };
 
+/**
+ * What the first look found for each server, so that after a yes only that is done, and no server has to
+ * start a third time. Apps whose settings can't be read are in here too, by their id.
+ */
+type Seen = Map<string, { entry?: unknown; tools?: Tool[]; kept?: boolean; problem?: boolean }>;
+type Pass = InstallOptions & { seen?: Seen; second?: boolean };
+
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s) => typeof s === "string");
 /** Names and descriptions come from other people's servers: keep them to one plain line. */
-const plain = (s: string) => s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").trim();
-const short = (p: string) => (p === homedir() || p.startsWith(homedir() + sep) ? "~" + p.slice(homedir().length) : p);
-const count = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+export const plain = (s: string) => s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").trim();
+export const short = (p: string) => (p === homedir() || p.startsWith(homedir() + sep) ? "~" + p.slice(homedir().length) : p);
+export const count = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const scopeDir = () => join(homedir(), ".overmydeadbot");
 /** Where the rules went when this was mcp-scope. Setups from then keep working, and can be undone from here. */
 const oldDir = () => join(homedir(), ".mcp-scope");
 const isOurs = (rules: string) => [scopeDir(), oldDir()].some((d) => rules.startsWith(d + sep)) || isTeamPath(rules);
-const why = (e: unknown) => plain(e instanceof Error ? e.message : String(e));
+/** An address can hold a password or a key, and an error may quote the whole of it. */
+const noLogin = (s: string) => s.replace(/(\bhttps?:\/\/)(?:[^\s/?#]*@)?([^\s?#"']*)(\?[^\s"']*)?/gi, (_, scheme, rest, query) => scheme + rest + (query ? "?..." : ""));
+const why = (e: unknown) => noLogin(plain(e instanceof Error ? e.message : String(e)));
+/** A settings file as text. One with other bytes in it would come back changed, and so would its backup. */
+export function settingsText(file: string): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(file));
+  } catch (e) {
+    if (e instanceof TypeError) throw new Error("the file isn't valid UTF-8 text, so changing it could damage it");
+    throw e;
+  }
+}
+/** What's wrong with a rules file. The parsers quote the line they stopped at, and that can hold a fixed argument, so only its number is said. */
+export function whyRules(e: unknown): string {
+  const at = (e as { linePos?: { line: number }[] })?.linePos?.[0]?.line;
+  if (e instanceof Error && e.name === "YAMLParseError") return `it isn't valid YAML${at ? `, line ${at}` : ""}`;
+  if (e instanceof SyntaxError) return "it isn't valid JSON";
+  return why(e);
+}
 
 const CLAUDE = { format: "json", key: "mcpServers" } as const; // Claude Desktop, Claude Code and Cursor
 const CODEX = { format: "toml", key: "mcp_servers" } as const;
@@ -82,7 +112,7 @@ const vscodeUser = () =>
     ? join(homedir(), "Library", "Application Support", "Code", "User")
     : join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "Code", "User");
 
-function knownApps(): (App & { app: (typeof APPS)[number] })[] {
+export function knownApps(): (App & { app: (typeof APPS)[number] })[] {
   const home = homedir();
   const desktop = process.platform === "darwin" ? join(home, "Library", "Application Support") : join(home, ".config");
   return [
@@ -96,21 +126,45 @@ function knownApps(): (App & { app: (typeof APPS)[number] })[] {
   ];
 }
 
-function findApps(o: InstallOptions): App[] {
+/**
+ * Claude Code keeps the servers of one project in the same file, under the project's folder. That's where
+ * `claude mcp add` puts them unless you say otherwise.
+ */
+function withProjects(app: App): App[] {
+  let data: unknown;
+  try {
+    data = parseText(readFileSync(app.file, "utf8"), app.format);
+  } catch {
+    return [app]; // the app itself says what's wrong with it
+  }
+  const projects = isObj(data) && isObj(data.projects) ? data.projects : {};
+  const own = Object.entries(projects).filter(([, p]) => isObj(p) && isObj(p[app.key]) && Object.keys(p[app.key] as Obj).length);
+  return [app, ...own.map(([folder]) => ({
+    ...app,
+    id: `${app.id}-${createHash("sha256").update(folder).digest("hex").slice(0, 8)}`,
+    name: `${app.name}, only in ${plain(short(folder))}`,
+    project: folder,
+  }))];
+}
+/** The way to the servers in a settings file. */
+const wayTo = (app: App) => (app.project === undefined ? [app.key] : ["projects", app.project, app.key]);
+
+export function findApps(o: InstallOptions): App[] {
   if (o.team) {
     if (o.file || o.apps?.length) throw new Error("--team covers this project's .mcp.json. Leave out --file and --app");
     return [{ id: "team", name: "This project (.mcp.json)", file: resolve(".mcp.json"), ...CLAUDE }];
   }
   if (o.file) {
     const file = resolve(o.file);
-    return [{ id: `file-${createHash("sha256").update(file).digest("hex").slice(0, 8)}`, name: short(file), file, ...kindOf(file) }];
+    return withProjects({ id: `file-${createHash("sha256").update(file).digest("hex").slice(0, 8)}`, name: short(file), file, ...kindOf(file) });
   }
   for (const a of o.apps ?? [])
     if (!(APPS as readonly string[]).includes(a)) throw new Error(`unknown app "${a}". Use ${APPS.join(", ")}, or --file`);
-  return knownApps().filter((a) => !o.apps?.length || o.apps.includes(a.app));
+  return knownApps().filter((a) => !o.apps?.length || o.apps.includes(a.app)).flatMap((a) => (a.app === "claude-code" ? withProjects(a) : [a]));
 }
 
-function parseSettings(app: App, text: string): Obj {
+export function parseSettings(app: App, text: string): Obj {
+  if (!text.trim()) return {}; // some apps leave an empty file until there's something to keep
   let data: unknown;
   try {
     data = parseText(text, app.format);
@@ -121,7 +175,11 @@ function parseSettings(app: App, text: string): Obj {
   if (!isObj(data)) throw new Error(`${short(app.file)} isn't a settings file I know`);
   return data;
 }
-const serversIn = (app: App, data: Obj): Obj => (isObj(data[app.key]) ? (data[app.key] as Obj) : {});
+export function serversIn(app: App, data: Obj): Obj {
+  let at: unknown = data;
+  for (const k of wayTo(app)) at = isObj(at) && Object.hasOwn(at, k) ? at[k] : undefined;
+  return isObj(at) ? at : {};
+}
 
 /** In the project, for everyone. The call logs land here too, and those stay with each person. */
 function teamDir(dir: string) {
@@ -154,10 +212,10 @@ function backup(app: App, text: string): string {
  */
 function edit(app: App, changes: Map<string, Change>): { backup: string; skipped: string[] } {
   const file = realpathSync(app.file); // keep a linked settings file linked
-  const text = readFileSync(file, "utf8");
+  const text = settingsText(file);
   const servers = serversIn(app, parseSettings(app, text));
   const skipped = [...changes].filter(([name, c]) => !Object.hasOwn(servers, name) || !isDeepStrictEqual(servers[name], c.from)).map(([name]) => name);
-  const next = changeServers(text, app.format, app.key, new Map([...changes].filter(([name]) => !skipped.includes(name))));
+  const next = changeServers(text, app.format, wayTo(app), new Map([...changes].filter(([name]) => !skipped.includes(name))));
   const saved = backup(app, text);
   const tmp = `${file}.overmydeadbot-${process.pid}.tmp`;
   try {
@@ -172,7 +230,7 @@ function edit(app: App, changes: Map<string, Change>): { backup: string; skipped
 }
 
 type Local = Obj & { command: string; args?: string[] };
-const isLocal = (e: unknown): e is Local =>
+export const isLocal = (e: unknown): e is Local =>
   isObj(e) && typeof e.command === "string" && (e.args === undefined || isStrings(e.args));
 
 type Remote = Obj & { url: string; headers?: Record<string, string> };
@@ -184,6 +242,7 @@ const isRemote = (e: unknown): e is Remote =>
   (e.headers === undefined || isHeaders(e.headers));
 /** These sign in through a browser, and the app keeps the sign-in. The guard can't use it. */
 const signsIn = (e: Obj) => "oauth" in e || "oauthClientId" in e || "auth" in e || "headersHelper" in e;
+const BAD_RULES = "There's a problem with its rules file";
 const SIGN_IN = "NOT covered. It needs a sign-in, and the guard can't do that for you yet.";
 type Entry = Local | Remote;
 
@@ -199,7 +258,7 @@ export function readRemote(text: unknown): Remote | undefined {
 }
 
 /** An entry install wrote: where its rules are, the entry as it was before, and how to get back to it. */
-function installed(e: Local): { rules: string; original: Entry; undo: Pick<Change, "unwrap" | "text"> } | undefined {
+export function installed(e: Local): { rules: string; original: Entry; undo: Pick<Change, "unwrap" | "text"> } | undefined {
   const args = e.args ?? [];
   const dash = args.indexOf("--");
   const own = dash === -1 ? args : args.slice(0, dash);
@@ -223,7 +282,7 @@ function installed(e: Local): { rules: string; original: Entry; undo: Pick<Chang
 }
 
 /** Already behind the guard by hand: run by name, by package, or from its own cli.js. The older name counts too. */
-const mentionsScope = (e: Local) =>
+export const mentionsScope = (e: Local) =>
   [e.command, ...(e.args ?? [])].some((a) => /^(@sambstudio\/mcp-scope|overmydeadbot)(@|$)|(^|\/)(mcp-scope|overmydeadbot)$|\/(mcp-scope|overmydeadbot)\/dist\/cli\.js$/.test(a));
 
 function selfCommand(e: Entry, team = false): string[] {
@@ -251,13 +310,14 @@ function wrap(e: Entry, rules: string, self: string[], text = JSON.stringify(e))
   };
 }
 
-async function toolsOf(e: Entry, timeoutMs: number): Promise<Tool[]> {
+/** `folder` is where the app starts it, for a server that belongs to one project. */
+async function toolsOf(e: Entry, timeoutMs: number, folder?: string): Promise<Tool[]> {
   const env: Record<string, string> = {};
   if (isLocal(e))
     for (const [k, v] of Object.entries(isObj(e.env) ? e.env : {}))
       // Our own JSON keeps its variables: the guard fills them in when it connects.
       if (typeof v === "string") env[k] = k === "OVERMYDEADBOT_REMOTE" ? v : fill(v);
-  const cwd = typeof e.cwd === "string" ? fill(e.cwd) : undefined;
+  const cwd = typeof e.cwd === "string" ? fill(e.cwd) : folder;
   const target = isLocal(e)
     ? { command: fill(e.command), args: (e.args ?? []).map(fill), env, cwd }
     : { url: e.url, headers: e.headers };
@@ -297,10 +357,14 @@ export function safeRules(tools: Tool[], label: string, logFile: string): string
   ].join("\n");
 }
 
-/** Where a server's rules go. For a team, from the top of the project, the way the settings file names it. */
-function rulesPath(app: App, server: string): string {
+/**
+ * Where a server's rules go. For a team, from the top of the project, the way the settings file names it.
+ * On most Macs Notes.yaml and notes.yaml are one file, so names that differ only in case each get a tag.
+ */
+function rulesPath(app: App, server: string, all: string[]): string {
   const safe = server.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "_").slice(0, 60);
-  const tag = safe === server ? "" : `-${createHash("sha256").update(server).digest("hex").slice(0, 6)}`;
+  const twin = all.some((s) => s !== server && s.toLowerCase() === server.toLowerCase());
+  const tag = safe === server && !twin ? "" : `-${createHash("sha256").update(server).digest("hex").slice(0, 6)}`;
   return app.id === "team" ? `${TEAM_DIR}/${safe}${tag}.yaml` : join(scopeDir(), app.id, `${safe}${tag}.yaml`);
 }
 
@@ -309,12 +373,15 @@ function wrongPlatform() {
     throw new Error("guard isn't tested on Windows yet. Follow the manual steps in the README");
 }
 
+/** Settings files a project can have. */
+export const FOLDER_FILES = [".mcp.json", join(".cursor", "mcp.json"), join(".vscode", "mcp.json"), join(".codex", "config.toml")];
+
 /** Settings files in the current folder. They're often shared through git, so install names them and leaves them alone. */
 function here(o: InstallOptions, out: (l: string) => void): number {
   let n = 0;
   const lines: string[] = [];
   const known = knownApps().map((a) => a.file);
-  for (const file of [".mcp.json", join(".cursor", "mcp.json"), join(".vscode", "mcp.json"), join(".codex", "config.toml")]) {
+  for (const file of FOLDER_FILES) {
     if (known.includes(resolve(file))) continue;
     let servers: unknown;
     try {
@@ -360,8 +427,35 @@ function notHere(app: App, e: unknown): string | undefined {
   return undefined;
 }
 
+/** Why a server is left alone before anything is started. Nothing, if the guard can go in front of it. */
+export function leftAlone(app: App, e: unknown): string | undefined {
+  const off = notHere(app, e);
+  if (off) return off;
+  if (app.project !== undefined && !existsSync(app.project)) return "left alone. The project's folder is gone.";
+  if (!isLocal(e) && !isRemote(e))
+    return isObj(e) && "url" in e ? "NOT covered. It connects in an older way (SSE) that the guard doesn't speak." : "left alone. I don't know this kind of entry.";
+  if (signsIn(e)) return SIGN_IN;
+  if (e.disabled === true || e.enabled === false) return "left alone. It's turned off.";
+  return undefined;
+}
+
 /** Put the guard in front of the servers already set up in this person's apps. */
 export async function install(o: InstallOptions = {}): Promise<{ changed: number; problems: number }> {
+  if (!o.confirm || o.dryRun) return result(await pass(o));
+  const out = o.out ?? ((l: string) => void process.stdout.write(l + "\n"));
+  const seen: Seen = new Map();
+  const first = await pass({ ...o, dryRun: true, seen });
+  if (!first.pending) return result(first);
+  if (!(await o.confirm("Change these settings? y/N "))) {
+    out("Nothing was changed.");
+    return result(first);
+  }
+  out("");
+  return result(await pass({ ...o, seen, second: true }));
+}
+const result = (r: { changed: number; problems: number }) => ({ changed: r.changed, problems: r.problems });
+
+async function pass(o: Pass): Promise<{ changed: number; problems: number; pending: number }> {
   wrongPlatform();
   const out = o.out ?? ((l: string) => void process.stdout.write(l + "\n"));
   const timeoutMs = o.timeoutMs ?? 60_000;
@@ -369,71 +463,86 @@ export async function install(o: InstallOptions = {}): Promise<{ changed: number
   let problems = 0;
   let asksSomewhere = false;
   let covered = 0; // already behind the guard, by install or by hand
-  let would = 0;
+  let stuck = 0; // of those, the ones that needed an update and didn't get it
+  let pending = 0; // what there is to change
   let total = 0;
-  const seen = new Set<string>();
+  const names = new Set<string>();
+  const seen: Seen = o.seen ?? new Map();
+  const tell = o.second ? () => {} : out; // what the first look already said
   const apps = findApps(o);
   const found = apps.filter((a) => existsSync(a.file));
 
+  if (o.confirm && !o.second && found.length) out("Starting each server once to read its tools. Nothing is changed yet.\n");
   for (const app of found) {
-    out(app.name);
+    tell(app.name);
     const say = (server: string, text: string) => out(`  ${plain(server)}: ${text}`);
     let text: string;
     let data: Obj;
     try {
-      text = readFileSync(app.file, "utf8");
+      text = settingsText(app.file);
       data = parseSettings(app, text);
     } catch (e) {
       problems++;
-      out(`  Left alone: ${why(e)}.\n`);
+      if (!seen.has(app.id)) out(`  Left alone: ${why(e)}.\n`);
+      seen.set(app.id, { problem: true });
       continue;
     }
 
     const changes = new Map<string, Change>();
     const servers = Object.entries(serversIn(app, data));
-    if (!servers.length) out(app.id === "claude-code" ? "  No servers that work in every project." : "  No servers here.");
+    if (!servers.length) tell(app.id === "claude-code" ? "  No servers that work in every project." : "  No servers here.");
     for (const [name, entry] of servers) {
       if (o.servers?.length && !o.servers.includes(name)) continue;
-      seen.add(name);
+      names.add(name);
       total++;
-      const off = notHere(app, entry);
+      const repeat = (text: string) => void (o.second || say(name, text));
+      const off = leftAlone(app, entry);
       if (off) {
-        say(name, off);
+        repeat(off);
         continue;
       }
-      if (!isLocal(entry) && !isRemote(entry)) {
-        say(name, isObj(entry) && "url" in entry ? "NOT covered. It connects in an older way (SSE) that the guard doesn't speak." : "left alone. I don't know this kind of entry.");
-        continue;
-      }
-      if (signsIn(entry)) {
-        say(name, SIGN_IN);
-        continue;
-      }
-      if (entry.disabled === true || entry.enabled === false) {
-        say(name, "left alone. It's turned off.");
-        continue;
-      }
+      if (!isLocal(entry) && !isRemote(entry)) continue; // leftAlone said so already
       const old = isLocal(entry) ? installed(entry) : undefined;
       if (!old && isLocal(entry) && mentionsScope(entry)) {
         covered++;
-        say(name, "left alone. You already set up the guard for it yourself.");
+        repeat("left alone. You already set up the guard for it yourself.");
         continue;
       }
       if (old && !o.team && isTeamPath(old.rules)) {
         covered++;
-        say(name, "left alone. It's set up for everyone in this project. To update it: guard --team");
+        repeat("left alone. It's set up for everyone in this project. To update it: guard --team");
         continue;
       }
       const original = old?.original ?? entry;
       const move = o.team && old && !isTeamPath(old.rules) ? old.rules : undefined; // set up for one person before
-      const named = old && !move ? old.rules : rulesPath(app, name);
+      const named = old && !move ? old.rules : rulesPath(app, name, servers.map(([s]) => s));
       const rules = resolve(named);
-      const written = old ? old.undo.text : entryText(text, app.format, app.key, name);
+      const written = old ? old.undo.text : entryText(text, app.format, wayTo(app), name);
       const { to: next, wrap: words } = wrap(original, named, o.self ?? selfCommand(original, o.team), written && written + " ");
       const kept = existsSync(rules);
+      const changing = !kept || !isDeepStrictEqual(entry, next);
+      const id = `${app.id}\n${name}`;
+      const before = o.second ? seen.get(id) : undefined;
+      if (o.second) {
+        if (!before || !isDeepStrictEqual(before.entry, entry)) {
+          problems++;
+          say(name, "left alone. Its settings changed while I waited for your answer. Run guard again.");
+          continue;
+        }
+        if (before.problem) problems++;
+        if (old && (before.problem || !changing)) covered++;
+        if (old && before.problem) stuck++;
+        if (!before.tools || !changing) continue;
+        if (kept !== before.kept) {
+          problems++;
+          say(name, `left alone. Its rules file ${kept ? "appeared" : "went away"} while I waited for your answer, so the rules aren't the ones you saw. Run guard again.`);
+          continue;
+        }
+      }
       let wrote = false;
+      let trouble = `I couldn't ${isLocal(original) ? "start" : "reach"} it to see its tools`;
       try {
-        const tools = await toolsOf(original, timeoutMs);
+        const tools = before?.tools ?? (await toolsOf(original, timeoutMs, app.project));
         if (!tools.length) throw new Error("it has no tools to put rules on");
         const starter = move && existsSync(move) ? readFileSync(move, "utf8") : safeRules(tools, `"${name}" in ${o.team ? "this project" : app.name}`, `./${rules.split(sep).pop()!.replace(/\.yaml$/, "")}.jsonl`);
         if (!o.dryRun && !kept) {
@@ -447,22 +556,25 @@ export async function install(o: InstallOptions = {}): Promise<{ changed: number
         }
         const reads = readingTools(tools);
         const from = kept ? rules : move && existsSync(move) ? move : undefined;
-        const policy = from
-          ? new Policy(loadConfig(from))
-          : new Policy({ approve: tools.filter((t) => !reads.has(t.name)).map((t) => t.name) });
+        trouble = BAD_RULES;
+        const policy = from ? new Policy(rulesIn(from)) : new Policy({ approve: tools.filter((t) => !reads.has(t.name)).map((t) => t.name) });
+        const { errors } = checkNames(policy.config, tools);
+        if (errors.length) throw new Error(errors.join(" ").replace(/\.$/, ""));
         const shown = tools.filter((t) => policy.isAllowed(t.name, t));
         const asks = shown.filter((t) => policy.needsApproval(t.name, t));
         const hidden = tools.filter((t) => !policy.isAllowed(t.name, t));
 
         // Start it the way the app will, before touching the app's settings.
+        trouble = "It didn't work behind the guard";
         if (!o.dryRun) {
-          const through = new Set((await toolsOf(next, timeoutMs)).map((t) => t.name));
+          const through = new Set((await toolsOf(next, timeoutMs, app.project)).map((t) => t.name));
           if (through.size !== shown.length || shown.some((t) => !through.has(t.name)))
             throw new Error("it didn't show the same tools behind the guard");
           if (!isDeepStrictEqual(entry, next)) changes.set(name, { from: entry, to: next, wrap: words, unwrap: old?.undo.unwrap });
         }
-        if (old) covered++;
-        else would++;
+        if (changing) pending++;
+        if (old && isDeepStrictEqual(entry, next)) covered++;
+        if (!o.second) seen.set(id, { entry, tools, kept });
 
         const parts = [`${count(tools.length, "tool")}.`];
         if (shown.length > asks.length) parts.push(`${shown.length - asks.length} only read, and run as before.`);
@@ -474,31 +586,39 @@ export async function install(o: InstallOptions = {}): Promise<{ changed: number
         }
         if (hidden.length) parts.push(`${hidden.length} hidden by your rules.`);
         if (kept) parts.push("Kept the rules you had.");
+        if (o.dryRun && old && changing) parts.push("Already behind the guard. This updates it.");
+        if (wrote && old && !move) {
+          parts.push("Its rules file was missing. I wrote a new one.");
+          if (o.second) say(name, parts.at(-1)!);
+        }
+        if (o.second) continue;
         say(name, parts.join(" "));
         if (o.team && JSON.stringify(original).includes(homedir()))
           out("    Its own settings name a folder on your computer, so it may not start for others.");
         out(`    Rules: ${o.team ? named : short(rules)}${o.dryRun && !kept ? " (not written yet)" : ""}`);
       } catch (e) {
         if (wrote) rmSync(rules, { force: true });
-        if (e instanceof SignInNeeded) {
+        if (e instanceof SignInNeeded && !old) {
           say(name, SIGN_IN);
+          seen.set(id, { entry });
           continue;
         }
         problems++;
-        say(name, `left alone. I couldn't ${isLocal(original) ? "start" : "reach"} it to see its tools: ${why(e)}.`);
+        seen.set(id, { entry, problem: true });
+        say(name, `left alone. ${trouble}: ${why(e)}.`);
+        if (old) {
+          covered++;
+          stuck++;
+          const [gone, bad] = [!existsSync(rules), trouble === BAD_RULES];
+          out(`    Its settings still go through the guard, ${gone || bad ? `but its rules file ${gone ? "is missing" : "has a problem"}, so the app can't start it until that's fixed` : "as they did before"}.`);
+        }
       }
     }
-
-    const single = Object.values(isObj(data.projects) ? data.projects : {}).flatMap((p) =>
-      isObj(p) && isObj(p.mcpServers) ? Object.values(p.mcpServers) : [],
-    );
-    total += single.length;
-    if (single.length) out(`  NOT covered: ${count(single.length, "server")} set up for one project only.`);
 
     if (app.id === "vscode-user") {
       const more = otherProfiles();
       total += more;
-      if (more) out(`  NOT covered: ${count(more, "server")} in your other VS Code profiles.`);
+      if (more) tell(`  NOT covered: ${count(more, "server")} in your other VS Code profiles.`);
     }
 
     if (changes.size) {
@@ -507,32 +627,37 @@ export async function install(o: InstallOptions = {}): Promise<{ changed: number
         changed += changes.size - r.skipped.length;
         for (const s of r.skipped) {
           problems++;
+          if (isOld(changes.get(s))) covered++, stuck++;
           say(s, "left alone after all. Its settings changed while I was working. Run guard again.");
         }
         out(`  Changed ${short(app.file)}`);
         out(`  Backup: ${short(r.backup)}`);
       } catch (e) {
         problems++;
+        for (const c of changes.values()) if (isOld(c)) covered++, stuck++;
         out(`  Nothing changed here. I couldn't save ${short(app.file)}: ${why(e)}.`);
       }
     }
-    out("");
+    if (!o.second || changes.size) out("");
   }
 
-  if (!o.file && !o.team) total += here(o, out);
+  if (!o.file && !o.team) total += here(o, tell);
 
   for (const s of o.servers ?? [])
-    if (!seen.has(s)) {
+    if (!names.has(s)) {
       problems++;
-      out(`No server called "${plain(s)}" in ${found.map((a) => a.name).join(", ") || "any app"}.`);
+      tell(`No server called "${plain(s)}" in ${found.filter((a) => a.project === undefined).map((a) => a.name).join(", ") || "any app"}.`);
     }
   if (!found.length) {
     out("I didn't find any app settings. I looked for:");
     for (const a of apps) out(`  ${a.name}: ${short(a.file)}`);
-    return { changed, problems: problems + 1 };
+    return { changed, problems: problems + 1, pending };
   }
-  if (asksSomewhere) out("If your app can't show the question, a call that needs your yes is refused. It never runs unasked.");
-  if (o.dryRun && would) out("Nothing was changed. Run it again without --dry-run to do it.");
+  if (asksSomewhere && !o.second) out("If your app can't show the question, a call that needs your yes is refused. It never runs unasked.");
+  if (o.dryRun && pending) {
+    if (!o.confirm) out("Nothing was changed. Run it again without --dry-run to do it.");
+    else out(`I keep a backup of each settings file, and unguard puts ${pending === 1 ? "this" : "all of it"} back.`);
+  }
   else if (changed) {
     out(`Done: ${count(changed, "server")} behind the guard. Restart the app to use it.`);
     if (o.team) {
@@ -540,13 +665,22 @@ export async function install(o: InstallOptions = {}): Promise<{ changed: number
       out("An agent that can edit files here can edit the rules too. Review changes to them like code.");
     }
     out(`Undo: npx ${PACKAGE} unguard${o.team ? " --team" : o.file ? ` --file ${JSON.stringify(o.file)}` : ""}`);
-  } else if (covered) out(`Already set up: ${count(covered, "server")} behind the guard. Nothing needed changing.`);
+  } else if (stuck) out(`Nothing was changed. ${count(covered, "server")} ${covered === 1 ? "is" : "are"} still behind the guard, set up before. What went wrong is above.`);
+  else if (covered) out(`Already set up: ${count(covered, "server")} behind the guard. Nothing needed changing.`);
   else if (total) out("Nothing is protected. The servers I found are listed above, with why.");
   else {
     out("Nothing is protected. I didn't find any MCP servers.");
     out("If you add one later, run this again.");
   }
-  return { changed, problems };
+  return { changed, problems, pending };
+}
+const isOld = (c: Change | undefined) => isLocal(c?.from) && Boolean(installed(c.from));
+function rulesIn(path: string) {
+  try {
+    return loadConfig(path);
+  } catch (e) {
+    throw new Error(whyRules(e));
+  }
 }
 
 /** Put every server that install changed back the way it was. Needs nothing but the settings file. */
@@ -559,7 +693,7 @@ export function uninstall(o: InstallOptions = {}): { changed: number; problems: 
   for (const app of findApps(o)) {
     if (!existsSync(app.file)) continue;
     try {
-      const servers = serversIn(app, parseSettings(app, readFileSync(app.file, "utf8")));
+      const servers = serversIn(app, parseSettings(app, settingsText(app.file)));
       const changes = new Map<string, Change>();
       for (const [name, entry] of Object.entries(servers)) {
         if (o.servers?.length && !o.servers.includes(name)) continue;

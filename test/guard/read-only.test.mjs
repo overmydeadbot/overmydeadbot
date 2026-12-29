@@ -81,6 +81,29 @@ test("read_only: a tool that stops being read-only is blocked, even if the clien
   });
 });
 
+test("refusing a hidden tool doesn't read the server's list again, until the server says it changed", async () => {
+  const lists = write("lists.txt", "");
+  process.env.LISTS = lists;
+  const reads = () => readFileSync(lists, "utf8").length;
+  try {
+    const client = new Client({ name: "test", version: "1" }, { capabilities: {} });
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [cli, "--read-only", "--", process.execPath, marks], stderr: "pipe", cwd: dir, env: { ...process.env } }));
+    try {
+      await client.listTools();
+      const before = reads();
+      for (let i = 0; i < 5; i++) assert.equal((await client.callTool({ name: "delete_note", arguments: {} })).isError, true);
+      assert.equal(reads(), before);
+      await client.callTool({ name: "swap_marks", arguments: {} });
+      for (let i = 0; i < 5; i++) assert.equal((await client.callTool({ name: "get_note", arguments: {} })).isError, true, "it isn't read-only anymore");
+      assert.equal(reads(), before + 1);
+    } finally {
+      await client.close();
+    }
+  } finally {
+    delete process.env.LISTS;
+  }
+});
+
 test("--read-only works with no config, and on top of one it can only tighten", async () => {
   await withClient(["--read-only"], marks, async (c) => {
     assert.deepEqual(await names(c), ["get_note", "search_notes", "swap_marks"]);

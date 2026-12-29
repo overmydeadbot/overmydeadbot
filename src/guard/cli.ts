@@ -1,6 +1,7 @@
 import { relative } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { findConfig, loadConfig, setting } from "./config.js";
+import { doctor } from "./doctor.js";
 import { runInit, runInspect } from "./inspect.js";
 import { install, readRemote, uninstall, type InstallOptions } from "./install.js";
 import { runProxy } from "./proxy.js";
@@ -13,9 +14,12 @@ Your agent has to ask you before it writes, sends or deletes.
 Set it up
   overmydeadbot guard                put it in front of the servers in Claude Code, Claude Desktop, Cursor,
                                      Codex and VS Code
+                                     In a terminal it shows what would change and asks you first
   overmydeadbot guard --dry-run      show what would change, and change nothing
+  overmydeadbot guard --yes          don't ask, change the settings
   overmydeadbot guard --team         cover the servers this project shares in .mcp.json, for everyone who uses it
   overmydeadbot unguard              put everything back (add --team for the shared ones)
+  overmydeadbot doctor               check what's set up. Starts nothing, changes nothing
 
   --app <name>      only claude-code, claude-desktop, cursor, codex or vscode
   --server <name>   only this server
@@ -50,6 +54,7 @@ function parse(argv: string[]) {
   const server = dash === -1 ? [] : argv.slice(dash + 1);
   let cmd: "run" | "inspect" | "init" = "run";
   let config: string | undefined;
+  let named = false;
   let url: string | undefined;
   let remote = false;
   let readOnly = false;
@@ -57,8 +62,8 @@ function parse(argv: string[]) {
   for (let i = 0; i < own.length; i++) {
     const a = own[i];
     if (a === "inspect" || a === "init") cmd = a;
-    else if (a === "--config" || a === "-c") config = own[++i];
-    else if (a.startsWith("--config=")) config = a.slice(9);
+    else if (a === "--config" || a === "-c") (named = true), (config = own[++i]);
+    else if (a.startsWith("--config=")) (named = true), (config = a.slice(9));
     else if (a === "--url") url = own[++i];
     else if (a.startsWith("--url=")) url = a.slice(6);
     else if (a === "--header" || a.startsWith("--header=")) {
@@ -72,6 +77,8 @@ function parse(argv: string[]) {
     else if (a === "--version" || a === "-v") return { version: true as const };
     else throw new Error(`unknown option "${a}". Put the server command after --`);
   }
+  // An empty name, usually from a variable that isn't set, would mean no rules at all. Don't start.
+  if (named && !config?.trim()) throw new Error("--config needs a file name");
   if (remote) return { cmd, config, readOnly, target: remoteTarget() };
   if (url !== undefined && server.length) throw new Error("use either --url or a server command, not both");
   if (url) return { cmd, config, readOnly, target: { url, headers } as Target };
@@ -79,12 +86,16 @@ function parse(argv: string[]) {
   return { cmd, config, readOnly, target: { command: server[0], args: server.slice(1) } as Target };
 }
 
-function parseInstall(argv: string[]): InstallOptions {
-  const o: InstallOptions = { apps: [], servers: [] };
+function parseInstall(argv: string[]): InstallOptions & { yes?: boolean } {
+  const o: InstallOptions & { yes?: boolean } = { apps: [], servers: [] };
   for (let i = 0; i < argv.length; i++) {
     const [flag, inline] = argv[i].startsWith("--") ? argv[i].split(/=(.*)/s) : [argv[i]];
     if (flag === "--team") {
       o.team = true;
+      continue;
+    }
+    if (flag === "--yes" || flag === "-y") {
+      o.yes = true;
       continue;
     }
     if (flag === "--dry-run") {
@@ -101,10 +112,23 @@ function parseInstall(argv: string[]): InstallOptions {
   return o;
 }
 
+/** Anything but a yes is a no, and so is closing the terminal or Ctrl-C. */
+async function askYes(question: string): Promise<boolean> {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const said = await new Promise<string | undefined>((ok) => {
+    rl.on("close", () => ok(undefined));
+    rl.question(question).then(ok, () => ok(undefined));
+  });
+  rl.close();
+  if (said === undefined) process.stdout.write("\n");
+  return /^y(es)?$/i.test(said?.trim() ?? "");
+}
+
 export async function guardMain(argv: string[]): Promise<void> {
   const [first, ...rest] = argv;
   if (first === "try") {
-    if (!process.stdin.isTTY) throw new Error("try asks you a question, so run it in a terminal");
+    if (!process.stdin.isTTY)
+      throw new Error("try asks you a question, so run it in a terminal\nTo see what a stranger's order can do without one: npx overmydeadbot test demo");
     const rl = createInterface({ input: process.stdin, output: process.stdout });
     // Leaving halfway: the prompt never answers, so end here and let try's folder go with its process.
     const gone = new Promise<never>((_, no) => rl.on("close", () => no(new Error("stopped before you answered. Nothing was copied"))));
@@ -118,9 +142,16 @@ export async function guardMain(argv: string[]): Promise<void> {
   }
   if (first === "guard" || first === "unguard") {
     if (rest.includes("--help") || rest.includes("-h")) return void process.stdout.write(HELP);
-    const o = parseInstall(rest);
+    const { yes, ...o } = parseInstall(rest);
+    // A person is looking, so show them first. A script, CI or an agent has nobody to ask, and runs as it's told.
+    if (first === "guard" && !yes && !o.dryRun && process.stdin.isTTY && process.stdout.isTTY) o.confirm = askYes;
     const r = first === "guard" ? await install(o) : uninstall(o);
     process.exitCode = r.problems ? 1 : 0;
+    return;
+  }
+  if (first === "doctor") {
+    if (rest.includes("--help") || rest.includes("-h")) return void process.stdout.write(HELP);
+    process.exitCode = doctor(parseInstall(rest)) ? 1 : 0;
     return;
   }
   const p = parse(argv);

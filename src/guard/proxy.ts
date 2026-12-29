@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
   CallToolRequestSchema,
@@ -14,8 +15,8 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { AppTransport } from "./app.js";
 import { setting, type ScopeConfig } from "./config.js";
-import { CallLog, redact, DEFAULT_REDACT } from "./log.js";
-import { checkNames, missingNote } from "./names.js";
+import { CallLog, redact, DEFAULT_REDACT, type Entry } from "./log.js";
+import { checkNames, missingArgs, missingNote } from "./names.js";
 import { approvalText, describePermit, END, loadPermit, REQUEST, WorkPermits } from "./permit.js";
 import { isReadOnly, NO_MARKS, Policy } from "./policy.js";
 import { approvalQuestion, howLong } from "./question.js";
@@ -51,10 +52,25 @@ const NO_ANSWER = "the app said yes without the person's answer";
 /** The question ran out of time. A cancelled one carries the same code, so check that nobody called it off. */
 const ranOut = (err: unknown, signal: AbortSignal) => !signal.aborted && err instanceof McpError && err.code === ErrorCode.RequestTimeout;
 
+/** The longest a timer can wait, about 24 days. Anything above it goes off at once. */
+const LONGEST = 2 ** 31 - 1;
+
+/** How long a call or a question may take. A typo here would make every call fail, so don't start with one. */
+function waitTime(): number {
+  const said = setting("TIMEOUT_MS");
+  const ms = Number(said ?? 300_000);
+  if (said?.trim() !== "" && Number.isInteger(ms) && ms > 0 && ms <= LONGEST) return ms;
+  const name = process.env.OVERMYDEADBOT_TIMEOUT_MS !== undefined ? "OVERMYDEADBOT_TIMEOUT_MS" : "MCP_SCOPE_TIMEOUT_MS";
+  throw new Error(`${name} must be a whole number of milliseconds, up to ${LONGEST} (got ${JSON.stringify(said)}). 300000 is five minutes`);
+}
+
+/** The tool isn't what it was when the call was checked. */
+class Changed extends Error {}
+
 export async function runProxy(config: ScopeConfig, target: Target) {
   const policy = new Policy(config);
   const log = new CallLog(config.log);
-  const timeout = Number(setting("TIMEOUT_MS") ?? 300_000);
+  const timeout = waitTime();
   // Read once, here: changing the files while we run changes nothing.
   const permits = config.permit
     ? new WorkPermits({ permits: config.permit.files.map(loadPermit), always: config.permit.always }, (id, p, why) =>
@@ -72,6 +88,12 @@ export async function runProxy(config: ScopeConfig, target: Target) {
   let closing = false;
   // The tools as the agent sees them, refreshed on every list.
   let shownTools = new Map<string, Tool>();
+  // Every name on the server's own list, hidden ones too.
+  let listed = new Set<string>();
+  // How often the server's list may have changed, and how often it had when we last read it. As long as these are the
+  // same, a tool that isn't in shownTools isn't shown, and there's no need to read the whole list again to refuse it.
+  let changes = 0;
+  let readAt = -1;
   let again: Promise<void> | undefined;
   // Closing a connection cuts off whatever is still waiting on it, so an old one closes after its last answer.
   const waiting = new Map<typeof upstream, number>();
@@ -84,7 +106,7 @@ export async function runProxy(config: ScopeConfig, target: Target) {
 
   const watch = (c: typeof upstream) => {
     c.setNotificationHandler(ToolListChangedNotificationSchema, async () => {
-      shownTools = new Map(); // the marks may have changed too, so read them again before the next call
+      changes++; // the marks may have changed too, so read them again before the next call
       await server.sendToolListChanged();
     });
     if (elicitation) {
@@ -112,7 +134,7 @@ export async function runProxy(config: ScopeConfig, target: Target) {
   };
 
   /** Ask the server something. If it forgot the session, it didn't act on the request, so connect again and ask once more. */
-  const ask = async <T>(what: (c: typeof upstream) => Promise<T>): Promise<T> => {
+  const ask = async <T>(what: (c: typeof upstream) => Promise<T>, before?: () => Promise<void>): Promise<T> => {
     const used = upstream;
     try {
       return await use(used, what);
@@ -122,12 +144,14 @@ export async function runProxy(config: ScopeConfig, target: Target) {
         again ??= (async () => {
           const fresh = await connectUpstream(target, { elicitation });
           upstream = fresh;
+          changes++; // it may have come back with other tools
           watch(fresh);
           settle(used, 0); // close it now if nothing is waiting on it
           say("the server lost the session, connected again");
         })().finally(() => (again = undefined));
         await again;
       }
+      await before?.();
       return use(upstream, what);
     }
   };
@@ -142,9 +166,14 @@ export async function runProxy(config: ScopeConfig, target: Target) {
     },
   );
 
-  const refresh = async () => {
+  const read = async () => {
+    const at = changes;
+    return { tools: await ask(listAllTools), at };
+  };
+  const refresh = async (list?: { tools: Tool[]; at: number }) => {
+    const { tools, at } = list ?? (await read());
     const next = new Map<string, Tool>();
-    for (const t of await ask(listAllTools)) {
+    for (const t of tools) {
       if (!policy.isAllowed(t.name, t)) continue;
       const kind = permits?.kind(t.name, t);
       if (kind === "none" || (permits && (t.name === REQUEST || t.name === END))) continue;
@@ -153,6 +182,8 @@ export async function runProxy(config: ScopeConfig, target: Target) {
       next.set(t.name, shown);
     }
     shownTools = next;
+    listed = new Set(tools.map((t) => t.name));
+    readAt = at;
     return [...next.values(), ...(permits?.tools() ?? [])];
   };
 
@@ -193,13 +224,21 @@ export async function runProxy(config: ScopeConfig, target: Target) {
       const id = permits.current() && permits.end("handed back");
       return { content: [{ type: "text", text: id ? `Work permit ${id} is closed.` : "No work permit is in force." }] };
     }
-    // read_only and approve_destructive go by the server's marks, so make sure we have them.
-    if ((permits || policy.needsMarks(tool)) && !shownTools.has(tool)) await refresh();
-    const checked = policy.check(tool, input, shownTools.get(tool));
+    // Go by the list as it is now: read_only and approve_destructive need the server's marks, and a name that
+    // isn't on the list at all could be another spelling of a tool that has a rule.
+    if (policy.nameAllowed(tool) && (readAt !== changes || !listed.has(tool))) await refresh();
+    const known = shownTools.get(tool);
+    const look = () => {
+      const c = policy.check(tool, input, shownTools.get(tool));
+      return c.ok && !listed.has(tool) ? { ok: false as const, reasons: [`tool "${tool}" is not available`] } : c;
+    };
+    const checked = look();
+    const unlisted = known ? policy.unlisted(tool, input, known) : [];
+    const write = (e: Omit<Entry, "ts" | "tool">) => log.write({ tool, ...e, ...(unlisted.length ? { unlisted } : {}) });
 
     if (!checked.ok) {
-      const decision = policy.isAllowed(tool, shownTools.get(tool)) ? "rejected" : "blocked";
-      log.write({ tool, decision, reasons: checked.reasons, args: input });
+      const decision = listed.has(tool) && policy.isAllowed(tool, shownTools.get(tool)) ? "rejected" : "blocked";
+      write({ decision, reasons: checked.reasons, args: input });
       return refuse(checked.reasons.join("; "));
     }
 
@@ -208,23 +247,23 @@ export async function runProxy(config: ScopeConfig, target: Target) {
     if (permits) {
       const v = permits.use(tool, checked.args, shownTools.get(tool), Object.keys(policy.locks(tool)));
       if (!v.ok) {
-        log.write({ tool, decision: "rejected", reasons: v.reasons, args: checked.args });
+        write({ decision: "rejected", reasons: v.reasons, args: checked.args });
         return refuse(v.reasons.join("; "));
       }
       if (v.permit) [decision, permit] = ["permitted", v.permit];
     }
     if (policy.needsApproval(tool, shownTools.get(tool), checked.args)) {
       // Don't ask a person to approve a call that can't work.
-      if (!shownTools.has(tool)) await refresh();
+      if (readAt !== changes || !shownTools.has(tool)) await refresh();
       const required = (shownTools.get(tool)?.inputSchema.required ?? []) as string[];
-      const missing = required.filter((k) => !(k in (input ?? {})));
+      const missing = required.filter((k) => !Object.hasOwn(input ?? {}, k));
       if (missing.length) {
         const reasons = [`missing required argument${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}`];
-        log.write({ tool, decision: "rejected", reasons, args: input });
+        write({ decision: "rejected", reasons, args: input });
         return refuse(reasons[0]);
       }
       if (!server.getClientCapabilities()?.elicitation) {
-        log.write({ tool, decision: "unapproved", reasons: ["client cannot ask for approval"], args: checked.args });
+        write({ decision: "unapproved", reasons: ["client cannot ask for approval"], args: checked.args });
         return refuse(
           `"${tool}" needs a person's approval, and this client can't ask for it (no elicitation support). ` +
             `Use a client that supports elicitation, or take the tool off the approve list.`,
@@ -240,42 +279,63 @@ export async function runProxy(config: ScopeConfig, target: Target) {
       } catch (err) {
         if (ranOut(err, extra.signal)) {
           const late = `nobody answered in ${howLong(timeout)}`;
-          log.write({ tool, decision: "unapproved", reasons: [late], args: checked.args });
+          write({ decision: "unapproved", reasons: [late], args: checked.args });
           return refuse(`The call to "${tool}" didn't run: it needs a person's yes, and ${late}. Don't retry it without asking them.`);
         }
-        log.write({ tool, decision: "unapproved", reasons: [String(err)], args: checked.args });
+        write({ decision: "unapproved", reasons: [String(err)], args: checked.args });
         return refuse(`approval for "${tool}" failed: ${String(err)}`);
       }
       if (answer === "no answer") {
-        log.write({ tool, decision: "unapproved", reasons: [NO_ANSWER], args: checked.args });
+        write({ decision: "unapproved", reasons: [NO_ANSWER], args: checked.args });
         return refuse(`"${tool}" needs a person's approval, and ${NO_ANSWER}. Use an app that shows the question and lets them pick.`);
       }
       if (answer !== "yes") {
-        log.write({ tool, decision: "declined", reasons: [answer], args: checked.args });
+        write({ decision: "declined", reasons: [answer], args: checked.args });
         const what = answer === "decline" ? "The answer was no to" : "The approval prompt was dismissed without a yes for";
         return refuse(
           `${what} the call to "${tool}". Don't retry it without asking them.` +
             " If they never saw a question, the app answered for them: check its approval, full access or autopilot setting.",
         );
       }
+      // The answer can take minutes. A link may have moved by then, or the server may have other tools.
+      if (readAt !== changes) await refresh();
+      const now = look();
+      if (!now.ok) {
+        write({ decision: "rejected", reasons: now.reasons, args: checked.args });
+        return refuse(`The call to "${tool}" didn't run, because something changed while the question was open: ${now.reasons.join("; ")}`);
+      }
       decision = "approved";
     }
 
+    // The server has answered by now, so a full disk mustn't turn that into an error: the agent might do it twice.
+    const after = (e: Parameters<typeof write>[0]) => {
+      try {
+        write(e);
+      } catch (err) {
+        say(`"${tool}" isn't in the log: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    };
     const started = Date.now();
     try {
       // A plain request, not callTool: callTool also checks structuredContent against the
       // tool's outputSchema and throws on a mismatch, which would turn a reply the client
       // could have used into an error. The result goes back exactly as the server sent it;
       // checking it is the client's call, as it is without the guard in between.
-      const result = (await ask((c) =>
-        c.request({ method: "tools/call", params: { name: tool, arguments: checked.args } }, CallToolResultSchema, {
-          signal: extra.signal,
-          timeout,
-          resetTimeoutOnProgress: true,
-        }),
+      const asSeen = shownTools.get(tool);
+      const result = (await ask(
+        (c) =>
+          c.request({ method: "tools/call", params: { name: tool, arguments: checked.args } }, CallToolResultSchema, {
+            signal: extra.signal,
+            timeout,
+            resetTimeoutOnProgress: true,
+          }),
+        // The server came back after a restart. The call was checked against the tool it had before.
+        async () => {
+          if (readAt !== changes) await refresh();
+          if (!isDeepStrictEqual(shownTools.get(tool), asSeen)) throw new Changed();
+        },
       )) as CallToolResult;
-      log.write({
-        tool,
+      after({
         decision,
         ...(permit ? { permit } : {}),
         args: checked.args,
@@ -286,7 +346,12 @@ export async function runProxy(config: ScopeConfig, target: Target) {
       });
       return result;
     } catch (err) {
-      log.write({ tool, decision, ...(permit ? { permit } : {}), args: checked.args, ms: Date.now() - started, error: String(err) });
+      if (err instanceof Changed) {
+        const why = "the server restarted and this tool changed";
+        after({ decision: "rejected", ...(permit ? { permit } : {}), reasons: [why], args: checked.args });
+        return refuse(`The call to "${tool}" didn't run: ${why}. Look at the tool again before you retry.`);
+      }
+      after({ decision, ...(permit ? { permit } : {}), args: checked.args, ms: Date.now() - started, error: String(err) });
       // The server wants the person to open a page first. The app needs the error as sent to show it.
       if (err instanceof McpError && err.code === ErrorCode.UrlElicitationRequired) throw err;
       return refuse(`upstream error in "${tool}": ${err instanceof Error ? err.message : String(err)}`);
@@ -308,7 +373,8 @@ export async function runProxy(config: ScopeConfig, target: Target) {
   process.on("SIGTERM", () => void shutdown());
 
   // Before the app hears from us: a rule with a misspelled name protects nothing, so don't serve without it.
-  const all = await ask(listAllTools);
+  const list = await read();
+  const all = list.tools;
   const { errors, missing } = checkNames(config, all);
   if (errors.length) {
     closing = true;
@@ -316,10 +382,11 @@ export async function runProxy(config: ScopeConfig, target: Target) {
     throw new Error(`not started, because a rule in the config wouldn't apply.\n  ${errors.join("\n  ")}`);
   }
 
+  const shown = await refresh(list); // before the app's first call, which may come without asking for the list
   await server.connect(app);
   if (process.stdin.readableEnded) return void shutdown(); // it left while the server was starting
-  const shown = await refresh();
   say(`serving ${shown.length} of ${all.length} tools from ${info?.name ?? "the server"}`);
   if (config.tools?.read_only && !all.some(isReadOnly)) say(NO_MARKS);
   if (missing.length) say(missingNote(missing));
+  for (const m of missingArgs(config, all)) say(m);
 }

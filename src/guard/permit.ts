@@ -7,7 +7,7 @@ import { globToRegExp, isReadOnly } from "./policy.js";
 import { folders, isWithin } from "./within.js";
 
 /** A limit on one value, plus total: the most it may add up to over the whole job. */
-export type Rule = Limit & { total?: number };
+export type Rule = Omit<Limit, "required"> & { total?: number };
 /** Argument paths to rules, like "messages.*.linear.x". "any" lets every argument through. */
 export type Rules = "any" | Record<string, Rule>;
 

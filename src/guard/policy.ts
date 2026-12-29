@@ -44,6 +44,21 @@ export function isDestructive(t: Tool | undefined): boolean {
  */
 export const isReadOnly = (t: Tool | undefined): boolean => t?.annotations?.readOnlyHint === true;
 
+const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+
+/** Every argument the tool lists, also when it lists them as a choice between shapes. */
+export function listedArgs(t: Tool): string[] {
+  const s = t.inputSchema as Record<string, unknown>;
+  const parts = [s, ...["allOf", "anyOf", "oneOf"].flatMap((k) => (Array.isArray(s[k]) ? s[k] : []))] as { properties?: object }[];
+  return parts.flatMap((p) => Object.keys(p?.properties ?? {}));
+}
+
+/**
+ * An argument name the way a lenient server may read it. Go ignores case when it fills in a struct, and others
+ * take rowLimit for row_limit, so to them "Repo" next to a locked "repo" is the same argument.
+ */
+const loosely = (name: string) => name.toUpperCase().toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
 export const NO_MARKS =
   "this server doesn't mark any tool read-only, so read_only hides them all. List the tools you want under tools.allow instead.";
 
@@ -60,12 +75,8 @@ export class Policy {
     return this.config.tools?.read_only === true && this.nameAllowed(tool) && !isReadOnly(t);
   }
 
-  /** Whether a rule for this tool reads the server's own marks, so a call can't be judged before the tool is known. */
-  needsMarks(tool: string): boolean {
-    return this.nameAllowed(tool) && (this.config.approve_destructive === true || this.config.tools?.read_only === true);
-  }
-
-  private nameAllowed(tool: string): boolean {
+  /** Whether the rules let this name through, before anything is known about the tool. */
+  nameAllowed(tool: string): boolean {
     const allow = this.config.tools?.allow;
     if (allow && !matchesAny(tool, allow)) return false;
     if (matchesAny(tool, this.config.tools?.deny)) return false;
@@ -143,8 +154,9 @@ export class Policy {
       props[key] = p;
     }
     schema.properties = props;
-    if (Array.isArray(schema.required)) {
-      schema.required = schema.required.filter((r) => !locked.includes(r));
+    const must = Object.keys(limits).filter((k) => limits[k].required && !locked.includes(k));
+    if (Array.isArray(schema.required) || must.length) {
+      schema.required = [...new Set([...(schema.required ?? []).filter((r) => !locked.includes(r)), ...must])];
     }
 
     let description = tool.description;
@@ -157,6 +169,12 @@ export class Policy {
       description = `${description ?? ""}${description ? "\n\n" : ""}${rule}`;
     }
     return { ...tool, inputSchema: schema, ...(description !== undefined ? { description } : {}) };
+  }
+
+  /** Arguments the tool doesn't list. The server gets them as they were sent, so the log says which. Pass the tool as it's shown. */
+  unlisted(tool: string, args: Record<string, unknown> | undefined, t: Tool): string[] {
+    const known = new Set([...listedArgs(t), ...Object.keys(this.locks(tool))]);
+    return Object.keys(args ?? {}).filter((k) => !known.has(k));
   }
 
   /** Check a call. Returns the arguments to forward, or the reasons it can't run. */
@@ -173,13 +191,24 @@ export class Policy {
     const input = { ...(args ?? {}) };
     const locks = this.locks(tool);
     const overridden = Object.keys(locks).filter(
-      (k) => k in input && JSON.stringify(input[k]) !== JSON.stringify(locks[k]),
+      (k) => own(input, k) && JSON.stringify(input[k]) !== JSON.stringify(locks[k]),
     );
     const out = { ...input, ...locks };
 
     const reasons: string[] = [];
+    // A second spelling of an argument that has a rule would get around the rule on a server that reads names loosely.
+    const ruled = [...Object.keys(locks), ...Object.keys(this.limits(tool)), ...Object.keys(this.safeValues(tool) ?? {})];
+    const listed = t ? listedArgs(t) : [];
+    for (const k of Object.keys(input))
+      if (!ruled.includes(k) && !listed.includes(k) && ruled.some((r) => loosely(r) === loosely(k))) reasons.push(`${JSON.stringify(k)} isn't an argument of this tool`);
+
     for (const [key, lim] of Object.entries(this.limits(tool))) {
-      if (key in locks || !(key in out)) continue;
+      if (own(locks, key)) continue;
+      if (lim.required && (out[key] === undefined || out[key] === null || !own(out, key))) {
+        reasons.push(`${key} must be given, because the rules limit it`);
+        continue;
+      }
+      if (!own(out, key)) continue;
       const v = out[key];
       if (lim.min !== undefined || lim.max !== undefined) {
         if (typeof v !== "number" || Number.isNaN(v)) {

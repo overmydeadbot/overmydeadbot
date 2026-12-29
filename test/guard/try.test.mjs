@@ -1,12 +1,15 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runTry } from "../../dist/guard/try.js";
 
+// Its own temp folder, so another run on this computer doesn't change the count.
+process.env.TMPDIR = mkdtempSync(join(tmpdir(), "omdb-try-test-"));
+after(() => rmSync(process.env.TMPDIR, { recursive: true, force: true }));
 const left = () => readdirSync(tmpdir()).filter((f) => f.startsWith("overmydeadbot-try-"));
 async function play(...answers) {
   let text = "";

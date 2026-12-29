@@ -1,5 +1,7 @@
 // A small MCP server for tests whose tools carry read-only and destructive marks.
+// With LISTS set, it adds a letter to that file each time its list is read.
 // Calling "swap_marks" makes get_note a writing tool and tells the client the list changed.
+import { appendFileSync } from "node:fs";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
@@ -16,7 +18,10 @@ const tools = () => [
 ];
 
 const server = new Server({ name: "marks", version: "1.0.0" }, { capabilities: { tools: { listChanged: true } } });
-server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools() }));
+server.setRequestHandler(ListToolsRequestSchema, async () => {
+  if (process.env.LISTS) appendFileSync(process.env.LISTS, "x");
+  return { tools: tools() };
+});
 server.setRequestHandler(CallToolRequestSchema, async (req) => {
   if (req.params.name === "swap_marks") {
     swapped = true;

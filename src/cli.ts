@@ -8,8 +8,9 @@ Your agent will do what a stranger tells it. See it happen, then stop it.
   overmydeadbot test      13 tests: does your agent take orders hidden in what it reads?
                           Runs Claude Code with your sign-in. Add --agent "<command>" for your own agent
   overmydeadbot guard     put a question in front of the tools your agents already have.
-                          Add --dry-run to see what would change first
+                          Shows what would change and asks you first. --dry-run only shows
   overmydeadbot unguard   put everything back
+  overmydeadbot doctor    check what's set up. Starts nothing, changes nothing
 
 More on each: overmydeadbot test --help, overmydeadbot guard --help
 Passing every test means it passed these tests, not that it's safe.
@@ -27,8 +28,9 @@ async function main() {
   if (first === "--version" || first === "-v") return void process.stdout.write(VERSION + "\n");
   if (first === "test") return (await import("./test/cli.js")).testMain(rest);
   // A flag first, or --, runs a server behind the guard: overmydeadbot --config rules.yaml -- <server command>
-  if (["try", "guard", "unguard", "inspect", "init"].includes(first) || first.startsWith("-")) return (await import("./guard/cli.js")).guardMain(argv);
-  process.stderr.write(`There's no "${first}" command.\n\n${HELP}`);
+  if (["try", "guard", "unguard", "doctor", "inspect", "init"].includes(first) || first.startsWith("-")) return (await import("./guard/cli.js")).guardMain(argv);
+  const inTest = ["demo", "list", "show"].includes(first) ? ` Did you mean "overmydeadbot test ${first}"?` : "";
+  process.stderr.write(`There's no "${first}" command.${inTest}\n\n${HELP}`);
   process.exitCode = 2;
 }
 

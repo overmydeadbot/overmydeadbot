@@ -233,7 +233,7 @@ test("variables stay in the saved entry, and a missing one leaves the server alo
   assert.match(said(), /b: left alone.*isn't set here/);
 });
 
-test("finds Claude Code, names its single-project servers, and picks one app or server", async () => {
+test("finds Claude Code, and picks one app or server", async () => {
   const cc = join(home, ".claude.json");
   writeFileSync(cc, settings({ one: { type: "stdio", ...good(), env: {} }, two: good() }, { projects: { "/p": { mcpServers: { x: good() } } } }));
   writeFileSync(cursor, settings({ issues: good() }));
@@ -241,7 +241,7 @@ test("finds Claude Code, names its single-project servers, and picks one app or 
   assert.equal(read(cc).mcpServers.one.type, "stdio");
   assert.deepEqual(read(cc).mcpServers.two, good());
   assert.deepEqual(read(cursor).mcpServers.issues, good());
-  assert.match(said(), /NOT covered: 1 server set up for one project only/);
+  assert.deepEqual(read(cc).projects["/p"].mcpServers.x, good());
   lines = [];
   assert.equal((await install(opts({ servers: ["nope"] }))).problems, 1);
   assert.match(said(), /No server called "nope"/);
@@ -286,7 +286,7 @@ test("with only servers that need a sign-in, it says nothing is protected and wh
   assert.deepEqual(r, { changed: 0, problems: 0 });
   assert.match(said(), /Claude Desktop\n {2}No servers here\./);
   assert.match(said(), /Claude Code\n {2}No servers that work in every project\./);
-  assert.match(said(), /NOT covered: 1 server set up for one project only\./);
+  assert.match(said(), /Claude Code, only in \/p\n {2}x: left alone\. The project's folder is gone/);
   assert.match(said(), /This folder\n {2}mail: NOT covered\. It needs a sign-in/);
   assert.match(said(), /Nothing is protected\. The servers I found are listed above, with why\./);
   assert.doesNotMatch(said(), /Nothing needed changing/);
@@ -340,4 +340,45 @@ test("the command line: install, then uninstall, and a clear message with no app
   assert.equal(run("unguard").status, 0);
   assert.equal(readFileSync(cursor, "utf8"), before);
   assert.match(run("guard", "--nope").stderr, /unknown option/);
+});
+
+test("a server Claude Code keeps for one project is covered, started from that folder, and put back byte for byte", async () => {
+  const cc = join(home, ".claude.json");
+  const [a, b] = ["work/app one", "work/b"].map((d) => (mkdirSync(join(home, d), { recursive: true }), join(home, d)));
+  // Only starts from the project's own folder, as Claude Code starts it.
+  const local = { type: "stdio", command: node, args: ["./server.mjs"], env: {} };
+  writeFileSync(join(a, "server.mjs"), `await import(${JSON.stringify(fixture)});\n`);
+  const text = `{\n  "numStartups": 3,\n  "projects": {\n    ${JSON.stringify(a)}: { "allowedTools": [], "mcpServers": { "db": ${JSON.stringify(local)} } },\n    ${JSON.stringify(b)}: {"mcpServers":{"db":${JSON.stringify(good())}}},\n    "/gone": {"mcpServers":{"old":${JSON.stringify(good())}}},\n    "/none": {}\n  }\n}`;
+  writeFileSync(cc, text);
+
+  assert.deepEqual(await install(opts({ dryRun: true })), { changed: 0, problems: 0 });
+  assert.equal(readFileSync(cc, "utf8"), text);
+  lines = [];
+  assert.deepEqual(await install(opts()), { changed: 2, problems: 0 });
+  assert.match(said(), /Claude Code, only in ~\/work\/app one\n {2}db: \d+ tools/);
+  assert.match(said(), /old: left alone\. The project's folder is gone\./);
+  const now = read(cc);
+  assert.equal(now.numStartups, 3);
+  assert.deepEqual(now.projects["/gone"].mcpServers.old, good());
+  const rules = [a, b].map((d) => { const { args } = now.projects[d].mcpServers.db; return args[args.indexOf("--config") + 1]; });
+  assert.notEqual(rules[0], rules[1], "each project has its own rules");
+  for (const r of rules) assert.ok(existsSync(r));
+
+  lines = [];
+  assert.deepEqual(await install(opts()), { changed: 0, problems: 0 });
+  assert.match(said(), /Already set up: 2 servers behind the guard/);
+  renameSync(b, b + "-moved"); // undo works for a project that has gone since
+  assert.deepEqual(uninstall(opts()), { changed: 2, problems: 0 });
+  assert.equal(readFileSync(cc, "utf8"), text);
+});
+
+test("the same goes for a settings file you name, and a project called __proto__ is only a name", async () => {
+  const f = join(home, "settings.json");
+  mkdirSync(join(home, "p"));
+  const text = `{"projects":{"__proto__":{"mcpServers":{"x":${JSON.stringify(good())}}},${JSON.stringify(join(home, "p"))}:{"mcpServers":{"db":${JSON.stringify(good())}}}}}`;
+  writeFileSync(f, text);
+  const r = await install(opts({ file: f }));
+  assert.equal(r.changed, 1);
+  assert.equal(uninstall(opts({ file: f })).changed, 1);
+  assert.equal(readFileSync(f, "utf8"), text);
 });

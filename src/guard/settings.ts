@@ -131,23 +131,23 @@ function tomlPlaces(text: string): Map<string, Place> {
   return places;
 }
 
-/** Finds a server's own settings by name. */
-function finder(text: string, format: Format, top: string): (server: string, setting?: string) => Place | undefined {
+/** Finds a server's own settings by name. `top` is the way to the servers, from the outside in. */
+function finder(text: string, format: Format, top: string[]): (server: string, setting?: string) => Place | undefined {
   if (format === "toml") {
     const places = tomlPlaces(text);
-    return (server, setting) => places.get(JSON.stringify([top, server, ...(setting ? [setting] : [])]));
+    return (server, setting) => places.get(JSON.stringify([...top, server, ...(setting ? [setting] : [])]));
   }
   const tree = jsonTree(text);
   const span = (n: Node): Span => ({ start: n.offset, end: n.offset + n.length });
   return (server, setting) => {
-    const n = tree && findNodeAtLocation(tree, [top, server, ...(setting ? [setting] : [])]);
+    const n = tree && findNodeAtLocation(tree, [...top, server, ...(setting ? [setting] : [])]);
     if (!n?.parent) return undefined;
     return { key: n.parent.offset, value: span(n), ...(n.type === "array" && { items: (n.children ?? []).map(span) }) };
   };
 }
 
 /** A server's entry, exactly as it's written. */
-export function entryText(text: string, format: Format, top: string, server: string): string | undefined {
+export function entryText(text: string, format: Format, top: string[], server: string): string | undefined {
   const at = format === "toml" ? undefined : finder(text, format, top)(server);
   return at && text.slice(at.value.start, at.value.end);
 }
@@ -166,7 +166,7 @@ export type Change = {
 const quote = (s: string) => JSON.stringify(s).replace(/\u007f/g, "\\u007f"); // the same in JSON and TOML
 
 /** The settings file with these servers changed. Throws, rather than guess, if anything else would change. */
-export function changeServers(text: string, format: Format, top: string, changes: Map<string, Change>): string {
+export function changeServers(text: string, format: Format, top: string[], changes: Map<string, Change>): string {
   const find = finder(text, format, top);
   const cuts: (Span & { put: string })[] = [];
   for (const [name, c] of changes) {
@@ -213,11 +213,12 @@ export function changeServers(text: string, format: Format, top: string, changes
 
   // Read it back. Only these servers may differ, and only in the way asked for.
   const want = parseText(text, format) as Obj;
-  const servers = want[top] as Obj;
+  const inside = (o: Obj) => top.reduce<Obj>((x, k) => x[k] as Obj, o);
+  const servers = inside(want);
   for (const [name, c] of changes) servers[name] = c.to;
   const got = parseText(next, format) as Obj;
   for (const name of changes.keys())
-    for (const all of [servers, got[top] as Obj]) {
+    for (const all of [servers, inside(got)]) {
       const e = all[name] as Obj;
       if (Array.isArray(e.args) && !e.args.length) delete e.args; // no arguments, said two ways
     }

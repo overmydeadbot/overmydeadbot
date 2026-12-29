@@ -1,6 +1,6 @@
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import type { ScopeConfig } from "./config.js";
-import { matchesAny, Policy } from "./policy.js";
+import { listedArgs, matchesAny, Policy } from "./policy.js";
 
 const words = (name: string) =>
   name
@@ -75,6 +75,17 @@ export function checkNames(config: ScopeConfig, tools: Tool[]): { errors: string
       else missing.push(`"${entry}" (${rule})`);
     }
   return { errors, missing };
+}
+
+/** Arguments in lock, limit and approve_unless that none of the tools they're for has. A rule on one of those does nothing. */
+export function missingArgs(config: ScopeConfig, tools: Tool[]): string[] {
+  const out: string[] = [];
+  for (const rule of ["lock", "limit", "approve_unless"] as const)
+    for (const [entry, args] of Object.entries(config[rule] ?? {})) {
+      const on = tools.filter((t) => matchesAny(t.name, [entry]));
+      for (const arg of Object.keys(args)) if (on.length && !on.some((t) => listedArgs(t).includes(arg))) out.push(`${entry} doesn't list an argument called "${arg}" (${rule})`);
+    }
+  return out;
 }
 
 export const missingNote = (missing: string[]) => `no tool on this server matches ${missing.join(", ")}`;

@@ -14,7 +14,7 @@ Be the person who says yes or no. It takes a minute, and uses made-up files in a
 npx overmydeadbot try
 ```
 
-Put a scope in front of the servers you already have. Reading runs as before, everything else asks you first:
+Put a scope in front of the servers you already have. Reading runs as before, everything else asks you first. In a terminal it shows what would change and asks before it touches your settings:
 
 ```
 npx overmydeadbot guard
@@ -101,7 +101,19 @@ Restart the app and you're done. To put everything back:
 npx overmydeadbot unguard
 ```
 
+In a terminal, `guard` starts each server once to read its tools, shows you this, and asks: `Change these settings? y/N`. Anything but a yes changes nothing. `--yes` skips the question. A script, CI or an agent has no terminal to ask in, so there it goes ahead without asking.
+
 `guard --dry-run` shows what would change and changes nothing. `--app cursor` or `--server files` picks one (the apps are `claude-code`, `claude-desktop`, `cursor`, `codex` and `vscode`). `--file <path>` works on another settings file, like a project's `.mcp.json`, `.vscode/mcp.json` or `.codex/config.toml`.
+
+### Check what's set up
+
+```
+npx overmydeadbot doctor
+```
+
+It lists the apps it found, which servers are behind the guard and why the others aren't, whether each rules file is there and loads, and when each log last had a call. It only reads files: it starts no server and changes nothing. It never prints arguments, addresses, headers or variables, only names and the guard's own files. Exit code 0 means nothing it checked is broken, and 1 means something is.
+
+It can't see a server that doesn't start or a misspelled tool name, because that takes starting the server. Running `guard` again shows both. `--app` and `--file` work here too.
 
 ### For everyone on a project
 
@@ -123,10 +135,12 @@ Before you rely on it:
 
 - **If your app can't show the question, the call is refused.** Those tools won't work there until you take them off the `approve` list in the rules file.
 - **Servers that need you to sign in aren't covered.** Ones on your computer are, and so are ones at an address, with no sign-in or with a token in your settings.
-- **Also not covered:** servers of the older kind (SSE), Claude Code servers set up for a single project, and connectors and extensions added inside Claude Desktop. In Codex, servers at an address. In VS Code, servers in a profile other than the default one, ones it runs in a sandbox, and ones at an address that use a value VS Code asks you for. Install names what it finds, except those Claude Desktop ones.
+- **Also not covered:** servers of the older kind (SSE), and connectors and extensions added inside Claude Desktop. In Codex, servers at an address. In VS Code, servers in a profile other than the default one, ones it runs in a sandbox, and ones at an address that use a value VS Code asks you for. Install names what it finds, except those Claude Desktop ones.
+- **Claude Code servers added for one project are covered too**, in every project on your computer. That's what `claude mcp add` does unless you add `--scope user`. Each project gets its own rules file. A project whose folder is gone is left alone.
 - **Codex and VS Code have their own question too.** You may be asked twice: first by the app, then by the guard with the full arguments.
 - **Reading or not is judged from the tool's name and the server's own label.** Look over the rules file. A tool that only reads the web can still send something out in the address it opens.
 - **Tools a server adds later stay hidden** until you add them to the rules file.
+- **The guard is started with `npx`.** If your app can't find `npx`, a server behind the guard won't start there. That can happen when your settings name a server's program by its full path, as some people with nvm do. `unguard` puts it back.
 - It starts or connects to each server briefly to read its tools, and leaves alone any that don't answer.
 - The backups hold whatever tokens were in your settings file. Only your user can read them.
 
@@ -185,7 +199,7 @@ lock:                       # fixed arguments
 
 limit:                      # bounds on arguments the agent does set
   run_query:
-    row_limit: { min: 1, max: 500 }
+    row_limit: { min: 1, max: 500, required: true }   # required: refuse a call that leaves it out
     region: { enum: [EMEA] }
     table: { pattern: "^reporting_" }
   read_text_file:
@@ -203,9 +217,11 @@ log:
   args: true                 # set false to log tool names and decisions only
 ```
 
+A limit only counts when the agent sends the argument. Leave out `row_limit` and the server uses its own default, which may be no limit at all. `required: true` refuses a call without it, and tells the agent it's required. It needs 0.12.0 or newer: an older guard won't start with it, so run `guard` first to move your apps. Rules files you already have work as they did until you add it. `inspect` names the limits that can be skipped this way. A locked argument is always filled in, so it doesn't need this.
+
 `within` takes a folder or a list of folders. `..` is resolved and links are followed before the check, so `docs/../private/pay.csv` is caught, and so is a symlink in `docs` that points outside it. `~` is your home folder.
 
-It's still a check on the path, made just before the call. It can't catch a link that's swapped between the check and the read, a hard link, or folders that only exist on the server's side (in a container, for example). Set the server's own allowed folders too.
+It's still a check on the path, made just before the call. If a person has to say yes, it's checked again after they do. It can't catch a link that's swapped between the check and the read, a hard link, or folders that only exist on the server's side (in a container, for example). Set the server's own allowed folders too.
 
 Keys under `lock` and `limit` can be patterns too (`"github_*"`). The config is read from `--config`, then `$OVERMYDEADBOT_CONFIG`, then `./overmydeadbot.yaml`. A typo in the config stops it from starting and says which key is wrong.
 
@@ -231,13 +247,17 @@ A rule with a misspelled tool name protects nothing. If `deny`, `approve`, `appr
 tools.deny names "delete_recrods", and the server has no such tool. Did you mean "delete_records"?
 ```
 
+A misspelled argument under `lock`, `limit` or `approve_unless` doesn't stop it from starting. You get a line in the client's log for this server and in `inspect`.
+
 Any other name that matches nothing gets a line in the client's log for this server, because some servers list fewer tools for some accounts. If your name is right and only looks like a typo, end it with `*`. `inspect` shows both, and exits 1 on the first kind, so you can run it in CI.
 
 ## What the agent sees
 
-- **Hidden tools** aren't listed. Calling one anyway returns an error.
+- **Hidden tools** aren't listed. Calling one anyway returns an error, and so does a name the server doesn't list.
 - **Locked arguments** are removed from the tool's schema, so the agent doesn't know they exist. They're filled in on every call. If the agent sends its own value, yours wins and the log notes it.
 - **Limits** are written into the schema (`maximum`, `enum`, `pattern`), so a well-behaved agent stays inside them. A call that breaks one comes back as an error that says what to fix, like `row_limit must be at most 500 (got 10000)`.
+- **Arguments the tool doesn't list** go to the server as the agent sent them, and the log names them. One kind is refused: another spelling of an argument that has a rule, like `Repo` when `repo` is locked, or `rowLimit` next to `row_limit`. Some servers read both as the same argument, and that would get around the rule.
+- **If the server restarts and a tool comes back changed**, a call that was checked against the old one is refused, once.
 - **Approval tools** say in their description that a person has to approve each call.
 
 ## Approval
@@ -282,9 +302,9 @@ One JSON line per call:
 {"ts":"2026-12-15T17:09:34.882Z","tool":"read_text_file","decision":"rejected","reasons":["head must be at most 200 (got 5000)"],"args":{"path":"/Users/you/project/docs/plan.txt","head":5000}}
 ```
 
-`decision` is one of `allowed`, `approved`, `blocked` (hidden tool), `rejected` (broke a limit or missing arguments), `declined` (the answer was no) or `unapproved` (the client couldn't ask, or said yes without the person's choice). Allowed calls also get `ms`, `is_error`, `result_chars` and `overridden` when a lock replaced the agent's value.
+`decision` is one of `allowed`, `approved`, `blocked` (hidden tool), `rejected` (broke a limit or missing arguments), `declined` (the answer was no) or `unapproved` (the client couldn't ask, or said yes without the person's choice). Allowed calls also get `ms`, `is_error`, `result_chars` and `overridden` when a lock replaced the agent's value. Any call can have `unlisted`: the arguments the tool doesn't list. With `args: false` that's only how many.
 
-Arguments named like `*token*`, `*secret*`, `*password*`, `*api_key*`, `authorization` or `cookie` are logged as `[redacted]`, at any depth.
+Arguments named like `*token*`, `*secret*`, `*password*`, `*api_key*`, `authorization` or `cookie` are logged as `[redacted]`, at any depth. A server's own error message is logged as it came.
 
 ## What it doesn't do (yet)
 

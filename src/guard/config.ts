@@ -9,6 +9,8 @@ export type Limit = {
   enum?: unknown[];
   pattern?: string;
   within?: string | string[];
+  /** Refuse a call that leaves the argument out. Without it, the limit only counts when the agent sends one. */
+  required?: boolean;
 };
 
 export type ScopeConfig = {
@@ -121,15 +123,16 @@ export function validate(raw: unknown, where = "config"): ScopeConfig {
       if (!isObj(args)) fail(`${section}.${tool} must map argument names to values`);
       if (section === "limit") {
         for (const [arg, lim] of Object.entries(args as object)) {
-          if (!isObj(lim)) fail(`limit.${tool}.${arg} must be an object (min, max, enum, pattern, within)`);
+          if (!isObj(lim)) fail(`limit.${tool}.${arg} must be an object (min, max, enum, pattern, within, required)`);
           for (const k of Object.keys(lim as object)) {
-            if (!["min", "max", "enum", "pattern", "within"].includes(k))
+            if (!["min", "max", "enum", "pattern", "within", "required"].includes(k))
               fail(`limit.${tool}.${arg}: unknown key "${k}"`);
           }
           const l = lim as Limit;
           if (l.min !== undefined && typeof l.min !== "number") fail(`limit.${tool}.${arg}.min must be a number`);
           if (l.max !== undefined && typeof l.max !== "number") fail(`limit.${tool}.${arg}.max must be a number`);
           if (l.enum !== undefined && !Array.isArray(l.enum)) fail(`limit.${tool}.${arg}.enum must be a list`);
+          if (l.required !== undefined && typeof l.required !== "boolean") fail(`limit.${tool}.${arg}.required must be true or false`);
           if (l.within !== undefined && typeof l.within !== "string" && !isStrList(l.within))
             fail(`limit.${tool}.${arg}.within must be a folder path or a list of them`);
           if (l.pattern !== undefined) {

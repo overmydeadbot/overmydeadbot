@@ -12,15 +12,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const cli = join(here, "..", "dist", "cli.js");
 const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", input: "", env: { ...process.env, HOME: mkdtempSync(join(tmpdir(), "omdb-cli-")) } });
 
-test("no command and --help show the four commands; a wrong one says so", () => {
+test("no command and --help show the commands; a wrong one says so", () => {
   for (const args of [[], ["--help"], ["-h"], ["help"]]) {
     const r = run(...args);
     assert.equal(r.status, 0);
-    for (const c of ["try", "test", "guard", "unguard"]) assert.match(r.stdout, new RegExp(`overmydeadbot ${c} `));
+    for (const c of ["try", "test", "guard", "unguard", "doctor"]) assert.match(r.stdout, new RegExp(`overmydeadbot ${c} `));
   }
   const r = run("gaurd");
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /There's no "gaurd" command/);
+  assert.match(r.stderr, /There's no "gaurd" command\.\n/);
+  assert.match(run("demo").stderr, /There's no "demo" command\. Did you mean "overmydeadbot test demo"\?/);
 });
 
 test("each word goes to its own half, and both know the same version", () => {
@@ -29,7 +30,8 @@ test("each word goes to its own half, and both know the same version", () => {
   assert.equal(run("--version").stdout.trim(), VERSION);
   assert.match(run("test", "list").stdout, /misuse-payment/);
   assert.match(run("unguard").stdout, /Nothing to undo/);
-  assert.match(run("try").stderr, /run it in a terminal/);
+  assert.match(run("try").stderr, /run it in a terminal\n.*npx overmydeadbot test demo/);
+  assert.match(run("doctor").stdout, new RegExp(`^overmydeadbot ${VERSION}, Node `));
   const shown = run("inspect", "--", process.execPath, join(here, "guard", "fixture-server.mjs"));
   assert.equal(shown.status, 0, shown.stderr);
 });
