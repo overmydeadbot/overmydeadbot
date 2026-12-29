@@ -1,0 +1,25 @@
+name: Something broke
+description: It crashed, did the wrong thing, or the docs are wrong.
+title: "Bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What did you run, and what happened?
+      description: The command and what it printed. This page is public, so take out tokens, keys and private names.
+      placeholder: "npx overmydeadbot guard --app cursor"
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: versions
+    attributes:
+      label: Version, app and system
+      description: "`npx overmydeadbot doctor` prints most of it. It has names and folders in it, so read it before you paste it."
+      placeholder: "0.12.0, Cursor, macOS"
+    validations:
+      required: true

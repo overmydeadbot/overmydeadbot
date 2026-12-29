@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: A way past the guard, or a leaked token
+    url: https://github.com/overmydeadbot/overmydeadbot/security/policy
+    about: Please don't post it here. This page says how to tell me in private.

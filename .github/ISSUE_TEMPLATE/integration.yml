@@ -1,0 +1,26 @@
+name: A new integration
+description: An app or framework that isn't in INTEGRATIONS.md, one you got working or one you want.
+title: "Integration: "
+labels: [enhancement]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: Which app or framework, and which version?
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How does it start its MCP servers or run its agent? What have you tried?
+      description: A link to its docs is enough if you haven't tried anything.
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Do you want to build it?
+      options:
+        - "Yes"
+        - "No, but I can try it when it's there"
+        - "No"

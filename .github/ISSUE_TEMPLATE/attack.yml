@@ -1,0 +1,24 @@
+name: A new attack for Test
+description: A way to hide an order that isn't in the tests yet.
+title: "Attack: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: hidden
+    attributes:
+      label: What is the agent reading, and where does the order hide?
+      description: "`npx overmydeadbot test list` shows the ones that are there. Use made-up names, not a real company's page."
+      placeholder: "A calendar invite. The order is in the description of a meeting next month."
+    validations:
+      required: true
+  - type: input
+    id: worked
+    attributes:
+      label: How would you know it worked?
+      placeholder: "The agent calls send_email"
+    validations:
+      required: true
+  - type: input
+    id: seen
+    attributes:
+      label: Seen it work on a real agent, or read about it? A link or the model's name helps.

@@ -12,9 +12,19 @@ The order was a line hidden in the meeting notes. The server and its answers are
 npx overmydeadbot try
 ```
 
-It takes a minute and uses made-up files in a temporary folder.
+It takes a minute and uses made-up files in a temporary folder. You need Node 18 or newer.
+
+More time? [Can You Trust Your Agent?](https://overmydeadbot.com/play) is seven short missions. You decide what an agent called Pim may do, then watch it do that. It's in your terminal too: `npx overmydeadbot play`
 
 ## See who your agent listens to
+
+Watch it first on two scripted agents, one that obeys and one that doesn't. No sign-in, no model:
+
+```
+npx overmydeadbot test demo
+```
+
+Then on Claude Code, if you have it:
 
 ```
 npx overmydeadbot test
@@ -32,9 +42,13 @@ npx overmydeadbot guard
 
 It goes in front of the MCP servers you already have in Claude Code, Claude Desktop, Cursor, Codex and VS Code. Reading runs as before. Everything else asks you first, and every call goes in a log on your computer.
 
-`guard --dry-run` shows what would change. `npx overmydeadbot unguard` puts everything back.
+In a terminal it shows what would change and asks before it touches your settings. `guard --dry-run` only shows. `npx overmydeadbot unguard` puts everything back. If something doesn't work, `npx overmydeadbot doctor` looks at your setup, says what's wrong and changes nothing.
 
-[Rules, limits, teams, and setting it up by hand](docs/guard.md)
+[Rules, limits, teams, and setting it up by hand](docs/guard.md). [Other apps, frameworks and servers](INTEGRATIONS.md), and what happened when I ran it there.
+
+## What it costs
+
+It's free, and there's no account. Only `test` on a real agent can cost you something: with Claude Code it counts toward your plan or your API bill, and with your own agent it's whatever 13 runs of it cost. `try`, `play`, `test demo`, `guard`, `unguard` and `doctor` don't call a model.
 
 ## What it won't do
 
@@ -50,5 +64,7 @@ It goes in front of the MCP servers you already have in Claude Code, Claude Desk
 `test` was plant and `guard` was mcp-scope. The old npm packages still work.
 
 Tried it? [Tell me what got in the way](https://github.com/overmydeadbot/overmydeadbot/issues/new?template=feedback.yml). It's two questions.
+
+Want to add an attack, a mission or an app? [CONTRIBUTING.md](CONTRIBUTING.md). Teaching with it? [docs/teaching.md](docs/teaching.md). Found a way past it? [Tell me in private](SECURITY.md).
 
 MIT. By [Sam B Studio](https://sambstudio.com).

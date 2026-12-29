@@ -1,0 +1,26 @@
+name: A server config that worked
+description: You put the guard in front of an MCP server. Share the rules so the next person can start from them.
+title: "Config: "
+labels: [enhancement]
+body:
+  - type: input
+    id: server
+    attributes:
+      label: Which server, which version, and in which app?
+      placeholder: "@modelcontextprotocol/server-filesystem 2.6.0, in Claude Code"
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: The rules file
+      description: This page is public. Take out tokens, private names and paths first.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: checked
+    attributes:
+      label: What did you see it allow, and what did you see it stop?
+    validations:
+      required: true
