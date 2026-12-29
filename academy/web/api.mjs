@@ -1,6 +1,7 @@
 // The way to the server, when there is one. The game is built without it unless you ask, and then nothing in here does anything.
 // What it sends when it's on: that something happened, never who. See docs/privacy.md for the whole list.
-import { merge, restore } from "../engine/progress.mjs";
+import { earned } from "../engine/club.mjs";
+import { LINK, merge, restore } from "../engine/progress.mjs";
 import { missions } from "./missions.mjs";
 import { ON } from "./on.mjs";
 import { progress, save, today } from "./shell.mjs";
@@ -34,35 +35,50 @@ function remember() {
   if (c.week !== week) { c.week = week; tell("week"); }
   if (c.month !== d.slice(0, 7)) { c.month = d.slice(0, 7); tell("month"); }
   const since = Math.round((at(d) - at(c.first)) / 864e5);
-  for (const [n, to] of [[1, 1], [7, 13], [30, 44]]) if (since >= n && since <= to && !c.back.includes(n)) { c.back.push(n); tell("back", `${weekOf(c.first)}|${n}`); }
+  for (const [n, to] of [[1, 1], [7, 13], [30, 44]]) if (since >= n && since <= to && !c.back.includes(n)) { c.back.push(n); if (n === 1 && progress.from) post("link/hit", { r: progress.from, step: "back" }); tell("back", `${weekOf(c.first)}|${n}`); }
   box(localStorage, "omdb.count", JSON.stringify(c));
 }
 export function weekOf(day) { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); const y = d.getUTCFullYear(); return `${y}-W${String(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)).padStart(2, "0")}`; }
 export function setCounting(v) { save({ ...progress, counting: v }); if (v === "no") { bag = []; box(localStorage, "omdb.count", ""); } else remember(); }
 
 // ---- links
+/** Short links live on the server, so there are none without it, or for somebody who asked not to be counted. Then the link is long, and it works just the same. */
+export const canShort = may;
+/** Tell the server about a link that's really being used. Gives back whether it knows it now. */
+export async function mint({ r, what, style, place, to }) {
+  if (!may()) return false;
+  try { await ask("POST", "link", { r, what, style, place, ...(to ? { to } : {}), ...(progress.club ? { club: progress.club.key } : {}), ...(progress.from && progress.counting === "yes" ? { from: progress.from } : {}) }); } catch { return false; }
+  if (progress.counting === "yes" && progress.sent.length === 1) { tell("inviter", "first"); if (progress.from) tell("inviter", "passed-on"); }
+  return true;
+}
 /** Somebody else's link: say that it was opened, that a job was started from it, that one got finished. Once each. */
 let came;
 function hit(step) {
   if (!came || came[step] || !may()) return;
   came[step] = 1;
-  post("link/hit", { r: came.r, step });
+  return post("link/hit", { r: came.r, step });
+}
+/** Starting and finishing a job from a link. Whoever sent it may be counting, so the server plays the job again before it believes it. */
+async function hitJob(step, m, code) {
+  if (!came || came[step] || !may()) return;
+  came[step] = 1;
+  try { const { t } = await ask("POST", "link/hit", { r: came.r, step, m, ...(step === "finish" ? { t: came.t, code } : {}) }); if (t) came.t = t; } catch { /* it's only a number */ }
 }
 let here;
 export function arrive() {
   if (!ON) return;
   const r = new URLSearchParams(location.hash.slice(1)).get("r");
-  if (/^[a-z0-9]{10}$/.test(r ?? "") && came?.r !== r && !progress.sent.some((s) => s.r === r)) { came = { r }; hit("open"); }
+  if (LINK.test(r ?? "") && came?.r !== r && !progress.sent.some((s) => s.r === r)) { came = { r }; hit("open"); }
   if (!here) { here = true; tell("visit", came ? "link" : "play"); if (signedIn()) sync().catch(() => {}); }
   remember();
 }
 if (ON) {
   addEventListener("pagehide", () => { left(); flush(); });
-  addEventListener("sent", ({ detail: { r, what } }) => { if (!may()) return; post("link", { r, what, ...(progress.from && progress.counting === "yes" ? { from: progress.from } : {}) }); if (progress.counting === "yes" && progress.sent.length === 1) { tell("inviter", "first"); if (progress.from) tell("inviter", "passed-on"); } });
   addEventListener("click", (e) => { const a = e.target.closest?.("a[href]"), h = a?.href ?? ""; if (e.target.closest?.('[data-do="command"],.cmd .key')) tell("command", e.target.closest("[data-mission]")?.dataset.mission ?? "notebook"); if (/^https:\/\/github\.com\/overmydeadbot\//.test(h)) tell("out", /\/(docs|blob)\//.test(h) || h.includes("#readme") ? "docs" : "github"); else if (/^https:\/\/(www\.)?npmjs\.com\//.test(h)) tell("out", "npm"); else if (a?.pathname === "/academy/" && a.origin === location.origin) tell("out", "academy"); }, true);
 }
 /** What happened to the links you gave out, if it's more than last time. */
 export async function news() {
+  if (may() && progress.club) { const had = earned(progress.club); await club(); const got = earned(progress.club).filter((s) => !had.includes(s)); if (got.length) return `Somebody played because of you! You get this: ${got.at(-1).name}. It's in the trophy shed.`; }
   if (!may() || !progress.sent.length) return;
   const { links } = await ask("GET", `links?r=${progress.sent.map((s) => s.r).join(",")}`), all = Object.values(links), opens = all.reduce((n, l) => n + l.opens, 0), starts = all.reduce((n, l) => n + l.starts, 0);
   if (opens + starts <= Number(box(localStorage, "omdb.links") ?? 0)) return;
@@ -70,10 +86,20 @@ export async function news() {
   return starts ? `${starts === 1 ? "Somebody" : `${starts} people`} started a job from your link. I told them you sent me.` : `Your link got opened ${opens === 1 ? "once" : `${opens} times`}. I waved.`;
 }
 
+// ---- people who play because of you. Off until you ask for it
+export const key32 = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), (n) => "abcdefghijkmnpqrstuvwxyz23456789"[n % 32]).join("");
+export async function club(how) {
+  if (!ON || (!progress.club && how !== "join")) return;
+  if (how === "leave") { await ask("DELETE", "club", { key: progress.club.key }); const { club: _, ...rest } = progress; save({ ...rest, hat: progress.hat % 10 }); return; }
+  const key = progress.club?.key ?? key32(), c = await ask("POST", "club", { key, ...(how === "join" ? { join: true } : {}) });
+  save({ ...progress, club: { key, n: c.n, opened: c.opened, ok: c.ok } });
+  return c;
+}
+
 // ---- one job, from start to finish or not
 let job;
-export function began(id) { if (!ON) return; job = { id, at: Date.now() }; tell("start", id); if (progress.missions[id]) tell("again", id); hit("start"); }
-export function ended(r) { if (!ON) return; const t = job; job = undefined; tell("finish", r.mission); tell("score", `${r.mission}|${Math.floor(r.score / 10)}`); if (t) tell("time", r.mission, Math.round((Date.now() - t.at) / 1000)); hit("finish"); keep(); }
+export function began(id) { if (!ON) return; job = { id, at: Date.now() }; tell("start", id); if (progress.missions[id]) tell("again", id); hitJob("start", id); }
+export function ended(r, code) { if (!ON) return; const t = job; job = undefined; tell("finish", r.mission); tell("score", `${r.mission}|${Math.floor(r.score / 10)}`); if (t) tell("time", r.mission, Math.round((Date.now() - t.at) / 1000)); hitJob("finish", r.mission, code); keep(); }
 /** They went somewhere else halfway. */
 export function left() { if (job) { tell("quit", job.id); job = undefined; } }
 
@@ -104,6 +130,6 @@ export async function checked(id) {
 export async function graduate() {
   const runs = Object.fromEntries(Object.entries(progress.missions).filter(([, m]) => m.code).map(([k, m]) => [k, m.code])), certs = Object.values(progress.certs).filter((c) => c.checked && c.key).map(({ id, key }) => ({ id, key }));
   const { cert } = await ask("POST", "graduate", { runs, certs, name: progress.full || progress.name });
-  save({ ...progress, certs: { ...progress.certs, graduate: { id: cert.id, key: cert.key, day: cert.day, average: cert.average, checked: true } } });
+  save({ ...progress, certs: { ...progress.certs, graduate: { id: cert.id, code: cert.code, key: cert.key, day: cert.day, average: cert.average, checked: true } } });
   keep();
 }

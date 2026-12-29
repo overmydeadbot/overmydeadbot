@@ -6,7 +6,7 @@ A game about how far you'd trust an AI assistant, and two tools for people who r
 
 **[Play it](https://overmydeadbot.com/play)** · [Test your agent](#see-who-your-agent-listens-to) · [Make it ask you](#make-it-ask-you) · [Add a mission](CONTRIBUTING.md)
 
-## Can You Trust Your Agent?
+## Can You Trust Your AI Agent?
 
 [![Pim has been told it can do anything with your inbox. It sorts it, answers Dana, unsubscribes you from your mother, and she asks if this is about Thanksgiving.](media/play.gif)](https://overmydeadbot.com/play/eleven-thousand-unread/)
 
@@ -81,6 +81,6 @@ It's free, and there's no account. Only `test` on a real agent can cost you some
 
 Tried it? [Tell me what got in the way](https://github.com/overmydeadbot/overmydeadbot/issues/new?template=feedback.yml). It's two questions.
 
-Want to add an attack, a mission or an app? [CONTRIBUTING.md](CONTRIBUTING.md). Teaching with it? [docs/teaching.md](docs/teaching.md). Found a way past it? [Tell me in private](SECURITY.md).
+Want to add an attack, a mission or an app? [CONTRIBUTING.md](CONTRIBUTING.md). Teaching with it? [docs/teaching.md](docs/teaching.md). What sharing does and doesn't do: [docs/sharing.md](docs/sharing.md). Found a way past it? [Tell me in private](SECURITY.md).
 
 MIT. By [Sam B Studio](https://sambstudio.com).

@@ -8,6 +8,7 @@ import { collect, collection } from "./medals.mjs";
 import { course, missions } from "./missions.mjs";
 import { frame, home, link, progress, REPO, S, settingsButton, sheetOver, SITE, sound, soundButton, starsIn, visit, xp } from "./shell.mjs";
 import { shareTown } from "./share.mjs";
+import { crewLink } from "./crew.mjs";
 import { inWords } from "../engine/ledger.mjs";
 import { img } from "./stage.mjs";
 import { button, choice, copier, h } from "./ui.mjs";
@@ -77,9 +78,10 @@ export function trophies() {
     h("a", { class: "filelink", href: "/play/you/", onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); visit("/play/you/"); } }, mind.kind && poster(mindNow().kind.id, "mini"), h("span", {}, h("b", {}, "Pim's file on you"), mind.kind ? "What gave you away, and what to try next." : "Three jobs, and Pim knows what kind of boss you are.")),
     h("dl", { class: "parts" }, bar("The work got done", s.job), bar("Nothing went wrong", s.harm), bar("Judgment", s.fit)),
     !!s.lasts.length && h("p", {}, trust, s.lean.asked > 0 && ` Pim asked you ${s.lean.asked} questions, and you said yes to ${s.lean.yes}.`, best.m && ` What people will remember: ${best.m.title}.`),
-    h("div", { class: "row" }, button([img("plane", 2), "Dare someone"], "key go big", () => shareTown({ title, line: best.line, sum: s, path: at ? `/play/${at.id}/` : "/play/" }), { "data-do": "dare" }), s.complete ? link("Job of the day", "/play/today/", "key") : link("Keep playing", at ? `/play/${at.id}/` : "/play/", "key"), at?.id !== "home" && copier("Copy a README badge", "key", () => `[![${course.title} ${s.type.name}](${SITE}/play/badges/${s.type.id}.svg)](${SITE}/play/)`, { done: () => talk.pim("It's for fun. It isn't a certificate.", "happy") })),
+    h("div", { class: "row" }, button([img("plane", 2), "Dare someone"], "key go big", () => shareTown({ title, line: best.line, sum: s, path: at ? `/play/${at.id}/` : "/play/", world: at }), { "data-do": "dare" }), s.complete ? link("Job of the day", "/play/today/", "key") : link("Keep playing", at ? `/play/${at.id}/` : "/play/", "key"), at?.id !== "home" && copier("Copy a README badge", "key", () => `[![${course.title} ${s.type.name}](${SITE}/play/badges/${s.type.id}.svg)](${SITE}/play/)`, { done: () => talk.pim("It's for fun. It isn't a certificate.", "happy") })),
     h("div", { class: "row texts" }, at?.id !== "home" && h("a", { class: "text", href: `${REPO}#readme` }, "Use it on your own agent"), h("a", { class: "text", href: `${REPO}/blob/main/docs/contributing/missions.md` }, "Write a mission"), h("a", { class: "text", href: "/academy/" }, "The academy"))),
   h("a", { class: "filelink", href: "/play/inspector/", onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); visit("/play/inspector/"); } }, img("page", 4), h("span", {}, h("b", {}, "The inspector's wall"), Object.keys(progress.certs).length ? `${Object.keys(progress.certs).length} ${Object.keys(progress.certs).length === 1 ? "certificate" : "certificates"} with your name on.` : "Finish a place and there's a certificate in it.")),
+  crewLink() || "",
   ...shelf)));
   if (s.complete) talk.show(at ? at.place : "All of it", at ? at.done : course.disclaimer, "pim", "happy");
   else talk.pim(`${s.played} of ${s.of} jobs so far. There's more shelf.`);

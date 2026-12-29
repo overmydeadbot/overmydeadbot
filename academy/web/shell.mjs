@@ -1,6 +1,7 @@
 // What every screen shares: your progress, the bar on top, the stage, the talking box and the settings.
 // Your progress stays in this browser. The copy on GitHub sends nothing anywhere. The website's copy adds what api.mjs says it adds.
-import { empty, PACES, cleanName, restore, starsOf, xpOf } from "../engine/progress.mjs";
+import { empty, LINK, PACES, cleanName, restore, starsOf, xpOf } from "../engine/progress.mjs";
+import { dress as dressed, look } from "../engine/club.mjs";
 import { account } from "./account.mjs";
 import { left, ON, setCounting, signedIn, sync } from "./api.mjs";
 import { pim, person, picture, raccoon, rect } from "./art.mjs";
@@ -24,7 +25,7 @@ export let progress = restore(store.get(), missions);
 export const save = (p) => { store.set((progress = p)); dress(); };
 /** One more of something, for your own eyes. These numbers never leave this browser. */
 export const count = (k) => save({ ...progress, counts: { ...progress.counts, [k]: progress.counts[k] + 1 } });
-export function erase() { const { sound, pace, still, big, name, hat, counting } = progress; store.clear(); progress = { ...empty(), sound, pace, still, big, name, hat, counting }; if (signedIn()) save(progress), sync(true).catch(() => {}); }
+export function erase() { const { sound, pace, still, big, name, hat, counting, club } = progress; store.clear(); progress = { ...empty(), sound, pace, still, big, name, hat, counting, ...(club ? { club } : {}) }; if (signedIn()) save(progress), sync(true).catch(() => {}); }
 export const still = () => asked.matches || progress.still;
 /** You set the speed: nothing is on a clock, and Pim waits when it matters. */
 export const calm = () => still() || progress.pace === "mine" || progress.pace === "step";
@@ -34,8 +35,10 @@ export const stars = (n, size = 2) => h("span", { class: "stars", role: "img", "
 export const xp = () => xpOf(progress, course);
 function dress() { document.documentElement.classList.toggle("big", progress.big); document.documentElement.classList.toggle("still", progress.still); }
 dress();
+// A short link serves the page it leads to, and says so in its head. From here on it's the long address
+{ const go = document.querySelector("meta[name=go]")?.content; if (go?.startsWith("/play/")) history.replaceState({}, "", go); }
 // Which link brought you here, the first time. It's a random number, and it stays in this browser unless you turn counting on
-{ const r = new URLSearchParams(location.hash.slice(1)).get("r"); if (/^[a-z0-9]{10}$/.test(r ?? "") && !progress.from && !Object.keys(progress.missions).length) save({ ...progress, from: r }); }
+{ const r = new URLSearchParams(location.hash.slice(1)).get("r"); if (LINK.test(r ?? "") && !progress.from && !Object.keys(progress.missions).length) save({ ...progress, from: r }); }
 
 // ---- getting around
 let show;
@@ -110,7 +113,7 @@ export function settings() {
     row("Sound", "Beeps, and a short tune.", pick("sound", "Sound", yes, flag(progress.sound), (v) => setSound(v === "on"))),
     row("Less motion", "No walking, shaking or confetti.", pick("still", "Less motion", yes, flag(progress.still), (v) => { save({ ...progress, still: v === "on" }); S.still = still(); })),
     row("Bigger words", "For small screens and tired eyes.", pick("big", "Bigger words", yes, flag(progress.big), (v) => { save({ ...progress, big: v === "on" }); S.fit(); })),
-    row("Pim's hat", "It doesn't help. Pim thinks it helps.", pick("hat", "Pim's hat", HATS.map((l, i) => [String(i), l.replace(" hat", "")]), String(progress.hat), (v) => save({ ...progress, hat: Number(v) }))),
+    row("Pim's hat", "It doesn't help. Pim thinks it helps.", pick("hat", "Pim's hat", HATS.map((l, i) => [String(i), l.replace(" hat", "")]), String(look(progress.hat).hat), (v) => save({ ...progress, hat: dressed({ ...look(progress.hat), hat: Number(v) }) }))),
     row(h("label", { for: "who" }, "Your name"), `Only for your own result card. ${signedIn() ? "It goes with your account, and" : "It stays on this computer, and"} it's never in a link.`, name),
     ON && row("Your account", signedIn() ? "You're signed in. Your page, your downloads and signing out are in here." : "The same game on your phone and your computer. You don't need one.", button(signedIn() ? "Open it" : "Save with an email", "key", (e) => { e.target.closest("dialog").close(); account(); }, { "data-do": "account" })),
     ON && row("Count me", "Whether Pim may remember that this browser was here before. It never says who you are. With No, nothing you do is counted.", pick("count", "Count me", [["yes", "Yes"], ["", "Just the jobs"], ["no", "No"]], progress.counting, setCounting)),

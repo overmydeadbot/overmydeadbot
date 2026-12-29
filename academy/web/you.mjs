@@ -3,10 +3,9 @@ import { starsOf } from "../engine/progress.mjs";
 import { ENOUGH, mindOf, openMind, packMind, runsOf } from "../engine/mind.mjs";
 import { boss, BH, BW } from "./bosses.mjs";
 import { C, room } from "./art.mjs";
-import { fit, frame as slab, SIZES, write } from "./card.mjs";
 import { course, missions } from "./missions.mjs";
 import { frame, home, link, progress, S, save, settingsButton, sound, soundButton, today, visit } from "./shell.mjs";
-import { shareThing } from "./share.mjs";
+import { shareBoss } from "./share.mjs";
 import { img } from "./stage.mjs";
 import { button, h } from "./ui.mjs";
 
@@ -21,36 +20,7 @@ export function refile(p) {
   return { progress: { ...p, minds: [...(same ? p.minds.slice(0, -1) : p.minds), now].slice(-12) }, mind, was: before, news: !same };
 }
 
-/** The picture of you to send to somebody. */
-export function bossCard(canvas, r, format = "wide") {
-  const { w, h: H } = SIZES[format], c = canvas.getContext("2d"), wide = format === "wide", tall = format === "tall", pad = wide ? 40 : 64;
-  if (canvas.width !== w || canvas.height !== H) { canvas.width = w; canvas.height = H; }
-  c.fillStyle = "#F3D9A4"; c.fillRect(0, 0, w, H);
-  for (let y = 24; y < H; y += 56) for (let x = 24 + ((y / 56) % 2 | 0) * 28; x < w; x += 56) { c.fillStyle = "#D9B271"; c.fillRect(x, y, 4, 4); }
-  const art = document.createElement("canvas"); boss(art, r.kind.id); c.imageSmoothingEnabled = false;
-  const pw = wide ? 540 : format === "post" ? 860 : w - pad * 2, ph = Math.round((pw * BH) / BW), px = wide ? w - pad - pw : (w - pw) / 2, py = wide ? 84 : tall ? 330 : format === "post" ? 128 : 128, use = format === "square" ? 560 : pw, uh = Math.round((use * BH) / BW), ux = format === "square" ? (w - use) / 2 : px;
-  slab(c, ux, py, use, uh, C.ink, 8); c.drawImage(art, ux, py, use, uh);
-  const tag = { size: wide ? 32 : 44, lines: ["Can You Trust Your Agent?"] }; c.font = `${tag.size}px "Jersey 20","Trebuchet MS",sans-serif`; const tw = c.measureText(tag.lines[0]).width + 28, ty = wide ? 30 : tall ? 170 : 40;
-  c.fillStyle = C.ink; c.fillRect(pad - 6, ty - 4, tw, tag.size + 12); write(c, tag, pad + 8, ty, C.gold);
-  const tx = pad, tz = wide ? w - pw - pad * 3 : w - pad * 2; let y = wide ? 104 : py + uh + (format === "square" ? 28 : 56);
-  y = write(c, { size: wide ? 34 : 42, lines: [r.who ? `${r.who} is` : "Turns out I'm"] }, tx, y, "#5B5268") + 4;
-  y = write(c, fit(c, r.kind.name.replace(/^The/, "the"), tz, wide ? 170 : 130, wide ? 84 : 104), tx, y) + (wide ? 14 : 18);
-  y = write(c, fit(c, r.kind.says, tz, wide ? 130 : tall ? 170 : 104, wide ? 38 : 48, 26), tx, y, "#3B3348") + (wide ? 18 : 26);
-  const floor = tall ? H - 230 : H - (wide ? 56 : 76), step = Math.min(tall ? 92 : 78, (floor - 20 - y) / r.bars.length);
-  if (format === "tall" || format === "post") r.bars.forEach((b, i) => { const yy = y + i * step; write(c, { size: 38, lines: [b.name] }, tx, yy); slab(c, tx + tz * 0.52, yy + 6, tz * 0.48, 30, "#DDD4C4", 5); c.fillStyle = C.teal; c.fillRect(tx + tz * 0.52, yy + 6, tz * 0.48 * (b.value / 100), 30); });
-  c.fillStyle = C.ink; const fh = wide ? 56 : tall ? 86 : 76, fy = tall ? H - 230 : H - fh; c.fillRect(0, fy, w, fh);
-  write(c, { size: wide ? 36 : tall ? 54 : 46, lines: ["What would you be? overmydeadbot.com/play"] }, pad, fy + (wide ? 9 : 14), C.gold);
-}
-export function shareMind(mind) {
-  const top = mind.why.map((x) => ({ name: course.traits.find((t) => t.id === x.trait).name, value: mind.traits[x.trait].value }));
-  shareThing({
-    title: "Show somebody", path: `/play/as/${mind.kind.id}/#m=${packMind(course, mind)}`, what: `as-${mind.kind.id}`,
-    says: "The link says which kind you are and has the nine bars in it. No name, and nothing about what you typed or where you are.",
-    text: `I let an AI assistant run my life for ${mind.jobs} jobs. Turns out I'm ${mind.kind.name.replace(/^The/, "the")}. ${mind.kind.says} What would you be?`,
-    file: `i-am-${mind.kind.id}`, draw: (canvas, _, format) => bossCard(canvas, { kind: mind.kind, bars: top, who: progress.name || undefined }, format),
-    sizes: ["wide", "post", "square", "tall"], show: { line: mind.kind.name, type: { name: mind.kind.says } },
-  });
-}
+export const shareMind = (mind) => shareBoss(mind, `/play/as/${mind.kind.id}/#m=${packMind(course, mind)}`);
 
 const the = (k) => k.name.replace(/^The /, "");
 /** One bar with the ends named, and a second marker when there's somebody or something to compare with. */

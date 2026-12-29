@@ -8,7 +8,15 @@ import { qr } from "./qr.mjs";
 export const CW = 2200, CH = 1700;
 const SANS = '"Inter Tight","Helvetica Neue",Arial,sans-serif';
 const date = (d) => new Date(`${d}T12:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-export const addressOf = (cert, site) => (cert.checked ? `${site}/c/${cert.id}/` : `${site}/play/inspector/`);
+export const addressOf = (cert, site) => (cert.checked ? `${site}/verify/${cert.code ?? cert.id}/` : `${site}/play/inspector/`);
+
+/** The ribbon and the disc, small enough for a list. */
+export function seal(g, x, y, paper, k = 1, done) {
+  const disc = (col, r) => { for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r + r * 0.8 - j * j)); rect(g, col, x - w * k, y + j * k, (w * 2 + 1) * k, k); } };
+  for (const d of [-1, 1]) for (let i = 0; i < 16; i++) { const a = x + d * (6 + i * 0.3) * k - 5 * k; rect(g, C.ink, a, y + (13 + i) * k, 11 * k, k); if (i < 15) rect(g, i % 6 > 3 ? C.paper : paper.color, a + k, y + (13 + i) * k, 9 * k, k); }
+  disc(C.ink, 18); disc(paper.color, 17); disc(C.ink, 14); disc(done ? "#E9E2D2" : paper.id === "master" ? "#CFE3E6" : C.gold, 13);
+  g.save?.(); picture(g, { home: "star", work: "tag", lab: "gear", master: "key", graduate: "star" }[paper.id] ?? "star", x - 9 * k, y - 9 * k, 2 * k); g.restore?.();
+}
 
 /** Everything the certificate says, as words. `cert` is { kind, name, id, day, checked, right, of, average, jobs, version }. */
 export function saysOf(course, cert, site) {
@@ -58,17 +66,6 @@ export function certificate(canvas, course, cert, site = "https://overmydeadbot.
 }
 const write2 = (c, t, x, y) => { write(c, { size: 44, lines: [t] }, x, y); c.font = `44px ${PX}`; return c.measureText(t).width; };
 
-/** The same certificate, on a card for wherever it's going. */
-export function certificateCard(canvas, course, cert, format, site) {
-  const { w, h } = SIZES[format], big = document.createElement("canvas"), s = certificate(big, course, cert, site), c = canvas.getContext("2d");
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-  rect(c, C.ink, 0, 0, w, h);
-  const k = Math.min((w - 70) / CW, (h - 130) / CH), cw = CW * k, ch = CH * k, wide = format === "wide";
-  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
-  const y = wide ? 24 : (h - ch) / 2; c.drawImage(big, (w - cw) / 2, y, cw, ch);
-  if (!wide) { const top = format === "tall" ? 230 : 40, f = fit(c, s.done ? "I did every single job." : s.paper.id === "graduate" ? "I passed the inspector. Three times." : "I passed the inspector.", w - 128, y - top - 40, format === "tall" ? 130 : 96); write(c, f, 64, top, C.gold); }
-  const line = { size: wide ? 34 : 46, lines: ["A game about AI assistants. overmydeadbot.com/play"] }; c.font = `${line.size}px ${PX}`; write(c, line, (w - c.measureText(line.lines[0]).width) / 2, h - (wide ? 54 : format === "tall" ? 240 : 84), C.paper);
-}
 export function certificatePdf(course, cert, site = "https://overmydeadbot.com") {
   const canvas = document.createElement("canvas"), s = certificate(canvas, course, cert, site);
   return pdf({ jpeg: bytesOf(canvas.toDataURL("image/jpeg", 0.93)), width: CW, height: CH, title: `${s.title}, ${s.name}`, day: cert.day, link: { url: addressOf(cert, site), box: [640, 470, 100, 100] }, lines: [s.level, s.title, `This says that ${s.name} ${s.what}`, ...(s.skills.length ? [`What it was about: ${s.skills.join(". ")}.`] : []), ...s.facts.map(([k, v]) => `${k}: ${v}`), s.stamp, s.note, addressOf(cert, site), s.plain] });

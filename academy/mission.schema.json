@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://overmydeadbot.com/mission.schema.json",
- "title": "A mission for Can You Trust Your Agent?",
+ "title": "A mission for Can You Trust Your AI Agent?",
  "description": "Format 1. Pick a kind: grant, spend, redact, judge, watch, find, plan, crew or talk. academy/README.md explains each one, and academy/templates has one of each to copy.",
  "type": "object",
  "required": [

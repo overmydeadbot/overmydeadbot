@@ -43,6 +43,13 @@ export async function open(m, text) {
   }
 }
 
+/** The start of a game without anybody's choices in it: what's in the job, and nothing about how it went. */
+export const setupOf = (text) => { const n = decode(text); return n && encode(n.slice(0, 2)); };
+export function setup(m, text) {
+  const [seed = 0, echo = 0] = decode(text) ?? [], flags = Object.assign({}, ...(m.echoes ?? []).filter((_, i) => echo & (1 << i)).map((e) => e.if));
+  return { seed, flags, mission: resolve(m, { seed, flags }) };
+}
+
 /** Where two people did something different, in the order it came up. */
 export function compare(mine, theirs) {
   const other = new Map(theirs.events.map((e) => [e.id, e]));

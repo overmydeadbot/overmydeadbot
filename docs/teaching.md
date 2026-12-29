@@ -1,6 +1,6 @@
 # Teach with it
 
-[Can You Trust Your Agent?](https://overmydeadbot.com/play) is 31 short missions about living and working with an AI assistant. You decide what it may do alone and what waits for you, then watch what happens. You can use them in a class, a workshop or a team meeting. Nobody needs to know how to code.
+[Can You Trust Your AI Agent?](https://overmydeadbot.com/play) is 31 short missions about living and working with an AI assistant. You decide what it may do alone and what waits for you, then watch what happens. You can use them in a class, a workshop or a team meeting. Nobody needs to know how to code.
 
 With people who've never thought about any of this, start with Everyday Life. With a team at work, start with Larkfield. The Developer Lab is for people who build with agents, or are about to.
 

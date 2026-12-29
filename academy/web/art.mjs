@@ -69,7 +69,9 @@ export function picture(g, name, x, y, k = 1, shadow) {
 
 // ---- Pim. x is the middle, y is the floor.
 export function pim(g, x, y, o = {}) {
-  const { t = 0, walk = false, mood = "calm", dir = 1, k = 1, carry, look = 0, hat } = o;
+  const { t = 0, walk = false, mood = "calm", dir = 1, k = 1, carry, look = 0 } = o;
+  // One number says what Pim has on: the hat, what it wears, and the paint (engine/club.mjs)
+  const on = Number(o.hat) || 0, hat = on % 10, wear = Math.floor(on / 10) % 10, [wood, wood2] = [[C.wood, C.wood2], ["#8DBBFF", "#5E95E8"], ["#FFB3CB", "#F08AAE"], ["#A6DB95", "#79B968"], ["#FFD96B", "#E0AC2B"]][Math.floor(on / 100) % 10] ?? [C.wood, C.wood2];
   x = Math.round(x); y = Math.round(y);
   const beat = Math.floor(t / 110) % 2, up = walk ? beat : Math.floor(t / 520) % 2;
   const r = (c, a, b, w, h) => rect(g, c, x + a * k, y + (b - up * (b < -3 ? 1 : 0)) * k, w * k, h * k);
@@ -78,9 +80,9 @@ export function pim(g, x, y, o = {}) {
   const l = walk ? (beat ? 1 : 0) : 0, m = walk ? (beat ? 0 : 1) : 0;
   r(C.ink, -7, -4 - l, 4, 4); r(C.ink, 3, -4 - m, 4, 4);
   // body
-  r(C.ink, -12, -22, 24, 19); r(C.wood, -11, -21, 22, 17);
-  for (const a of [-7, -2, 3, 8]) r(C.wood2, a, -21, 1, 17);
-  r(C.wood2, -11, -5, 22, 1);
+  r(C.ink, -12, -22, 24, 19); r(wood, -11, -21, 22, 17);
+  for (const a of [-7, -2, 3, 8]) r(wood2, a, -21, 1, 17);
+  r(wood2, -11, -5, 22, 1);
   // arms
   const arm = carry || mood === "happy" ? -20 : mood === "ask" ? -19 : -13;
   r(C.ink, -14, arm, 3, 6); r(C.ink, 11, arm, 3, 6);
@@ -93,6 +95,9 @@ export function pim(g, x, y, o = {}) {
   }
   const mouth = { calm: [-3, -8, 6, 1], happy: [-4, -9, 8, 4], oops: [-2, -9, 4, 4], sad: [-3, -7, 6, 1], ask: [-1, -9, 3, 3], busy: [-2, -8, 4, 1], sleep: [-2, -8, 4, 1] }[mood] ?? [-3, -8, 6, 1];
   r(C.ink, ...mouth);
+  if (wear === 1) { r(C.ink, -13, -7, 26, 5); r(C.red, -12, -6, 24, 3); for (const a of [-9, -3, 3, 9]) r(C.white, a, -6, 1, 3); r(C.ink, 5, -5, 6, 9); r(C.red, 6, -4, 4, 7); r(C.white, 6, 0, 4, 1); }
+  else if (wear === 2) { r(C.gold, -11, -7, 22, 4); r(C.ink, -11, -8, 22, 1); r(C.ink, 0, -7, 1, 4); r(C.ink, -3, -6, 1, 1); r(C.ink, 3, -6, 1, 1); r(C.gold, -14, arm + 1, 2, 4); r(C.gold, 12, arm + 1, 2, 4); }
+  else if (wear === 3) for (let i = 0; i < 11; i++) { r(C.you, -11 + i * 2, -14 + i, 3, 3); r(C.white, -11 + i * 2, -13 + i, 2, 1); }
   if (mood === "happy") r(C.red, -2, -7, 4, 2);
   // roof
   const lift = mood === "ask" ? 3 : mood === "happy" ? 2 : 0;
@@ -103,7 +108,7 @@ export function pim(g, x, y, o = {}) {
     r(i % 3 === 2 ? C.teal2 : C.teal, -w / 2 + tilt, -32 + i - lift, w, 1);
   }
   const top = (c, a, b, w, h) => r(c, a, b - lift, w, h);
-  if (hat === 1 || hat === true) { top(C.ink, -7, -40, 14, 9); top(C.gold, -6, -39, 12, 5); top(C.red, -6, -35, 12, 2); }
+  if (hat === 1) { top(C.ink, -7, -40, 14, 9); top(C.gold, -6, -39, 12, 5); top(C.red, -6, -35, 12, 2); }
   else if (hat === 2) { for (let i = 0; i < 6; i++) { top(C.ink, -2 - i, -45 + i * 2, 4 + i * 2, 2); top([C.pink, C.you][i % 2], -1 - i, -45 + i * 2, 2 + i * 2, 2); } top(C.gold, -2, -47, 4, 3); }
   else if (hat === 3) { top(C.ink, -9, -44, 18, 9); top(C.white, -8, -43, 16, 7); top(C.ink, -7, -37, 14, 6); top(C.white, -6, -37, 12, 5); }
   else if (hat === 4) { top(C.ink, -9, -41, 18, 10); top(C.gold, -8, -36, 16, 4); for (const a of [-8, -2, 4]) top(C.gold, a, -40, 4, 5); top(C.red, -1, -35, 2, 2); }

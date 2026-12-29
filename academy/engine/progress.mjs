@@ -2,6 +2,7 @@
 // The website keeps it in the player's own browser. Nothing is sent anywhere.
 import { canHappen } from "./engine.mjs";
 import { KEYS, nothing } from "./ledger.mjs";
+import { allowed } from "./club.mjs";
 import { metricsOf, typeFor } from "./persona.mjs";
 import { varies } from "./seed.mjs";
 
@@ -9,9 +10,11 @@ export const VERSION = 1;
 // lively and slow move on by themselves. mine stops when it matters, step stops after everything
 export const PACES = ["lively", "slow", "mine", "step"];
 export const COUNTS = ["cards", "copies", "shares", "opened", "finished"];
-const LINK = /^[a-z0-9]{10}$/, CODE = /^[A-Za-z0-9_-]{2,400}$/, CERT = /^omdb-[a-z0-9]{16}$/, CERTKEY = /^[a-z0-9]{32}$/;
+/** A link's own number. Ten small letters in a long link, eight big ones in a short link. */
+export const LINK = /^([a-z0-9]{10}|[A-HJ-NP-Z2-9]{8})$/;
+const SHORT = /^[A-HJ-NP-Z2-9]{8}$/, CODE = /^[A-Za-z0-9_-]{2,400}$/, CERT = /^omdb-[a-z0-9]{16}$/, CERTKEY = /^[a-z0-9]{32}$/;
 const KINDS = ["perfect", "almost", "part", "harm", "both", "stuck"], LEANS = ["over", "under", "blind", "asked", "yes", "caught", "waved"];
-export const empty = () => ({ v: VERSION, missions: {}, badges: {}, sound: false, pace: "lively", still: false, big: false, name: "", hat: 0, night: 0, workshop: [], flags: {}, days: {}, dares: 0, n: 0, fresh: 0, minds: [], full: "", exams: {}, certs: {}, counting: "", knock: {}, sent: [], counts: Object.fromEntries(COUNTS.map((k) => [k, 0])) });
+export const empty = () => ({ v: VERSION, missions: {}, badges: {}, sound: false, pace: "lively", still: false, big: false, name: "", hat: 0, night: 0, workshop: [], flags: {}, days: {}, dares: 0, n: 0, fresh: 0, minds: [], full: "", exams: {}, certs: {}, counting: "", knock: {}, sent: [], boards: [], gave: [], counts: Object.fromEntries(COUNTS.map((k) => [k, 0])) });
 
 /** Saved data can be old, cut short or edited by hand. Keep what makes sense, drop the rest. */
 export function restore(text, missions) {
@@ -59,7 +62,9 @@ export function restore(text, missions) {
   out.still = raw.still === true;
   out.big = raw.big === true;
   out.name = typeof raw.name === "string" ? cleanName(raw.name) : "";
-  out.hat = n(raw.hat, 9) ?? 0;
+  // Your links' own count, if you asked for one: a random key, and what the server said last time
+  if (CERTKEY.test(raw.club?.key)) out.club = { key: raw.club.key, n: n(raw.club.n, 1e6) ?? 0, opened: raw.club.opened === true, ok: raw.club.ok === true };
+  out.hat = allowed(n(raw.hat, 999) ?? 0, out.club);
   out.night = n(raw.night, 9999) ?? 0;
   out.workshop = Array.isArray(raw.workshop) ? [...new Set(raw.workshop)].filter((x) => typeof x === "string" && /^[a-z-]{1,20}$/.test(x)).slice(0, 40) : [];
   for (const [k, v] of Object.entries(raw.flags ?? {})) if (v === true && missions.some((m) => canHappen(m).includes(`${k.slice(m.id.length + 1)}:harm`) && k.startsWith(`${m.id}/`))) out.flags[k] = true;
@@ -72,12 +77,16 @@ export function restore(text, missions) {
   // The inspector: your best go at each paper, and the certificates you picked up
   out.full = typeof raw.full === "string" ? cleanName(raw.full, 40) : "";
   for (const [id, e] of Object.entries(raw.exams ?? {})) if (/^[a-z]{1,12}$/.test(id) && n(e?.of, 40, 1) && n(e.right, e.of) !== undefined && day(e.day)) out.exams[id] = { right: e.right, of: e.of, day: e.day, tries: n(e.tries, 9999) || 1, passed: e.passed === true, v: String(e.v ?? "").slice(0, 12) };
-  for (const [id, c] of Object.entries(raw.certs ?? {})) if (/^[a-z]{1,12}(-done)?$/.test(id) && CERT.test(c?.id) && day(c.day)) out.certs[id] = { id: c.id, day: c.day, ...(c.checked === true ? { checked: true, ...(CERTKEY.test(c.key) ? { key: c.key } : {}), ...Object.fromEntries(["right", "of", "average"].filter((k) => Number.isFinite(c[k]) && c[k] >= 0 && c[k] <= 100).map((k) => [k, c[k]])), ...(/^\d{4}\.\d{1,3}$/.test(c.v) ? { v: c.v } : {}) } : {}) };
+  for (const [id, c] of Object.entries(raw.certs ?? {})) if (/^[a-z]{1,12}(-done)?$/.test(id) && CERT.test(c?.id) && day(c.day)) out.certs[id] = { id: c.id, day: c.day, ...(c.checked === true ? { checked: true, ...(CERTKEY.test(c.key) ? { key: c.key } : {}), ...(SHORT.test(c.code) ? { code: c.code } : {}), ...Object.fromEntries(["right", "of", "average"].filter((k) => Number.isFinite(c[k]) && c[k] >= 0 && c[k] <= 100).map((k) => [k, c[k]])), ...(/^\d{4}\.\d{1,3}$/.test(c.v) ? { v: c.v } : {}) } : {}) };
   // Whether you said we may count you, and when you last waved an offer away
   out.counting = ["yes", "no"].includes(raw.counting) ? raw.counting : "";
-  for (const k of ["account", "count"]) if (day(raw.knock?.[k])) out.knock[k] = raw.knock[k];
+  for (const k of ["account", "count", "club"]) if (day(raw.knock?.[k])) out.knock[k] = raw.knock[k];
   // The links you gave out: a random number each, what it was for, and the day. Nothing about you or whoever opens it
   out.sent = Array.isArray(raw.sent) ? raw.sent.filter((s) => s && LINK.test(s.r) && /^[a-z0-9-]{1,40}$/.test(s.what) && day(s.day)).slice(-60).map(({ r, what, day }) => ({ r, what, day })) : [];
+  // Boards you're on: its number, the job, the name you used there, and the key that lets you take it off again
+  out.boards = Array.isArray(raw.boards) ? raw.boards.filter((b) => b && SHORT.test(b.g) && missions.some((m) => m.id === b.m) && CERTKEY.test(b.key) && typeof b.nick === "string").slice(-12).map(({ g, m, key, nick, own }) => ({ g, m, key, nick: cleanName(nick), ...(own === true ? { own } : {}) })) : [];
+  // The results you sent somebody, so that when they send theirs back you see both
+  out.gave = Array.isArray(raw.gave) ? raw.gave.filter((c) => typeof c === "string" && /^[\w-]{2,400}$/.test(c)).slice(-20) : [];
   if (LINK.test(raw.from)) out.from = raw.from;
   for (const k of COUNTS) out.counts[k] = n(raw.counts?.[k], 1e6) ?? 0;
   return out;
@@ -138,6 +147,9 @@ export function merge(a, b) {
   p.workshop = [...new Set([...p.workshop, ...b.workshop])];
   const once = (xs, key) => [...new Map(xs.map((x) => [key(x), x])).values()];
   p.minds = once([...b.minds, ...p.minds], (x) => x.day + x.code).sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : x.jobs - y.jobs)).slice(-12);
+  p.gave = [...new Set([...(b.gave ?? []), ...p.gave])].slice(-20);
+  p.boards = once([...(b.boards ?? []), ...p.boards], (x) => x.g).slice(-12);
+  if (b.club && !p.club) p.club = { ...b.club };
   p.sent = once([...b.sent, ...p.sent], (x) => x.r).slice(-60);
   return p;
 }
@@ -219,6 +231,6 @@ export function daily(day, missions) {
 
 /** A score someone put in an older link: whole numbers from 0 to 100, or nothing. */
 export function dare(hash) {
-  const m = /^#beat=(\d{1,3})(?:&r=[a-z0-9]{10})?$/.exec(hash ?? "");
+  const m = /^#beat=(\d{1,3})(?:&r=[a-zA-Z0-9]{8,10})?$/.exec(hash ?? "");
   return m && Number(m[1]) <= 100 ? Number(m[1]) : undefined;
 }

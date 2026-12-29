@@ -4,10 +4,11 @@ import { cleanName } from "../engine/progress.mjs";
 import { offer } from "./account.mjs";
 import { ask, checked, graduate, keep as keepSafe, ON, Say, tell as tally } from "./api.mjs";
 import { box as crate, C, picture, rect, room } from "./art.mjs";
-import { certificate, certificateCard, certificatePdf, saysOf } from "./certificate.mjs";
+import { certificate, certificatePdf, saysOf } from "./certificate.mjs";
 import { course, missions } from "./missions.mjs";
 import { frame, home, link, progress, S, save, settingsButton, sheetOver, SITE, sound, soundButton, today, visit } from "./shell.mjs";
-import { shareThing } from "./share.mjs";
+import { certDeed } from "./deeds.mjs";
+import { share } from "./share.mjs";
 import { img } from "./stage.mjs";
 import { button, h } from "./ui.mjs";
 
@@ -142,7 +143,7 @@ async function sit(id, judge = here) {
     const was = progress.exams[id], better = !was || r.right > was.right || (r.passed && !was.passed);
     save({ ...progress, exams: { ...progress.exams, [id]: { ...(better ? { right: r.right, of: r.of, day: today(), v: run.version } : was), tries: (was?.tries ?? 0) + 1, passed: r.passed || was?.passed === true } } });
     if (!run.blind) tally("exam", `${id}|${r.passed ? "pass" : "fail"}`);
-    if (r.cert) save({ ...progress, certs: { ...progress.certs, [id]: { id: r.cert.id, key: r.cert.key, day: r.cert.day, average: r.cert.average, right: r.right, of: r.of, v: run.version, checked: true } } });
+    if (r.cert) save({ ...progress, certs: { ...progress.certs, [id]: { id: r.cert.id, code: r.cert.code, key: r.cert.key, day: r.cert.day, average: r.cert.average, right: r.right, of: r.of, v: run.version, checked: true } } });
     const got = pickUp();
     keepSafe();
     const head = h("h1", { tabindex: "-1" }, r.passed ? "Stamped." : r.right >= x.pass - 2 ? "So close." : "Not today.");
@@ -187,8 +188,7 @@ export function paper(kind) {
   paint();
 }
 function shareCert(kind) {
-  const c = certOf(course, missions, progress, kind), s = saysOf(course, c, SITE), x = s.paper;
-  shareThing({ title: "Show somebody your certificate", path: c.checked ? `/c/${c.id}/` : s.done ? `/play/${x.id}/` : "/play/inspector/", what: "certificate", file: `${kind}-certificate`, says: c.checked ? "They get the page that says it's real. Then they get to try." : "They get the game. Your certificate is in the picture.",
-    text: s.done ? `I did every job in ${course.worlds.find((w) => w.id === x.id).name}. The AI assistant is fine. It's a shed.` : x.id === "graduate" ? "I ran an AI assistant through thirty-one jobs, then sat in front of an inspector three times. It's a game. I have the paper to prove it." : `I passed the inspector: ${c.right} of ${c.of}. It's a game about how much you should let an AI assistant do.`,
-    show: { line: s.title, type: { name: s.level, says: s.what } }, draw: (canvas, r, format) => certificateCard(canvas, course, certOf(course, missions, progress, kind), format, SITE) });
+  const c = certOf(course, missions, progress, kind), { done, paper: x } = saysOf(course, c, SITE);
+  share({ a: certDeed(c), path: c.checked ? `/verify/${c.code ?? c.id}/` : done ? `/play/${x.id}/` : "/play/inspector/", what: "certificate", file: `${kind}-certificate`, says: c.checked ? "Your link goes to the page that says it's real. From there they can try it themselves." : "Your link starts the game. Your certificate is in the picture.",
+    extra: button("Save it for printing", "key", () => { const l = h("a", { href: URL.createObjectURL(certificatePdf(course, c, SITE)), download: `${kind}-certificate.pdf` }); l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 8000); tally("share_done", "print"); }, { "data-do": "print" }) });
 }

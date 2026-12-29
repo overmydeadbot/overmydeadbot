@@ -1,9 +1,10 @@
-// The logo: Pim, who didn't make it. Sixteen by sixteen, so it survives being a browser tab.
+// The game's little picture: Pim, sixteen by sixteen, so it survives being a browser tab.
 //   node media/logo/make.mjs      writes every size next to this file. No packages needed.
+// Over My Dead Bot itself has no logo. It's the name, in plain type. icon.svg is only for tabs and profile pictures, where a name won't fit.
 import { writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 const here = new URL(".", import.meta.url).pathname.replaceAll("%20", " ");
-const INK = { K: "#1C1626", T: "#23A094", t: "#157A72", W: "#E8B26B", w: "#C98B47" };
+const INK = { K: "#1C1626", T: "#23A094", t: "#157A72", W: "#E8B26B", w: "#C98B47", P: "#FFFFFF" };
 export const MARK = [
   ".......KK.......",
   "......KTTK......",
@@ -14,9 +15,9 @@ export const MARK = [
   ".KttttttttttttK.",
   ".KKKKKKKKKKKKKK.",
   "..KWWWWwwWWWWK..",
-  "..KWKWKwwKWKWK..",
-  "..KWWKWwwWKWWK..",
-  "..KWKWKwwKWKWK..",
+  "..KWPPPwwPPPWK..",
+  "..KWPPKwwPPKWK..",
+  "..KWPPKwwPPKWK..",
   "..KWWWWwwWWWWK..",
   "..KWWWKKKKWWWK..",
   "..KWWWWwwWWWWK..",
@@ -41,12 +42,12 @@ const tile = (size) => { const k = Math.floor((size * 0.7) / 16), o = Math.round
 
 if (process.argv[1]?.endsWith("make.mjs")) {
   const put = (f, x) => writeFileSync(here + f, x);
-  put("icon.svg", svg(16, 16, rects(), "Over My Dead Bot"));
+  put("pim.svg", svg(16, 16, rects(), "Pim"));
   const sizes = [16, 32, 48].map((s) => [s, small(s)]), dir = Buffer.alloc(6 + 16 * sizes.length);
   dir.writeUInt16LE(1, 2); dir.writeUInt16LE(sizes.length, 4);
   let at = dir.length;
   sizes.forEach(([s, b], i) => { const o = 6 + i * 16; dir[o] = dir[o + 1] = s; dir.writeUInt16LE(1, o + 4); dir.writeUInt16LE(32, o + 6); dir.writeUInt32LE(b.length, o + 8); dir.writeUInt32LE(at, o + 12); at += b.length; });
-  put("favicon.ico", Buffer.concat([dir, ...sizes.map(([, b]) => b)]));
-  put("apple-touch-icon.png", tile(180));
-  put("avatar-512.png", tile(512));
+  put("pim.ico", Buffer.concat([dir, ...sizes.map(([, b]) => b)]));
+  put("pim-180.png", tile(180));
+  put("pim-512.png", tile(512));
 }

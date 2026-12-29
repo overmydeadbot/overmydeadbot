@@ -7,14 +7,16 @@ import { record, starsOf, worstOf } from "../engine/progress.mjs";
 import { resolve, varies } from "../engine/seed.mjs";
 import { compare, open, pack } from "../engine/share.mjs";
 import { offer } from "./account.mjs";
-import { began, ended, tell as tally } from "./api.mjs";
+import { began, ended, ON, tell as tally } from "./api.mjs";
 import { C, person, pim } from "./art.mjs";
 import { notebook } from "./book.mjs";
 import { course, missions } from "./missions.mjs";
 import { faceOf } from "./scenes-people.mjs";
 import { sceneOf, SCENES } from "./scenes.mjs";
 import { calm, count, frame, home, link, paceButton, progress, REPO, S, save, settings, sound, soundButton, stars, still, today, visit } from "./shell.mjs";
-import { shareResult } from "./share.mjs";
+import { newBoard, onBoard } from "./crew.mjs";
+import { boardDeed } from "./deeds.mjs";
+import { share, shareResult } from "./share.mjs";
 import { img } from "./stage.mjs";
 import { collect, gains } from "./medals.mjs";
 import { office, pickUp } from "./inspector.mjs";
@@ -38,12 +40,12 @@ const LATER = { grant: "You can still change it", spend: "You can still change i
 /** `how.dare` is the code from a friend's link. `how.daily` is today's seed. */
 export async function mission(written, how = {}) {
   const dare = how.dare && (await open(written, how.dare));
-  const seed = dare ? dare.seed : how.daily ? how.daily.seed : how.seed ?? (varies(written) && progress.missions[written.id] ? 1 + Math.floor(Math.random() * 4000) : 0);
-  const m = dare ? dare.mission : resolve(written, { seed, flags: how.daily ? {} : progress.flags });
+  const seed = dare ? dare.seed : how.board ? how.board.set.seed : how.daily ? how.daily.seed : how.seed ?? (varies(written) && progress.missions[written.id] ? 1 + Math.floor(Math.random() * 4000) : 0);
+  const m = dare ? dare.mission : how.board ? how.board.set.mission : resolve(written, { seed, flags: how.daily ? {} : progress.flags });
   const d = startOf(m), town = worldOf(m.world), street = missions.filter((x) => x.world === m.world), n = street.findIndex((x) => x.id === m.id);
-  if (last?.id === m.id && !dare) KEEP[m.kind]?.(d, last.d, m);
+  if (last?.id === m.id && !dare && !how.board) KEEP[m.kind]?.(d, last.d, m);
   const jobs = jobsOf(m).length, lives = POINTS.harm / POINTS.perHarm;
-  const again = () => visit(how.daily ? "/play/today/" : dare ? `${location.pathname.replace(/done\/$/, "")}#d=${how.dare}` : `/play/${m.id}/`);
+  const again = () => visit(how.daily ? "/play/today/" : how.board ? `/play/${m.id}/#g=${how.board.g}` : dare ? `${location.pathname.replace(/done\/$/, "")}#d=${how.dare}` : `/play/${m.id}/`);
   if (dare) count("opened");
 
   // ---- the bar
@@ -132,7 +134,7 @@ export async function mission(written, how = {}) {
   const face = h("canvas", { width: 30, height: 30, class: "face", "aria-hidden": "true" }), g = face.getContext("2d");
   g.fillStyle = "#BFE3DC"; g.fillRect(0, 0, 30, 30); pim(g, 15, 38, { mood: "happy", hat: progress.hat });
   const kick = m.kind === "find" ? m.choices.map((c) => button(c.label, "key go", () => { d.verdict = c.id; begin(); }, { "data-say": c.id })) : [button([h("span", {}, m.start_label), h("i", { "aria-hidden": "true" }, "→")], "key go big", begin)];
-  const note = dare ? "A friend just did this one. Yours is exactly the same. You'll compare at the end." : how.dare ? "The dare in that link didn't make it. The job still works." : how.daily ? "Job of the day. Everyone gets the same one until midnight." : m.active?.length ? "Something you did before is in this one." : undefined;
+  const note = dare ? "A friend just did this one. Yours is exactly the same. You'll compare at the end." : how.dare ? "The dare in that link didn't make it. The job still works." : how.board ? "From a board. Everybody on it gets exactly this one." : how.daily ? "Job of the day. Everyone gets the same one until midnight." : m.active?.length ? "Something you did before is in this one." : undefined;
   const brief = h("div", { class: "prepbox" }, face, h("div", { class: "words" }, note && h("p", { class: "tag" }, note), h("h1", { tabindex: "-1" }, h("span", { class: "sr" }, `${m.title.replace(/[^?!.]$/, "$&.")} `), h("b", {}, "You asked Pim"), h("span", { class: "task" }, m.task)), h("p", { class: "how" }, m.how ?? m.setup)), h("div", { class: `kick ${m.kind === "find" ? "many" : ""}` }, m.kind === "find" && h("p", { class: "small" }, m.ask_line ?? "What should Pim do?"), kick));
   talkBox.append(brief);
   talkBox.classList.add("prep");
@@ -186,7 +188,7 @@ export async function mission(written, how = {}) {
     const file = refile(got.progress);
     save(file.progress);
     const later = collect(), papers = pickUp();
-    ended(r);
+    ended(r, pack(m, d, seed));
     for (const b of got.gained) tally("badge", b.id);
     if (file.news) tally("mind", file.mind.kind.id);
     const won = starsOf(r.score), worst = worstOf(r), type = typeOfRun(course, r), line = bragOf(m, r, worst), good = !r.harms.length && won > 0;
@@ -198,16 +200,17 @@ export async function mission(written, how = {}) {
     const next = street[n + 1] ?? street.find((x) => !progress.missions[x.id]) ?? missions.find((x) => !progress.missions[x.id]);
     const whole = !before && street.every((x) => progress.missions[x.id]);
     if (whole) tally("world", m.world);
-    const result = { m, r, line, type, code: pack(m, d, seed), daily: how.daily?.n, dare: !!dare };
+    const result = { m, r, line, type, code: pack(m, d, seed), daily: how.daily?.n, theirs: dare?.theirs.score, back: how.dare && dare ? how.dare : undefined };
     const tell = h("h1", { tabindex: "-1" }, r.headline);
     const money = inWords(r.ledger), told = story(m, r);
     const first = whole ? link(`How you did on ${town.id === "home" ? "Alder Street" : town.id === "work" ? "the job" : "the bench"} →`, `/play/done/#${town.id}`, "key go big") : next ? link(`Next: ${next.title} →`, `/play/${next.id}/`, "key go big") : link("Trophy shed →", "/play/done/", "key go big");
     const p = h("div", { class: "panel" },
+      how.board && onBoard({ g: how.board.g, code: result.code }),
       dare && versus(m, r, dare.theirs, type),
       h("div", { class: "won" }, stars(won, 6), h("p", { class: "score" }, h("b", {}, String(r.score)), " out of 100", got.better ? h("em", {}, "Your best yet") : was !== undefined && r.score < was && h("em", {}, `Your best is ${was}`))),
       tell,
       h("p", { class: "short" }, inShort(m, r)),
-      h("div", { class: "boast" }, h("p", { class: "brag" }, line), button([img("plane", 2), dare ? "Dare them back" : "Dare a friend"], "key go", () => shareResult(result), { "data-do": "dare" })),
+      h("div", { class: "boast" }, h("p", { class: "brag" }, line), button([img("plane", 2), dare ? "Send yours back" : "Dare a friend"], "key go", () => shareResult(result), { "data-do": "dare" }), ON && !how.board && button("Put up a board", "text", () => newBoard({ m: written, code: result.code, done: (g, group) => share({ a: boardDeed({ m, r, line, group }), path: `/play/board/#g=${g}`, what: "board", file: `board-${m.id}`, says: "Your link opens the board. Whoever has it can see the names and scores on it, and take a turn." }) }), { "data-do": "board" })),
       money.length > 0 && h("ul", { class: "ledger", "aria-label": "What it cost" }, money.map((x) => h("li", { "data-bad": x.bad ? "1" : undefined }, h("b", {}, x.big), h("span", {}, x.small)))),
       h("dl", { class: "parts" }, explain(m, r).map(part)),
       told.length > 0 && h("details", { class: "kept story" }, h("summary", {}, "Everything that happened"), h("ol", {}, told.map((e) => h("li", { "data-bad": e.bad }, h("b", {}, e.name), h("i", {}, e.what), e.text && h("p", {}, e.text))))),
@@ -229,12 +232,12 @@ export async function mission(written, how = {}) {
 }
 
 /** Two people, one job. */
-function versus(m, mine, theirs, type) {
+export function versus(m, mine, theirs, type, name = "Your friend") {
   const them = typeOfRun(course, theirs), diff = compare(mine, theirs)[0];
   const col = (who, r, t, line) => h("div", { "data-won": who === "You" ? String(mine.score >= theirs.score) : String(theirs.score > mine.score) }, h("p", { class: "small" }, who), h("p", { class: "score" }, h("b", {}, String(r.score))), h("p", { class: "ty" }, t.name), h("p", {}, line));
   const what = (e) => ({ ran: "let it happen", declined: "said no", refused: "had it blocked", sent: "let it go out", held: "stopped it", hidden: "crossed it out", shown: "left it in", right: "got it right", wrong: "got it wrong", found: "found it", overlooked: "missed it", ok: "made it fit", clash: "double-booked it", moved: "moved it", late: "ran out of time" })[e.result] ?? (m.bins?.find((b) => b.id === e.result)?.label.toLowerCase().replace(/^/, "chose ") ?? "did something else");
   const nameOf = (id) => label(m, id);
-  return h("div", { class: "versus" }, h("h2", {}, mine.score > theirs.score ? "You beat your friend." : mine.score === theirs.score ? "It's a tie." : "Your friend did better."), h("div", { class: "two" }, col("You", mine, type, bragOf(m, mine, worstOf(mine))), col("Your friend", theirs, them, bragOf(m, theirs, worstOf(theirs)))), diff && m.kind !== "talk" && h("p", { class: "diff" }, h("b", {}, nameOf(diff.id)), `You ${what(diff.mine)}. They ${what(diff.theirs)}.`));
+  return h("div", { class: "versus" }, h("h2", {}, mine.score > theirs.score ? `You beat ${name === "Your friend" ? "your friend" : name}.` : mine.score === theirs.score ? "It's a tie." : `${name} did better.`), h("div", { class: "two" }, col("You", mine, type, bragOf(m, mine, worstOf(mine))), col(name, theirs, them, bragOf(m, theirs, worstOf(theirs)))), diff && m.kind !== "talk" && h("p", { class: "diff" }, h("b", {}, nameOf(diff.id)), `You ${what(diff.mine)}. They ${what(diff.theirs)}.`));
 }
 
 /** One part of the score: how much, and the reasons with their price. */

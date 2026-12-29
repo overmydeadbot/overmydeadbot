@@ -43,7 +43,7 @@ ${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" conte
 <meta property="og:image:alt" content="${esc(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1C1626">
-<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${app || school ? `<link rel="icon" href="/play/pim.ico" sizes="32x32"><link rel="icon" href="/play/pim.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/play/pim-180.png">` : `<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">`}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Jersey+20&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/play/web/${app || school ? "game" : "site"}.css">${counts ? '\n<script src="/cf.js" defer></script>' : ""}${app ? '\n<link rel="modulepreload" href="/play/web/missions.mjs"><link rel="modulepreload" href="/play/engine/engine.mjs">\n<script type="module" src="/play/web/app.mjs"></script>' : school ? '\n<script type="module" src="/play/web/academy.mjs"></script>' : ""}
@@ -58,7 +58,7 @@ ${app ? `<div id="app">${body}</div>` : body}
   const words = (h1, text, more = "") => `<main class="wait"><h1>${esc(h1)}</h1><p>${esc(text)}</p>${more}<noscript><p>The game runs in your browser, so it needs JavaScript. <a href="${REPO}">The code is on GitHub</a>, and <code>npx -y overmydeadbot test demo</code> runs in a terminal.</p></noscript></main>`;
   const about = `${missions.length} short jobs with an AI assistant that does what it's told, by anyone. Your shopping, your photos, your work. How much would you let it do? No account.`;
   const pic = (name) => `/play/og/${existsSync(join(here, "og", `${name}.png`)) ? name : "play"}.png`;
-  page({ path: "play/", title: `${course.title} | Over My Dead Bot`, about, app: true, alt: "Can You Trust Your Agent? A game about running an AI assistant", body: words(course.title, course.intro) });
+  page({ path: "play/", title: `${course.title} | Over My Dead Bot`, about, app: true, alt: "Can You Trust Your AI Agent? A game about running an AI assistant", body: words(course.title, course.intro) });
   for (const w of course.worlds) page({ path: `play/${w.id}/`, image: pic(w.id), alt: `${w.name}. ${w.says}`, title: `${w.name} | ${course.title}`, about: w.says, app: true, body: words(w.name, w.says) });
   let dares = 0;
   for (const m of missions) {
@@ -72,12 +72,14 @@ ${app ? `<div id="app">${body}</div>` : body}
   }
   for (const to of ["play/today/", "play/today/done/"]) page({ path: "play/today/", to, image: pic("today"), title: `Job of the day | ${course.title}`, about: "One job with an AI assistant, the same for everybody, until midnight.", app: true, body: words("Job of the day", "Everybody gets the same one.") });
   page({ path: "play/night/", image: "/play/og/night.png", title: `Night shift | ${course.title}`, about: "An AI assistant asks for things, faster and faster. Three mistakes and it's over. How long can you last?", app: true, body: words("Night shift", "Pim asks. You answer. It gets faster.") });
+  if (api) page({ path: "play/board/", hide: true, title: "You're invited to the board", about: "One job with an AI assistant, the same for everybody on the board. Take your turn, then see who kept it out of trouble. No account.", alt: "A board in Can You Trust Your AI Agent?", app: true, body: words("The board", "Everybody gets exactly the same job.") });
   page({ path: "play/workshop/", image: "/play/og/workshop.png", title: `${workshop.title} | ${course.title}`, about: workshop.about, app: true, body: words(workshop.title, workshop.about) });
   page({ path: "play/you/", image: pic("you"), title: `Pim's file on you | ${course.title}`, about: "Eight kinds of boss. Which one are you, going by what you really did?", app: true, body: words("Pim's file on you", "It's worked out in your browser, from what you did.") });
   for (const k of course.minds) page({ path: `play/as/${k.id}/`, hide: true, image: existsSync(join(here, "og", "as", `${k.id}.png`)) ? `/play/og/as/${k.id}.png` : pic("play"), title: `Turns out I'm ${k.name.replace(/^The/, "the")}`, about: `${k.says} What would you be? Do three jobs with an AI assistant and find out.`, alt: `${k.name}. ${k.says}`, app: true, body: words(k.name, k.says) });
   page({ path: "play/inspector/", image: pic("inspector"), title: `The inspector | ${course.title}`, about: "Twelve situations you haven't seen, and somebody with a clipboard. Pass, and there's a certificate in it.", app: true, body: words("The inspector", "Finish the jobs in one place, then come and answer for them.") });
   page({ path: "play/done/", title: `Your result | ${course.title}`, about, app: true, body: words("Your result", "Your scores stay in this browser.") });
   for (const f of ["icon.svg", "favicon.ico", "apple-touch-icon.png"]) copyFileSync(join(root, "media", "logo", f), join(out, f));
+  for (const f of ["pim.svg", "pim.ico", "pim-180.png"]) copyFileSync(join(root, "media", "logo", f), join(out, "play", f));
   // Every script the game uses. The page builder itself stays home.
   const files = (dir) => readdirSync(join(here, "..", dir), { recursive: true }).filter((f) => f.endsWith(".mjs") && f !== "build.mjs").map((f) => `${dir}/${f}`);
   for (const f of [...files("engine"), ...files("web"), "web/game.css", "web/site.css"]) mkdirSync(join(out, "play", f, ".."), { recursive: true }), copyFileSync(join(here, "..", f), join(out, "play", f));
@@ -85,7 +87,7 @@ ${app ? `<div id="app">${body}</div>` : body}
   put("play/web/missions.mjs", `export const course = ${JSON.stringify(course)};\nexport const missions = ${JSON.stringify(missions)};\nexport const workshop = ${JSON.stringify(workshop)};\n`);
   put("play/web/exams.mjs", `export const exams = ${JSON.stringify(json(join(here, "..", "exams.json")))};\n`);
   for (const f of existsSync(join(here, "og")) ? readdirSync(join(here, "og"), { recursive: true }).filter((f) => f.endsWith(".png")) : []) mkdirSync(join(out, "play/og", f, ".."), { recursive: true }), copyFileSync(join(here, "og", f), join(out, "play/og", f));
-  for (const t of [...course.types, ...course.minds]) put(`play/badges/${t.id}.svg`, badge("can you trust your agent?", t.name.toLowerCase()));
+  for (const t of [...course.types, ...course.minds]) put(`play/badges/${t.id}.svg`, badge("can you trust your AI agent?", t.name.toLowerCase()));
 
   const bar = (at) => `<header class="bar site"><a class="home" href="/">over my dead bot</a><nav aria-label="Site">${[["Play", "/play/"], ["Academy", "/academy/"], ["Integrations", "/integrations/"], ["GitHub", REPO]].map(([n, h]) => `<a href="${h}"${h === at ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav></header>`;
   const foot = `<footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="${REPO}/blob/main/CONTRIBUTING.md">Contribute</a><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>`;

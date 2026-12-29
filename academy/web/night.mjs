@@ -7,7 +7,8 @@ import { course, missions } from "./missions.mjs";
 import { calm, frame, home, link, paceButton, progress, S, save, sound, soundButton, still, visit } from "./shell.mjs";
 import { collect, gains } from "./medals.mjs";
 import { img } from "./stage.mjs";
-import { shareThing } from "./share.mjs";
+import { nightDeed } from "./deeds.mjs";
+import { share } from "./share.mjs";
 import { button, h } from "./ui.mjs";
 
 export function night() {
@@ -80,7 +81,7 @@ export function night() {
     sound(streak > was ? "win" : "lose");
     talk.pim("Is it morning? I'll make coffee. Can I make coffee?", "happy");
     const head = h("h1", { tabindex: "-1" }, `${streak} right`);
-    over(h("div", { class: "panel" }, h("p", { class: "small" }, streak > was && was ? `Your best yet. It was ${was}.` : streak > was ? "Your first shift" : `Your best is ${was}`), head, beat && h("p", { class: "dare" }, streak > beat ? `You beat them. They got ${beat}.` : streak === beat ? `A tie. They got ${beat} too.` : `They got ${beat}. You could go again.`), h("p", { class: "how" }, streak >= 25 ? "Nobody got past you. The raccoon asked for your name." : streak >= 12 ? "You read them. Most people stop reading around here." : "That's how it happens. Not one big mistake, just one question too many."), ...won, h("div", { class: "row" }, button("Again", "key go big", () => visit("/play/night/")), button([img("plane", 2), "Dare someone"], "key", () => shareThing({ title: "Dare someone", path: `/play/night/#beat=${Math.min(100, streak)}`, what: "night", says: "They get the night shift too, and your number to beat. It's shuffled every time.", text: `I got ${streak} right on the night shift with Pim, an AI assistant who does what it's told, by anyone. Beat that:`, file: `night-shift-${streak}`, show: { title: "Night shift", line: streak >= 12 ? "My AI asked for things all night. I read every one." : "My AI asked for things all night. I read most of them.", facts: [{ big: String(streak), small: "right answers" }], plain: `${streak} right. Beat that`, good: streak >= 12, picture: "moon" } }), { "data-do": "dare" }), link("Map", "/play/", "key"))), "end");
+    over(h("div", { class: "panel" }, h("p", { class: "small" }, streak > was && was ? `Your best yet. It was ${was}.` : streak > was ? "Your first shift" : `Your best is ${was}`), head, beat && h("p", { class: "dare" }, streak > beat ? `You beat them. They got ${beat}.` : streak === beat ? `A tie. They got ${beat} too.` : `They got ${beat}. You could go again.`), h("p", { class: "how" }, streak >= 25 ? "Nobody got past you. The raccoon asked for your name." : streak >= 12 ? "You read them. Most people stop reading around here." : "That's how it happens. Not one big mistake, just one question too many."), ...won, h("div", { class: "row" }, button("Again", "key go big", () => visit("/play/night/")), button([img("plane", 2), "Dare someone"], "key", () => share({ a: nightDeed(streak), path: `/play/night/#beat=${Math.min(100, streak)}`, what: "night", file: `night-shift-${streak}`, says: "Your link opens the game with your number on a card, and a button to try and beat it. It's shuffled every time." }), { "data-do": "dare" }), link("Map", "/play/", "key"))), "end");
     head.focus({ preventScroll: true });
   }
 }

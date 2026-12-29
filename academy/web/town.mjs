@@ -109,7 +109,10 @@ export function crossroads() {
   else if (next) talk.pim(`Next: ${next.title.replace(/[^?!.]$/, "$&.")} I'll go first!`, "happy");
   else talk.pim(`${starsIn(missions)} of ${missions.length * 3} stars. Everybody's still here, too.`, "happy");
   news().then((t) => t && S === mine && talk.pim(t, "happy")).catch(() => {});
-  talk.on.replaceWith(link([all ? (next ? "Next job" : "Job of the day") : "Play", h("i", { "aria-hidden": "true" }, "→")], next ? `/play/${next.id}/` : "/play/today/", "key go big"));
+  let on = talk.on;
+  const main = (label, path) => { const a = link([label, h("i", { "aria-hidden": "true" }, "→")], path, "key go big"); on.replaceWith(a); on = a; };
+  main(all ? (next ? "Next job" : "Job of the day") : "Play", next ? `/play/${next.id}/` : "/play/today/");
+  return { talk, main };
 }
 
 // ---- one town

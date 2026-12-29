@@ -17,7 +17,23 @@ To know if people come back, a browser has to remember that it was here before. 
 
 ## Links you send
 
-Each link has a random number in it. The server keeps what the link was for and how many times it was opened, started and finished. It doesn't know who sent it or who opened it. Anybody holding the link can ask how it did, which is how Pim can tell you. Links are deleted after 13 months.
+Each link has a random number in it. The server keeps what the link was for, which app you picked and which look the picture had, and how many times it was opened, started, finished, and came back to the next day. It doesn't know who sent it or who opened it. Anybody holding the link can ask how it did, which is how Pim can tell you. Links are deleted after 13 months.
+
+A short link, like `/c/7X92ABCD`, stands for a longer one. The long one has the choices you made in that job, so your friend gets the same job and sees your score. It doesn't have your name. If you said no to counting, or the copy has no server, you get the long link and nothing is stored.
+
+## People who played because of you
+
+This is off until you say yes. Then:
+
+- Your browser makes a long random key and keeps it. The server keeps a scrambled form of the key, and two numbers: how many different people finished a job from your links, and whether anybody opened one.
+- To tell different people apart, the server keeps a scrambled form of the internet address a finished job came from, mixed with your key so it can't be matched with anybody else's list. It's deleted after 90 days.
+- A job only counts with a ticket the server gave out when it started. Tickets are used once, and leftovers are deleted the day after.
+- You never see who it was. Neither do we.
+- Leaving deletes all of it.
+
+## Boards
+
+A board has the nickname each person typed, their score, and the choices they made if they ticked that the others may see them. Anybody with the link can read it. You can take yourself off, whoever started it can take anybody off or take the whole thing down, and it deletes itself after 30 days.
 
 ## An account
 

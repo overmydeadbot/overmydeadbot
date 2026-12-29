@@ -42,7 +42,7 @@ export function card(canvas, r, format = "wide", t) {
   // the words
   const pad = wide ? 40 : 64, inner = wide ? 760 : w - pad * 2;
   let y = tall ? 150 : wide ? 34 : 44;
-  const head = { size: wide ? 34 : 44, lines: [r.tag ?? "Can You Trust Your Agent?"] };
+  const head = { size: wide ? 34 : 44, lines: [r.tag ?? "Can You Trust Your AI Agent?"] };
   c.font = `${head.size}px ${PX}`;
   const hw = c.measureText(head.lines[0]).width + 28;
   c.fillStyle = C.ink; c.fillRect(pad - 6, y - 4, hw, head.size + 12);
@@ -88,20 +88,21 @@ export function card(canvas, r, format = "wide", t) {
 /** The kind of boss, as a sentence. Most of them start with The. These three don't. */
 const SAID = { "open-house": ["You run an open house", "runs an open house"], steady: ["You have steady hands", "has steady hands"], "first-week": ["It's your first week on the job", "is in the first week on the job"] };
 export const bossLine = (type, who) => { const [you, they] = SAID[type.id] ?? [`You're ${type.name.replace(/^The/, "the")}`, `is ${type.name.replace(/^The/, "the")}`]; return who ? `${who} ${they}` : you; };
-export const cardFile = (canvas) => new Promise((r) => canvas.toBlob(r, "image/png"));
+export const cardFile = (canvas, type = "image/png") => new Promise((r) => canvas.toBlob(r, type, 0.92));
 
 /** The same card, moving for a few seconds. Only where the browser can record a canvas. */
 export const canMove = () => typeof MediaRecorder !== "undefined" && !!HTMLCanvasElement.prototype.captureStream;
-export async function moving(r, format, ms = 4200) {
+export async function moving(draw, ms = 4200) {
   const canvas = document.createElement("canvas");
-  card(canvas, r, format, 0);
-  const type = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find((x) => MediaRecorder.isTypeSupported(x));
+  draw(canvas, 0);
+  // MP4 first: it's what phones and most sites take. Some browsers only make WebM
+  const type = ["video/mp4;codecs=avc1.42E01F", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((x) => MediaRecorder.isTypeSupported(x));
   const rec = new MediaRecorder(canvas.captureStream(24), { mimeType: type, videoBitsPerSecond: 5e6 }), bits = [];
   rec.ondataavailable = (e) => e.data.size && bits.push(e.data);
   const end = new Promise((ok) => (rec.onstop = ok));
   rec.start();
   const from = performance.now();
-  await new Promise((ok) => { const step = () => { const t = performance.now() - from; card(canvas, r, format, t); t < ms ? setTimeout(step, 40) : ok(); }; step(); });
+  await new Promise((ok) => { const step = () => { const t = performance.now() - from; draw(canvas, t); t < ms ? setTimeout(step, 40) : ok(); }; step(); });
   rec.stop();
   await end;
   return new Blob(bits, { type: type.split(";")[0] });

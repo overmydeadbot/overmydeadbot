@@ -1,4 +1,4 @@
-# Can You Trust Your Agent?
+# Can You Trust Your AI Agent?
 
 A game about living with an AI assistant called Pim. Pim is helpful, very keen, and does what it's told, by anyone. You decide how far to trust it, and then you find out. It's at [overmydeadbot.com/play](https://overmydeadbot.com/play/).
 
