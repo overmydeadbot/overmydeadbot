@@ -17,7 +17,7 @@ export const STYLES = [
 ];
 const SANS = '"Inter Tight","Helvetica Neue",Arial,sans-serif', MONO = '"IBM Plex Mono",Menlo,monospace', ADDRESS = "overmydeadbot.com/play";
 /** Where it's safe to put things. Stories and short videos cover the top, the bottom and the right side with their own buttons. */
-export const SAFE = { tall: { x: 120, y: 270, w: 840, h: 978 }, post: { x: 72, y: 72, w: 936, h: 1206 }, square: { x: 72, y: 72, w: 936, h: 936 }, wide: { x: 56, y: 50, w: 1088, h: 530 } };
+export const SAFE = { tall: { x: 120, y: 270, w: 840, h: 954 }, post: { x: 72, y: 72, w: 936, h: 1206 }, square: { x: 72, y: 72, w: 936, h: 936 }, wide: { x: 56, y: 50, w: 1088, h: 530 } };
 const make = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
 const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return r * 0.299 + g * 0.587 + b * 0.114 > 140; };
 const on = (hex) => (light(hex) ? C.ink : C.paper);
