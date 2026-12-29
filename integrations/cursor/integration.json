@@ -1,0 +1,30 @@
+{
+  "id": "cursor",
+  "name": "Cursor",
+  "kind": "app",
+  "summary": "It asks you before it uses the MCP tools you choose.",
+  "method": "guard goes in front of each server in ~/.cursor/mcp.json",
+  "guard": {
+    "status": "verified-fixtures",
+    "note": "The settings file, in and out again, with a stand-in for the app. I didn't open Cursor."
+  },
+  "test": {
+    "status": "unsupported",
+    "note": "There's no adapter that runs the app yet."
+  },
+  "command": "npx -y overmydeadbot@0.12.0 guard --app cursor",
+  "versions": {
+    "overmydeadbot": "0.12.0"
+  },
+  "ran_on": "macOS 27.2, Node 26.8. The app wasn't opened",
+  "verified": "2026-12-29",
+  "native": "Its docs say it asks before MCP tools by default. If its own prompt is all you need, use that. https://cursor.com/docs/context/mcp",
+  "limits": [
+    "Never tested by hand in Cursor.",
+    "It only covers MCP tools, not Cursor's own terminal and file edits."
+  ],
+  "check": "node integrations/settings.mjs cursor",
+  "needs": [
+    "Node 18+"
+  ]
+}

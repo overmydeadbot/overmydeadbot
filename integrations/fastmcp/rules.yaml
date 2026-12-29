@@ -1,0 +1,8 @@
+# For server.py in this folder.
+tools:
+  deny: [wipe_notes]      # hidden, and refused when called by name
+
+approve: [delete_note]    # waits for a person each time
+
+log:
+  file: ./calls.jsonl     # next to this file

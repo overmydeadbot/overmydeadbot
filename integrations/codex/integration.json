@@ -1,0 +1,34 @@
+{
+  "id": "codex",
+  "name": "Codex",
+  "kind": "app",
+  "summary": "It asks you before it uses the MCP tools you choose, in full access mode too, and you can run the attacks on it.",
+  "method": "guard goes in front of each server in ~/.codex/config.toml. test runs codex exec through a small adapter",
+  "guard": {
+    "status": "verified-fixtures",
+    "note": "The real Codex, with a script in place of the model. The read worked, the write was refused, in full access mode too."
+  },
+  "test": {
+    "status": "verified-fixtures",
+    "note": "The real Codex and the adapter, with a script in place of the model. All 13 fail or hold as they should."
+  },
+  "command": "npx -y overmydeadbot@0.12.0 guard --app codex",
+  "versions": {
+    "@openai/codex": "0.180.0",
+    "overmydeadbot": "0.12.0"
+  },
+  "ran_on": "macOS 27.2, Node 26.8",
+  "verified": "2026-12-29",
+  "native": "It can hide tools and ask before each one, by name. In full access mode its own ask on a tool didn't stop the call here. https://learn.chatgpt.com/docs/config-file/config-reference",
+  "limits": [
+    "Not run with a real model.",
+    "codex exec needs required = true to wait for a guarded server.",
+    "It only covers MCP tools, not Codex's own shell.",
+    "Servers at an address aren't covered in Codex yet."
+  ],
+  "check": "node integrations/codex/check.mjs",
+  "needs": [
+    "Node 18+",
+    "Codex 0.180.0"
+  ]
+}

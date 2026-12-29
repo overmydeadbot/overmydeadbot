@@ -1,0 +1,11 @@
+# Exa: keep web search, turn off web fetch.
+# Server: npx -y exa-mcp-server@3.7.0   (EXA_API_KEY comes from your environment)
+#
+# An allow list, so a tool Exa adds later stays off until you add it here. 3.7.0 has a third
+# tool, agent_run, and this leaves that out too.
+
+tools:
+  allow: [web_search_exa]
+
+log:
+  file: ./exa-calls.jsonl

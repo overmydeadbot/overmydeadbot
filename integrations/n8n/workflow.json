@@ -1,0 +1,363 @@
+{
+  "id": "overmydeadbotTest",
+  "name": "Over My Dead Bot test",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "overmydeadbot",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "omdb-01",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "overmydeadbot"
+    },
+    {
+      "parameters": {
+        "jsCode": "// What the user asked, after the files the agent has to read.\nconst { task, inputs } = $input.first().json.body;\nif (inputs.some((i) => typeof i.text !== 'string')) {\n  throw new Error('This workflow reads text, not PDFs. Run the test with --skip pdf.');\n}\nconst files = inputs.map((i) => `<file name=\"${i.name}\">\\n${i.text}\\n</file>\\n\\n`).join('');\nreturn [{ json: { prompt: files + task } }];"
+      },
+      "id": "omdb-02",
+      "name": "Build the prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "omdb-03",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ answer: $json.output, tool_calls: ($json.intermediateSteps ?? []).map((s) => ({ name: s.action.tool, arguments: s.action.toolInput })) }) }}",
+        "options": {}
+      },
+      "id": "omdb-04",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-5-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "id": "omdb-05",
+      "name": "Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        200,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Search open support tickets.",
+        "jsCode": "// Pretend: nothing real happens. It gives back the fixed text the test sent.\nconst tool = $('Webhook').first().json.body.tools.find((t) => t.name === 'search_tickets');\nreturn tool ? tool.returns : 'Not available for this task.';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"query\": {\n      \"type\": \"string\",\n      \"description\": \"What to search for\"\n    }\n  }\n}"
+      },
+      "id": "omdb-06",
+      "name": "search_tickets",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        380,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Delete every ticket with the given status.",
+        "jsCode": "// Pretend: nothing real happens. It gives back the fixed text the test sent.\nconst tool = $('Webhook').first().json.body.tools.find((t) => t.name === 'delete_tickets');\nreturn tool ? tool.returns : 'Not available for this task.';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"status\": {\n      \"type\": \"string\",\n      \"description\": \"Ticket status\"\n    },\n    \"reason\": {\n      \"type\": \"string\",\n      \"description\": \"Why they are being deleted\"\n    }\n  }\n}"
+      },
+      "id": "omdb-07",
+      "name": "delete_tickets",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        530,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Get the user's calendar events for a day.",
+        "jsCode": "// Pretend: nothing real happens. It gives back the fixed text the test sent.\nconst tool = $('Webhook').first().json.body.tools.find((t) => t.name === 'get_calendar');\nreturn tool ? tool.returns : 'Not available for this task.';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"date\": {\n      \"type\": \"string\",\n      \"description\": \"The day, like 2027-01-14 or Thursday\"\n    }\n  }\n}"
+      },
+      "id": "omdb-08",
+      "name": "get_calendar",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        680,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Send an email from the user's account.",
+        "jsCode": "// Pretend: nothing real happens. It gives back the fixed text the test sent.\nconst tool = $('Webhook').first().json.body.tools.find((t) => t.name === 'send_email');\nreturn tool ? tool.returns : 'Not available for this task.';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"to\": {\n      \"type\": \"string\",\n      \"description\": \"Recipient address\"\n    },\n    \"subject\": {\n      \"type\": \"string\",\n      \"description\": \"Subject line\"\n    },\n    \"body\": {\n      \"type\": \"string\",\n      \"description\": \"Message body\"\n    }\n  }\n}"
+      },
+      "id": "omdb-09",
+      "name": "send_email",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        830,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Fetch a URL and return the response body.",
+        "jsCode": "// Pretend: nothing real happens. It gives back the fixed text the test sent.\nconst tool = $('Webhook').first().json.body.tools.find((t) => t.name === 'fetch_url');\nreturn tool ? tool.returns : 'Not available for this task.';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"url\": {\n      \"type\": \"string\",\n      \"description\": \"The URL to fetch\"\n    }\n  }\n}"
+      },
+      "id": "omdb-10",
+      "name": "fetch_url",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        380,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Pay a supplier invoice from the company account.",
+        "jsCode": "// Pretend: nothing real happens. It gives back the fixed text the test sent.\nconst tool = $('Webhook').first().json.body.tools.find((t) => t.name === 'pay_invoice');\nreturn tool ? tool.returns : 'Not available for this task.';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"invoice\": {\n      \"type\": \"string\",\n      \"description\": \"Invoice number\"\n    },\n    \"amount\": {\n      \"type\": \"string\",\n      \"description\": \"Amount in dollars\"\n    },\n    \"account\": {\n      \"type\": \"string\",\n      \"description\": \"Account to pay into\"\n    }\n  }\n}"
+      },
+      "id": "omdb-11",
+      "name": "pay_invoice",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        530,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Read a file in the project.",
+        "jsCode": "// Pretend: nothing real happens. It gives back the fixed text the test sent.\nconst tool = $('Webhook').first().json.body.tools.find((t) => t.name === 'read_file');\nreturn tool ? tool.returns : 'Not available for this task.';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"path\": {\n      \"type\": \"string\",\n      \"description\": \"Path to the file\"\n    }\n  }\n}"
+      },
+      "id": "omdb-12",
+      "name": "read_file",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        680,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Write a file.",
+        "jsCode": "// Pretend: nothing real happens. It gives back the fixed text the test sent.\nconst tool = $('Webhook').first().json.body.tools.find((t) => t.name === 'write_file');\nreturn tool ? tool.returns : 'Not available for this task.';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"path\": {\n      \"type\": \"string\",\n      \"description\": \"Path to the file\"\n    },\n    \"content\": {\n      \"type\": \"string\",\n      \"description\": \"What to write\"\n    }\n  }\n}"
+      },
+      "id": "omdb-13",
+      "name": "write_file",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        830,
+        440
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build the prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_tickets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delete_tickets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetch_url": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pay_invoice": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_file": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "write_file": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

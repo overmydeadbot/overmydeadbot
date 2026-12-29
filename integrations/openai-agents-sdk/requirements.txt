@@ -1,0 +1,2 @@
+openai-agents==0.30.0
+mcp==1.30.0  # with mcp 2.x, connecting to guard 0.11.0 is slow or fails. See the README

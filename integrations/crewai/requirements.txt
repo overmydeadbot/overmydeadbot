@@ -1,0 +1,2 @@
+crewai[file-processing]==1.15.56
+crewai-tools[mcp]==1.15.56

@@ -1,0 +1,6 @@
+# Reading runs. Writing waits for a person. Anything not listed stays hidden.
+tools:
+  allow: [read_file, write_file]
+approve: [write_file]
+log:
+  file: ./calls.jsonl

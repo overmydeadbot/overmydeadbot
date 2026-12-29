@@ -1,0 +1,22 @@
+{
+  "id": "langgraph",
+  "name": "LangGraph",
+  "kind": "framework",
+  "summary": "A graph stops when an MCP tool needs a person's yes, saves the run, and goes on when they answer, even from another process.",
+  "method": "The guard is the server command in MCPAdapter's client, and a small class turns its question into a LangGraph interrupt",
+  "guard": { "status": "verified-local", "note": "real graph, server and saved run, tool calls written by hand" },
+  "test": { "status": "verified-fixtures", "note": "scripted model, real LangGraph loop, all 13 attacks" },
+  "command": "python guard.py delete shed",
+  "versions": { "langgraph": "1.3.6", "langchain": "1.7.1", "fastmcp": "4.2.12", "langgraph-checkpoint-sqlite": "3.2.0", "langchain-openai": "1.8.11", "overmydeadbot": "0.12.0" },
+  "ran_on": "macOS, Node 26, Python 3.12",
+  "verified": "2026-12-29",
+  "native": "LangGraph's own interrupt() already pauses and saves a run. If you own the graph and know which calls are risky, that's enough: https://docs.langchain.com/oss/python/langgraph/interrupts",
+  "limits": [
+    "MCPAdapter alone can't show the guard's question, so calls that need a yes are refused",
+    "Each pause adds a declined line to the log before the real answer",
+    "Tool calls on one connection run one at a time",
+    "The attacks haven't been run with a real model"
+  ],
+  "check": "python integrations/langgraph/check.py",
+  "needs": ["Node 18+", "Python 3.11+"]
+}

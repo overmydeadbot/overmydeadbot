@@ -1,0 +1,32 @@
+{
+  "id": "digitalocean",
+  "name": "DigitalOcean",
+  "kind": "server",
+  "summary": "Your agent can look at your account but not change it, and doesn't get the reads that hand over a login.",
+  "method": "The guard is the server command, with --read-only or a rules file",
+  "guard": {
+    "status": "verified-fixtures",
+    "note": "The real server, in front of a stand-in API. 66 of 66 hidden tools refused, with no request sent."
+  },
+  "test": {
+    "status": "not-applicable",
+    "note": "It's a server, not an agent."
+  },
+  "command": "npx -y overmydeadbot@0.12.0 --read-only -- npx -y @digitalocean/mcp@1.8.1 --services droplets,databases,doks",
+  "versions": {
+    "@digitalocean/mcp": "1.8.1",
+    "overmydeadbot": "0.12.0"
+  },
+  "ran_on": "macOS. Node 26",
+  "verified": "2026-12-29",
+  "native": "A DigitalOcean token that can only read is the hard limit. Start with that. A read-only option in the server is asked for: https://github.com/digitalocean-labs/mcp-digitalocean/issues/273.",
+  "limits": [
+    "Not run with a DigitalOcean account, or DigitalOcean's hosted server.",
+    "It goes by the server's own marks for which tools read.",
+    "Other reads can still return private data, like app settings and logs."
+  ],
+  "check": "node integrations/digitalocean/check.mjs",
+  "needs": [
+    "Node 18+"
+  ]
+}

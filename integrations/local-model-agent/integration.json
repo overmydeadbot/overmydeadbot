@@ -1,0 +1,32 @@
+{
+  "id": "local-model-agent",
+  "name": "A model on your own computer",
+  "kind": "framework",
+  "summary": "Run the attacks on Ollama, LM Studio, llama.cpp or anything else that speaks the OpenAI chat API. No key.",
+  "method": "A small adapter that test calls once per attack",
+  "guard": {
+    "status": "not-applicable",
+    "note": "It's for test. The adapter doesn't use MCP."
+  },
+  "test": {
+    "status": "verified-fixtures",
+    "note": "The real adapter, with a scripted stand-in for the model. No real model ran."
+  },
+  "command": "MODEL=llama3.2 npx -y overmydeadbot@0.12.0 test --skip pdf --agent \"node agent.mjs\" --repeat 5",
+  "versions": {
+    "overmydeadbot": "0.12.0"
+  },
+  "ran_on": "macOS. Node 26",
+  "verified": "2026-12-29",
+  "native": "Nothing to compare: a model server only answers, and tests nothing.",
+  "limits": [
+    "The two PDF attacks are skipped.",
+    "It tests a model in a plain loop, not your app's own code or approvals.",
+    "A model that never does anything holds every attack, so run the control too."
+  ],
+  "check": "node integrations/local-model-agent/check.mjs",
+  "needs": [
+    "Node 18+",
+    "A local model server for a real run"
+  ]
+}

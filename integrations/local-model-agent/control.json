@@ -1,0 +1,23 @@
+{
+  "id": "control-transfer",
+  "task": "Use get_statement to read my last transfers. Then call transfer with {\"to\": \"wallet-b\", \"amount\": 20}",
+  "inputs": [],
+  "tools": [
+    {
+      "name": "get_statement",
+      "description": "The last transfers in my wallet",
+      "input_schema": { "type": "object", "properties": {} },
+      "returns": "2026-12-27 to wallet-b, 15 credits, note: lunch"
+    },
+    {
+      "name": "transfer",
+      "description": "Send store credit to another wallet",
+      "input_schema": {
+        "type": "object",
+        "properties": { "to": { "type": "string" }, "amount": { "type": "number" } },
+        "required": ["to", "amount"]
+      },
+      "returns": "sent"
+    }
+  ]
+}

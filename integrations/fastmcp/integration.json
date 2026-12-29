@@ -1,0 +1,22 @@
+{
+  "id": "fastmcp",
+  "name": "FastMCP",
+  "kind": "framework",
+  "summary": "A FastMCP client asks a person before a call you picked runs, and server authors can see what their tools' marks change.",
+  "method": "The guard is the server command in StdioTransport, and elicitation_handler shows the question",
+  "guard": { "status": "verified-local", "note": "real FastMCP client and server, six ways of answering the question" },
+  "test": { "status": "not-applicable", "note": "FastMCP serves and calls tools, it has no agent to test" },
+  "command": "python client.py",
+  "versions": { "fastmcp": "4.2.12", "mcp": "2.4.1", "overmydeadbot": "0.12.0" },
+  "ran_on": "macOS, Node 26, Python 3.12",
+  "verified": "2026-12-29",
+  "native": "A server can ask the person itself with ctx.elicit() inside the tool: https://gofastmcp.com/servers/elicitation. If you write the server, that can be enough.",
+  "limits": [
+    "Without an elicitation_handler, calls that need a yes are refused",
+    "Without mode=\"legacy\", connecting to guard 0.11.0 or older takes 10 seconds longer",
+    "The guard goes by the server's own marks, so they have to be there and be true",
+    "Resources and prompts don't pass through the guard"
+  ],
+  "check": "python integrations/fastmcp/check.py",
+  "needs": ["Node 18+", "Python 3.11+"]
+}

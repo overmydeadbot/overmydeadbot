@@ -1,0 +1,4 @@
+# Reading runs. Every change waits for a person, and the server's other tools stay hidden.
+tools:
+  allow: [read_text_file, list_directory, search_files, write_file, edit_file]
+approve: [write_file, edit_file]

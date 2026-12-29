@@ -1,0 +1,33 @@
+{
+  "id": "miniflux",
+  "name": "Miniflux",
+  "kind": "server",
+  "summary": "Your agent reads feeds and articles, and can't change anything.",
+  "method": "The guard is the server command, with a list of 6 tools that read",
+  "guard": {
+    "status": "verified-fixtures",
+    "note": "The real miniflux-mcp, in front of a stand-in Miniflux. 6 tools worked, 38 refused."
+  },
+  "test": {
+    "status": "not-applicable",
+    "note": "It's a server, not an agent."
+  },
+  "command": "npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- miniflux-mcp",
+  "versions": {
+    "miniflux-mcp": "0.9.1",
+    "overmydeadbot": "0.12.0"
+  },
+  "ran_on": "macOS. Node 26",
+  "verified": "2026-12-29",
+  "native": "miniflux-mcp 0.9.1 has no list of allowed tools. One is asked for: https://github.com/tssujt/miniflux-mcp/issues/55. If it ships, use that.",
+  "limits": [
+    "Not run against a real Miniflux, or inside a particular app.",
+    "--read-only hides all 44 tools, because the server doesn't mark which ones read.",
+    "An agent that can run commands and knows the API key can go around it."
+  ],
+  "check": "node integrations/miniflux/check.mjs",
+  "needs": [
+    "Node 18+",
+    "miniflux-mcp 0.9.1"
+  ]
+}

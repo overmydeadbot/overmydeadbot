@@ -1,0 +1,30 @@
+{
+  "id": "your-folder-name",
+  "name": "Its name, the way they write it",
+  "kind": "app",
+  "summary": "One plain sentence: what somebody gets.",
+  "method": "How it connects, like: the guard is the server command in its settings file",
+  "guard": {
+    "status": "verified-fixtures",
+    "note": "What ran, and what was a stand-in."
+  },
+  "test": {
+    "status": "not-applicable",
+    "note": "Why, or what ran."
+  },
+  "command": "the one command that sets it up or tries it",
+  "versions": {
+    "the-app": "1.2.3",
+    "overmydeadbot": "0.12.0"
+  },
+  "ran_on": "macOS, Node 26",
+  "verified": "2026-12-29",
+  "native": "What it already does itself, with a link. When that's enough, say so.",
+  "limits": [
+    "What it doesn't do."
+  ],
+  "check": "node integrations/your-folder-name/check.mjs",
+  "needs": [
+    "Node 18+"
+  ]
+}

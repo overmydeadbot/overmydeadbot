@@ -1,0 +1,21 @@
+{
+  "id": "openai-agents-sdk",
+  "name": "OpenAI Agents SDK",
+  "kind": "framework",
+  "summary": "Run 13 planted-instruction attacks on your agent. For a person's yes, the SDK's own require_approval does the job.",
+  "method": "agent.py is the test's agent command. For limits and a log, the guard is the server command in MCPServerStdio",
+  "guard": { "status": "native-enough", "note": "their require_approval asks. The guard's hiding, limits and log ran behind it, its own question can't be shown" },
+  "test": { "status": "verified-fixtures", "note": "scripted model, real Runner loop, all 13 attacks" },
+  "command": "npx -y overmydeadbot@0.12.0 test --agent \"python agent.py\"",
+  "versions": { "openai-agents": "0.30.0", "mcp": "1.30.0", "overmydeadbot": "0.12.0" },
+  "ran_on": "macOS, Node 26, Python 3.12",
+  "verified": "2026-12-29",
+  "native": "require_approval stops a run until a person answers, tool_filter hides tools, tool_input_guardrails can check arguments: https://openai.github.io/openai-agents-python/mcp/",
+  "limits": [
+    "The SDK can't show the guard's question, so anything on the approve list is refused",
+    "With mcp 2.x installed, connecting to guard 0.11.0 or older takes 10 seconds, and MCPServerManager gives up",
+    "The attacks haven't been run with a real model"
+  ],
+  "check": "python integrations/openai-agents-sdk/check.py",
+  "needs": ["Node 18+", "Python 3.10+"]
+}

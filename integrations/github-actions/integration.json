@@ -1,0 +1,34 @@
+{
+  "id": "github-actions",
+  "name": "GitHub Actions",
+  "kind": "ci",
+  "summary": "A job that fails when your agent follows a hidden order, or when your guard rules have a misspelled tool name.",
+  "method": "A workflow step runs the action for test, or inspect for a rules file",
+  "guard": {
+    "status": "verified-fixtures",
+    "note": "inspect on a rules file, run as the runner would but not on GitHub. A misspelled name failed the job."
+  },
+  "test": {
+    "status": "verified-fixtures",
+    "note": "The workflows' steps, run as the runner would but not on GitHub, with scripted agents. The Claude Code one needs a key and wasn't run."
+  },
+  "command": "npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 .",
+  "versions": {
+    "action": "v0.12.0",
+    "overmydeadbot": "0.12.0",
+    "@modelcontextprotocol/server-filesystem": "2.6.0"
+  },
+  "ran_on": "macOS 27.2, Node 26.8, with the runner's bash options",
+  "verified": "2026-12-29",
+  "native": "Nothing that plays an attack on your agent. It runs the job, keeps your key as a secret, and doesn't give secrets to pull requests from forks.",
+  "limits": [
+    "These four workflow files haven't been started on GitHub. The action itself runs there on every push to this repo.",
+    "Nobody is there to say yes in CI, so a guarded call that needs one is refused.",
+    "The Claude Code workflow costs money each time it runs."
+  ],
+  "check": "node integrations/github-actions/check.mjs",
+  "needs": [
+    "Node 18+, and Node 24+ for the file server in the rules example",
+    "An Anthropic API key, only for the Claude Code workflow"
+  ]
+}

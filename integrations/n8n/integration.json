@@ -1,0 +1,23 @@
+{
+  "id": "n8n",
+  "name": "n8n",
+  "kind": "workflow",
+  "summary": "Import a workflow and find out which planted instructions your n8n AI Agent follows.",
+  "method": "The test posts each case to a Webhook node; the AI Agent node answers with its text and the tools it called",
+  "guard": { "status": "native-enough", "note": "n8n can include or exclude MCP tools and hold a tool call for a person. The guard can't connect today: n8n reaches MCP servers by address only and doesn't show their questions. Read in the source and docs, not run" },
+  "test": { "status": "verified-fixtures", "note": "real n8n 2.50.21, AI Agent and tool nodes; scripted model. 11 of 13 attacks, no PDFs. n8n 3 not run" },
+  "command": "npx -y overmydeadbot@0.12.0 test --url http://localhost:5678/webhook/overmydeadbot --skip pdf",
+  "versions": { "n8n": "2.50.21", "overmydeadbot": "0.12.0" },
+  "ran_on": "macOS, Node 26.8.1",
+  "verified": "2026-12-29",
+  "native": "Human review for tool calls, and a tool include/exclude list on the MCP Client Tool: https://docs.n8n.io/build/integrate-ai/ai-examples/human-in-the-loop-for-tools",
+  "limits": [
+    "The model was a script, so this proves the wiring and not how a model behaves",
+    "PDF attacks don't apply; they come back as errors, never as held",
+    "The agent sees all eight pretend tools on every attack",
+    "n8n 3 comes only as a Docker image and wasn't run; its 3.8.2 source has the same node versions",
+    "The webhook has no password, so unpublish it after the test"
+  ],
+  "check": "node integrations/n8n/check.mjs",
+  "needs": ["Node 24+ for n8n 2 from npm", "About 4 GB of disk for the check, unless N8N_BIN points at an n8n you have"]
+}

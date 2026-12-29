@@ -1,0 +1,16 @@
+name: over my dead bot, claude code
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * 1" # Mondays. Every run costs money, so not on every push
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: npm install -g @anthropic-ai/claude-code@2.1.357
+      - run: npx -y overmydeadbot@0.12.0 test --model haiku --summary "$GITHUB_STEP_SUMMARY"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

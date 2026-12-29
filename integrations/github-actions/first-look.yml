@@ -1,0 +1,14 @@
+name: over my dead bot, first look
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The agent here is a script that comes with the action. No model, no key.
+      # Change guarded to vulnerable to see the job fail.
+      - uses: overmydeadbot/overmydeadbot@v0.12.0
+        with:
+          agent: node "$GITHUB_ACTION_PATH/fixtures/agent.mjs" --mode guarded

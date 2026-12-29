@@ -1,0 +1,31 @@
+{
+  "id": "claude-desktop",
+  "name": "Claude Desktop",
+  "kind": "app",
+  "summary": "The guard goes in front of the local servers in its settings file. Whether its question shows there isn't known yet.",
+  "method": "guard goes in front of each server in claude_desktop_config.json",
+  "guard": {
+    "status": "verified-fixtures",
+    "note": "The settings file, in and out again, with a stand-in for the app. I didn't open Claude Desktop."
+  },
+  "test": {
+    "status": "unsupported",
+    "note": "There's no adapter that runs the app yet."
+  },
+  "command": "npx -y overmydeadbot@0.12.0 guard --app claude-desktop",
+  "versions": {
+    "overmydeadbot": "0.12.0"
+  },
+  "ran_on": "macOS 27.2, Node 26.8. The app wasn't opened",
+  "verified": "2026-12-29",
+  "native": "It asks before it uses a local server's tool. If that's all you need, use that. https://modelcontextprotocol.io/docs/2026-07-28/develop/connect-local-servers",
+  "limits": [
+    "Never tested by hand in Claude Desktop.",
+    "If the app can't show the question, the call is refused.",
+    "Connectors and extensions added inside the app aren't covered."
+  ],
+  "check": "node integrations/settings.mjs claude-desktop",
+  "needs": [
+    "Node 18+"
+  ]
+}

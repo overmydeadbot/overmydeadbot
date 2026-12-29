@@ -1,0 +1,11 @@
+# Docs MCP Server: hide fetch_url, keep everything else.
+# Server: npx -y @arabold/docs-mcp-server@3.7.1 --read-only
+#
+# In read-only mode the server still offers fetch_url. With this the agent sees the other 5
+# tools, and a fetch_url call by name is refused before it reaches the server.
+
+tools:
+  deny: [fetch_url]
+
+log:
+  file: ./docs-calls.jsonl

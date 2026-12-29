@@ -1,0 +1,10 @@
+# browser-use's own MCP server: browser-use --cli-mcp
+tools:
+  allow: [browser_exec, browser_screenshot]
+  # Left out: browser_feedback asks the agent to write to the Browser Use team after every run, good or bad.
+  # browser_login signs you in to their cloud.
+
+approve: [browser_exec]    # it runs any Python the agent writes, as you. Read the code, then say yes or no
+
+log:
+  file: ./calls.jsonl      # next to this file, with the code of every call

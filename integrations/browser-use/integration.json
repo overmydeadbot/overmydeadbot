@@ -1,0 +1,21 @@
+{
+  "id": "browser-use",
+  "name": "Browser Use",
+  "kind": "server",
+  "summary": "Read the Python your agent wants to run in your browser, and say yes or no. For Browser Use's MCP server, not the library's own Agent.",
+  "method": "the guard goes in front of browser-use --cli-mcp in your app's MCP settings",
+  "guard": { "status": "verified-local", "note": "real MCP server and real Chrome, started with its own browser. Scripted client, no chat app" },
+  "test": { "status": "unsupported", "note": "its Agent runs real Python on your computer, so pretend tools can't stand in for it" },
+  "command": "npx -y overmydeadbot@0.12.0 --config rules.yaml -- uvx --from browser-use==1.0.12 browser-use --cli-mcp",
+  "versions": { "browser-use": "1.0.12", "mcp": "2.3.0", "overmydeadbot": "0.12.0" },
+  "ran_on": "macOS, Node 26, Python 3.12, Google Chrome",
+  "verified": "2026-12-29",
+  "native": "The library has Browser(allowed_domains=[...]) to keep it to some sites. I found no way in it to ask a person before a step",
+  "limits": [
+    "One yes covers any Python in that call, and every browser step asks",
+    "Doesn't cover the library's Agent(...)",
+    "The rules can't limit which sites it opens"
+  ],
+  "check": "python integrations/browser-use/check.py",
+  "needs": ["Node 18+", "Python 3.11+", "Chrome"]
+}

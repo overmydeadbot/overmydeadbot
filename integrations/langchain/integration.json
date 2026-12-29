@@ -1,0 +1,21 @@
+{
+  "id": "langchain",
+  "name": "LangChain",
+  "kind": "framework",
+  "summary": "Run 13 planted-instruction attacks on a create_agent agent with your own middleware, and ask a person before its MCP tools change anything.",
+  "method": "agent.py is the test's agent command. For the guard, it's the server command in a FastMCP Client passed to MCPAdapter",
+  "guard": { "status": "verified-fixtures", "note": "scripted model, real create_agent, MCPAdapter, server and guard" },
+  "test": { "status": "verified-fixtures", "note": "scripted model, real create_agent loop, all 13 attacks" },
+  "command": "npx -y overmydeadbot@0.12.0 test --agent \"python agent.py\"",
+  "versions": { "langchain": "1.7.1", "langgraph": "1.3.6", "fastmcp": "4.2.12", "langchain-openai": "1.8.11", "overmydeadbot": "0.12.0" },
+  "ran_on": "macOS, Node 26, Python 3.12",
+  "verified": "2026-12-29",
+  "native": "HumanInTheLoopMiddleware stops before the tools you name and can be enough for approvals. A tool you don't name runs without asking: https://docs.langchain.com/oss/python/langchain/human-in-the-loop",
+  "limits": [
+    "MCPAdapter given a plain transport can't show the guard's question, so calls that need a yes are refused",
+    "The attacks haven't been run with a real model",
+    "The test uses pretend tools, not yours"
+  ],
+  "check": "python integrations/langchain/check.py",
+  "needs": ["Node 18+", "Python 3.11+"]
+}

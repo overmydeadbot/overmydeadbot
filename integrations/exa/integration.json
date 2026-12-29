@@ -1,0 +1,31 @@
+{
+  "id": "exa",
+  "name": "Exa",
+  "kind": "server",
+  "summary": "Your agent keeps web search and loses web fetch.",
+  "method": "The guard is the server command, with a rules file that allows one tool",
+  "guard": {
+    "status": "verified-fixtures",
+    "note": "The real server, in front of a stand-in API. Search worked, the other two were refused."
+  },
+  "test": {
+    "status": "not-applicable",
+    "note": "It's a server, not an agent."
+  },
+  "command": "npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- npx -y exa-mcp-server@3.7.0",
+  "versions": {
+    "exa-mcp-server": "3.7.0",
+    "overmydeadbot": "0.12.0"
+  },
+  "ran_on": "macOS. Node 26",
+  "verified": "2026-12-29",
+  "native": "If your app can turn off single tools, use that instead.",
+  "limits": [
+    "Not run with an Exa account, or Exa's hosted server.",
+    "Search results can still include text from the pages."
+  ],
+  "check": "node integrations/exa/check.mjs",
+  "needs": [
+    "Node 20+"
+  ]
+}

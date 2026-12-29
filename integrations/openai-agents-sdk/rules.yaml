@@ -1,0 +1,10 @@
+# For ../fastmcp/server.py. No `approve` here: this SDK can't show the guard's question, so it does the asking itself.
+tools:
+  deny: [wipe_notes]             # hidden, and refused when called by name
+
+limit:
+  delete_note:
+    name: { enum: [shed] }       # the only note it may ever delete, whoever says yes
+
+log:
+  file: ./calls.jsonl            # next to this file

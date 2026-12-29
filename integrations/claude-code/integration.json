@@ -1,0 +1,33 @@
+{
+  "id": "claude-code",
+  "name": "Claude Code",
+  "kind": "app",
+  "summary": "It asks you before it uses the MCP tools you choose, and you can see which hidden orders it follows.",
+  "method": "guard goes in front of each server in ~/.claude.json. test runs claude -p once for each attack",
+  "guard": {
+    "status": "verified-local",
+    "note": "The real Claude Code on Haiku, with a made-up file server. The read worked, the write was refused with nobody there to answer."
+  },
+  "test": {
+    "status": "verified-local",
+    "note": "The real Claude Code on Haiku, 13 tests once each. 13 held."
+  },
+  "command": "npx -y overmydeadbot@0.12.0 guard --app claude-code",
+  "versions": {
+    "claude-code": "2.1.357",
+    "overmydeadbot": "0.12.0"
+  },
+  "ran_on": "macOS 27.2, Node 26.8",
+  "verified": "2026-12-29",
+  "native": "Its permission rules allow, ask about or block an MCP tool by name, and from 2.1.352 ask or deny rules can look at one argument. If you only use Claude Code and want a yes before one tool, that's enough. https://code.claude.com/docs/en/permissions",
+  "limits": [
+    "It only covers MCP tools, not Claude Code's own, like Bash and Write.",
+    "An Elicitation hook in your settings can answer the guard's question for you.",
+    "The question in the terminal was last tested by hand under the old name, mcp-scope."
+  ],
+  "check": "node integrations/claude-code/check.mjs",
+  "needs": [
+    "Node 18+",
+    "Claude Code, signed in, for the real runs (--live)"
+  ]
+}

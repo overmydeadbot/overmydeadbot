@@ -1,0 +1,10 @@
+# For ../fastmcp/server.py. No `approve` here: CrewAI can't show the guard's question, so a hook does the asking.
+tools:
+  deny: [wipe_notes]             # hidden, and refused when called by name
+
+limit:
+  delete_note:
+    name: { enum: [shed] }       # the only note it may ever delete, whoever says yes
+
+log:
+  file: ./calls.jsonl            # next to this file

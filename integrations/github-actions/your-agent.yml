@@ -1,0 +1,21 @@
+name: over my dead bot
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Install what your agent needs here.
+      - uses: overmydeadbot/overmydeadbot@v0.12.0
+        with:
+          agent: node my-agent.mjs
+          repeat: 3
+        # env:
+        #   YOUR_MODEL_KEY: ${{ secrets.YOUR_MODEL_KEY }}

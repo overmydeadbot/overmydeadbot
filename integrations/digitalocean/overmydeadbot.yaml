@@ -1,0 +1,22 @@
+# DigitalOcean: look, don't touch.
+# Server: npx -y @digitalocean/mcp@1.8.1 --services droplets,databases,doks
+#         (DIGITALOCEAN_API_TOKEN comes from your environment)
+#
+# The server marks every tool as reading or changing something. read_only keeps the first kind.
+# The deny list takes out reads whose job is to hand over a login: a kubeconfig, a database
+# user, Docker credentials that can include write access.
+#
+# Make the token read-only too. This controls what your agent asks for, not what the token can do.
+
+tools:
+  read_only: true
+  deny:
+    - "doks-get-kubeconfig*"
+    - "doks-get-credentials*"
+    - "docr-docker-credentials*"
+    - "vector-db-get-credentials*"
+    - "db-cluster-get-user*"
+    - "db-cluster-list-users*"
+
+log:
+  file: ./digitalocean-calls.jsonl
