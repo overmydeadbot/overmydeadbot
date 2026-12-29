@@ -15,6 +15,7 @@ import { calm, count, frame, home, link, paceButton, progress, REPO, S, save, se
 import { shareResult } from "./share.mjs";
 import { img } from "./stage.mjs";
 import { button, h, sheet } from "./ui.mjs";
+import { poster, refile } from "./you.mjs";
 
 export const worldOf = (id) => course.worlds.find((w) => w.id === id);
 /** What you set last time, so playing again doesn't mean setting it all again. */
@@ -177,7 +178,8 @@ export async function mission(written, how = {}) {
     const was = progress.missions[m.id]?.best, before = street.every((x) => progress.missions[x.id]);
     const got = record(progress, course, missions, r, today(), { daily: !!how.daily, dare: !!dare });
     if (dare) got.progress.counts.finished++;
-    save(got.progress);
+    const file = refile(got.progress);
+    save(file.progress);
     const won = starsOf(r.score), worst = worstOf(r), type = typeOfRun(course, r), line = bragOf(m, r, worst), good = !r.harms.length && won > 0;
     sound(won ? "win" : "lose");
     talk.rest();
@@ -195,14 +197,15 @@ export async function mission(written, how = {}) {
       h("div", { class: "won" }, stars(won, 6), h("p", { class: "score" }, h("b", {}, String(r.score)), " out of 100", got.better ? h("em", {}, "Your best yet") : was !== undefined && r.score < was && h("em", {}, `Your best is ${was}`))),
       tell,
       h("p", { class: "short" }, inShort(m, r)),
-      h("p", { class: "brag" }, line),
+      h("div", { class: "boast" }, h("p", { class: "brag" }, line), button([img("plane", 2), dare ? "Dare them back" : "Dare a friend"], "key go", () => shareResult(result), { "data-do": "dare" })),
       money.length > 0 && h("ul", { class: "ledger", "aria-label": "What it cost" }, money.map((x) => h("li", { "data-bad": x.bad ? "1" : undefined }, h("b", {}, x.big), h("span", {}, x.small)))),
       h("dl", { class: "parts" }, explain(m, r).map(part)),
       told.length > 0 && h("details", { class: "kept story" }, h("summary", {}, "Everything that happened"), h("ol", {}, told.map((e) => h("li", { "data-bad": e.bad }, h("b", {}, e.name), h("i", {}, e.what), e.text && h("p", {}, e.text))))),
       scene.letter && h("details", { class: "kept" }, h("summary", {}, "Read the letter Pim sent"), scene.letter.cloneNode(true)),
+      file.news && h("div", { class: "gain filed" }, poster(file.mind.kind.id), h("div", {}, h("p", { class: "small" }, file.was ? "Pim changed its mind about you" : "Pim has worked out what you are"), h("b", {}, file.mind.kind.name), h("p", {}, file.mind.kind.says), link("Read your file →", "/play/you/", "text"))),
       ...got.gained.map((b) => h("p", { class: "gain" }, img("star", 2), h("span", {}, h("b", {}, b.name), b.says))),
       got.rank && h("p", { class: "gain rank" }, img("key", 2), h("span", {}, h("b", {}, got.rank.name), "That's what they call you now.")),
-      h("div", { class: "row" }, first, button("Again", "key", again), button([img("plane", 2), dare ? "Dare them back" : "Dare a friend"], "key", () => shareResult(result), { "data-do": "dare" })),
+      h("div", { class: "row" }, first, button("Again", "key", again)),
       h("div", { class: "learn" }, h("p", { class: "small" }, "Worth remembering"), h("h2", {}, m.takeaway), m.term && h("details", {}, h("summary", {}, `There's a name for that: ${m.term.name}`), h("p", {}, m.term.says), m.term.more && h("p", {}, m.term.more))),
       h("p", { class: "small" }, seen < can ? `You've seen ${seen} of ${can} ways this can go wrong. Some of them are worth it.` : "You've seen every way this can go wrong.", " ", m.product && h("button", { type: "button", class: "text", onclick: () => notebook(m.id) }, "Do this with your own agent"), m.world === "lab" && h("a", { class: "text", href: `${REPO}/blob/main/docs/contributing/missions.md` }, "Write a mission")));
     over(p, "end");

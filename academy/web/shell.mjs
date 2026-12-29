@@ -32,6 +32,8 @@ export const stars = (n, size = 2) => h("span", { class: "stars", role: "img", "
 export const xp = () => xpOf(progress, course);
 function dress() { document.documentElement.classList.toggle("big", progress.big); document.documentElement.classList.toggle("still", progress.still); }
 dress();
+// Which link brought you here, the first time. It's a random number, and it stays in this browser unless you turn counting on
+{ const r = new URLSearchParams(location.hash.slice(1)).get("r"); if (/^[a-z0-9]{10}$/.test(r ?? "") && !progress.from && !Object.keys(progress.missions).length) save({ ...progress, from: r }); }
 
 // ---- getting around
 let show;

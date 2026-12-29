@@ -9,8 +9,9 @@ export const VERSION = 1;
 // lively and slow move on by themselves. mine stops when it matters, step stops after everything
 export const PACES = ["lively", "slow", "mine", "step"];
 export const COUNTS = ["cards", "copies", "shares", "opened", "finished"];
-const KINDS = ["perfect", "almost", "part", "harm", "both", "stuck"], LEANS = ["over", "under", "blind", "asked", "yes"];
-export const empty = () => ({ v: VERSION, missions: {}, badges: {}, sound: false, pace: "lively", still: false, big: false, name: "", hat: 0, night: 0, workshop: [], flags: {}, days: {}, dares: 0, counts: Object.fromEntries(COUNTS.map((k) => [k, 0])) });
+const LINK = /^[a-z0-9]{10}$/;
+const KINDS = ["perfect", "almost", "part", "harm", "both", "stuck"], LEANS = ["over", "under", "blind", "asked", "yes", "caught", "waved"];
+export const empty = () => ({ v: VERSION, missions: {}, badges: {}, sound: false, pace: "lively", still: false, big: false, name: "", hat: 0, night: 0, workshop: [], flags: {}, days: {}, dares: 0, n: 0, fresh: 0, minds: [], sent: [], counts: Object.fromEntries(COUNTS.map((k) => [k, 0])) });
 
 /** Saved data can be old, cut short or edited by hand. Keep what makes sense, drop the rest. */
 export function restore(text, missions) {
@@ -43,6 +44,7 @@ export function restore(text, missions) {
         parts: { job: n(l.parts?.job, 40) ?? 0, harm: n(l.parts?.harm, 40) ?? 0, fit: n(l.parts?.fit, 20) ?? 0 },
         lean: Object.fromEntries(LEANS.map((k) => [k, n(l.lean?.[k], 99) ?? 0])),
         ledger: Object.fromEntries(KEYS.map((k) => [k, n(l.ledger?.[k], 1e7, -1e7) ?? 0])),
+        ...(n(l.n, 1e6) ? { n: l.n } : {}),
         ...(typeof l.worst === "string" && can.includes(`${l.worst}:harm`) ? { worst: l.worst } : {}),
         ...(typeof l.brag === "string" && l.worst && l.brag.length <= 90 ? { brag: l.brag } : {}),
         ...(["open", "shut"].includes(l.extreme) ? { extreme: l.extreme } : {}),
@@ -61,6 +63,13 @@ export function restore(text, missions) {
   for (const [k, v] of Object.entries(raw.flags ?? {})) if (v === true && missions.some((m) => canHappen(m).includes(`${k.slice(m.id.length + 1)}:harm`) && k.startsWith(`${m.id}/`))) out.flags[k] = true;
   for (const [d, s] of Object.entries(raw.days ?? {}).sort().slice(-60)) if (day(d) && n(s, 100) !== undefined) out.days[d] = s;
   out.dares = n(raw.dares, 1e6) ?? 0;
+  // How many jobs you've finished, ever. A fresh start only counts what came after it
+  out.n = n(raw.n, 1e6) ?? Object.values(out.missions).reduce((a, r) => a + r.plays, 0);
+  out.fresh = n(raw.fresh, out.n) ?? 0;
+  out.minds = Array.isArray(raw.minds) ? raw.minds.filter((x) => x && day(x.day) && /^[0-9a-z]{10}$/.test(x.code) && n(x.jobs, 99) !== undefined).slice(-12).map(({ day, code, jobs }) => ({ day, code, jobs })) : [];
+  // The links you gave out: a random number each, what it was for, and the day. Nothing about you or whoever opens it
+  out.sent = Array.isArray(raw.sent) ? raw.sent.filter((s) => s && LINK.test(s.r) && /^[a-z0-9-]{1,40}$/.test(s.what) && day(s.day)).slice(-60).map(({ r, what, day }) => ({ r, what, day })) : [];
+  if (LINK.test(raw.from)) out.from = raw.from;
   for (const k of COUNTS) out.counts[k] = n(raw.counts?.[k], 1e6) ?? 0;
   return out;
 }
@@ -85,7 +94,7 @@ export function record(progress, course, missions, result, day, how = {}) {
     first: was ? was.first : result.score,
     plays: (was?.plays ?? 0) + 1,
     seen: [...new Set([...(was?.seen ?? []), ...result.seen])],
-    last: { kind: result.kind, score: result.score, parts: result.parts, lean: result.lean, ledger: result.ledger, ...(worst ? { worst } : {}), ...(hit?.brag ? { brag: hit.brag } : {}), ...(result.extreme ? { extreme: result.extreme } : {}) },
+    last: { n: ++p.n, kind: result.kind, score: result.score, parts: result.parts, lean: result.lean, ledger: result.ledger, ...(worst ? { worst } : {}), ...(hit?.brag ? { brag: hit.brag } : {}), ...(result.extreme ? { extreme: result.extreme } : {}) },
   };
   // What went wrong this time is remembered. Doing it again without the mistake sets it right
   for (const k of Object.keys(p.flags)) if (k.startsWith(`${result.mission}/`)) delete p.flags[k];
@@ -156,6 +165,6 @@ export function daily(day, missions) {
 
 /** A score someone put in an older link: whole numbers from 0 to 100, or nothing. */
 export function dare(hash) {
-  const m = /^#beat=(\d{1,3})$/.exec(hash ?? "");
+  const m = /^#beat=(\d{1,3})(?:&r=[a-z0-9]{10})?$/.exec(hash ?? "");
   return m && Number(m[1]) <= 100 ? Number(m[1]) : undefined;
 }

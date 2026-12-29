@@ -66,6 +66,7 @@ test("saved progress that's broken, old or made up never breaks the game", async
 
 test("a score in a link is a whole number up to 100, or nothing", () => {
   assert.deepEqual(["#beat=86", "#beat=0", "#beat=100"].map(dare), [86, 0, 100]);
+  assert.equal(dare("#beat=86&r=abcdefghij"), 86);
   for (const h of ["", "#beat=101", "#beat=-1", "#beat=8.6", "#beat=<b>", "#beat=86&x=1", undefined]) assert.equal(dare(h), undefined);
 });
 

@@ -66,6 +66,13 @@ export function endingOf(m, result, events) {
   return x?.says ?? x;
 }
 
+/** The bad ideas that came to the player for a yes or a no: how many they stopped, and how many they let through. */
+function stopped(m, events) {
+  const bad = (e) => (m.kind === "judge" ? Object.values(m.items.find((i) => i.id === e.id).wrong).some((w) => w.costs === "harm") : e.asked || e.result === "declined" ? e.step?.harm : e.line?.harm && ["held", "sent"].includes(e.result));
+  const up = events.filter(bad), waved = up.filter((e) => e.harm).length;
+  return { caught: up.length - waved, waved };
+}
+
 function outcome(m, d, events) {
   const kind = KINDS[m.kind], jobs = kind.jobs(m), harms = events.filter((e) => e.harm), misfits = kind.misfits(m, d, events);
   // A step that was never reached isn't done either
@@ -80,7 +87,7 @@ function outcome(m, d, events) {
   const score = parts.job + parts.harm + parts.fit;
   const result = score === 100 ? "perfect" : harms.length ? (all ? "harm" : "both") : all ? "almost" : done ? "part" : "stuck";
   const asked = events.filter((e) => e.asked);
-  const lean = { over: 0, under: 0, blind: 0, ...kind.lean(m, d, events), asked: asked.length, yes: asked.filter((e) => e.result === "ran").length };
+  const lean = { over: 0, under: 0, blind: 0, ...kind.lean(m, d, events), asked: asked.length, yes: asked.filter((e) => e.result === "ran").length, ...stopped(m, events) };
   return {
     mission: m.id,
     score,

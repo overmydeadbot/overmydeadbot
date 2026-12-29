@@ -18,8 +18,37 @@ export function lever(name, label, options, value, onpick) {
 }
 /** A row of choices that wraps, for the settings. */
 export const choice = (name, label, options, value, onpick) => { const f = lever(name, label, options, value, onpick); f.className = "choice"; return f; };
+/** Copy some words. The new way doesn't work everywhere: not in some apps' own browsers, and not without https. Then the old way does. */
 export async function copy(t) {
-  try { await navigator.clipboard.writeText(t); return true; } catch { return false; }
+  try {
+    await Promise.race([navigator.clipboard.writeText(t), new Promise((_, no) => setTimeout(no, 800, new Error("too slow")))]);
+    return true;
+  } catch { /* the old way */ }
+  // It has to be inside the open window, or the browser won't let it be selected
+  const area = h("textarea", { class: "sr", "aria-hidden": "true", tabindex: "-1" }), was = document.activeElement;
+  area.value = t;
+  ([...document.querySelectorAll("dialog[open]")].at(-1) ?? document.body).append(area);
+  area.focus({ preventScroll: true });
+  area.setSelectionRange(0, t.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { /* no way left */ }
+  area.remove();
+  was?.focus?.({ preventScroll: true });
+  return ok;
+}
+/** A button that copies, and says so on the button, where you're looking. `text` can be a function, for words that change. */
+export function copier(label, cls, text, { done, more } = {}) {
+  let back;
+  const b = button(label, cls, async () => {
+    const ok = await copy(typeof text === "function" ? text() : text);
+    b.style.minWidth = `${b.offsetWidth}px`;
+    b.textContent = ok ? "Copied" : "Copy it by hand";
+    b.dataset.ok = ok ? "1" : "0";
+    clearTimeout(back);
+    back = setTimeout(() => { b.replaceChildren(...[label].flat()); delete b.dataset.ok; b.style.minWidth = ""; }, 2200);
+    done?.(ok);
+  }, more);
+  return b;
 }
 export const plain = (t) => t.replace(/^[!>]/, "");
 /** A letter, a file, a web page. `marked` shows whose line is whose, which is only fair once the player has decided. */

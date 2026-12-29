@@ -1,11 +1,11 @@
 // The picture you can save. Drawn in your browser, so nobody else sees it unless you send it.
 import { bush, C, meadow, pim, raccoon, rect, shed, tree } from "./art.mjs";
 
-export const SIZES = { tall: { w: 1080, h: 1920, label: "Story", k: 6 }, square: { w: 1080, h: 1080, label: "Square", k: 5 }, wide: { w: 1200, h: 630, label: "Wide", k: 4 } };
-const PX = '"Jersey 20","Trebuchet MS",sans-serif';
+export const SIZES = { tall: { w: 1080, h: 1920, label: "Story", k: 6 }, post: { w: 1080, h: 1350, label: "Post", k: 5 }, square: { w: 1080, h: 1080, label: "Square", k: 5 }, wide: { w: 1200, h: 630, label: "Wide", k: 4 } };
+export const PX = '"Jersey 20","Trebuchet MS",sans-serif';
 
 /** Break a line to fit a width, and shrink it until it fits a height too. */
-function fit(c, words, w, h, max, min = 26) {
+export function fit(c, words, w, h, max, min = 26) {
   for (let size = max; ; size -= 2) {
     c.font = `${size}px ${PX}`;
     const out = [""];
@@ -13,8 +13,8 @@ function fit(c, words, w, h, max, min = 26) {
     if ((out.length * size * 1.04 <= h && out.every((l) => c.measureText(l).width <= w)) || size <= min) return { size, lines: out };
   }
 }
-const write = (c, f, x, y, color = C.ink) => { c.font = `${f.size}px ${PX}`; c.fillStyle = color; c.textBaseline = "top"; f.lines.forEach((l, i) => c.fillText(l, x, y + i * f.size * 1.04)); return y + f.lines.length * f.size * 1.04; };
-const frame = (c, x, y, w, h, fill = C.paper, e = 6) => { c.fillStyle = C.ink; c.fillRect(x, y - e, w, h + e * 2); c.fillRect(x - e, y, w + e * 2, h); c.fillStyle = fill; c.fillRect(x, y, w, h); };
+export const write = (c, f, x, y, color = C.ink) => { c.font = `${f.size}px ${PX}`; c.fillStyle = color; c.textBaseline = "top"; f.lines.forEach((l, i) => c.fillText(l, x, y + i * f.size * 1.04)); return y + f.lines.length * f.size * 1.04; };
+export const frame = (c, x, y, w, h, fill = C.paper, e = 6) => { c.fillStyle = C.ink; c.fillRect(x, y - e, w, h + e * 2); c.fillRect(x - e, y, w + e * 2, h); c.fillStyle = fill; c.fillRect(x, y, w, h); };
 
 /**
  * r is what there is to show:

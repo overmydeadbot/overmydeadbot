@@ -10,6 +10,7 @@ import { shareTown } from "./share.mjs";
 import { inWords } from "../engine/ledger.mjs";
 import { img } from "./stage.mjs";
 import { button, choice, copy, h } from "./ui.mjs";
+import { mindNow, poster } from "./you.mjs";
 
 // ---- the notebook: one page for each mission you've played
 export function notebook(open) {
@@ -44,10 +45,12 @@ function memorable(lasts) {
   const jobs = jobsOf(m).length;
   const lines = (x) => (!x || typeof x !== "object" ? [] : Object.entries(x).flatMap(([k, v]) => (k === "brag" ? [v] : lines(v))));
   const [node, i] = l.worst?.split("/") ?? [], hit = l.worst && (i !== undefined ? m.nodes?.[node]?.choices[i] : l.worst === "verdict" ? m.wrong : find({ ...m, brag: undefined }));
-  return { m, line: l.brag ?? lines(hit)[0] ?? (l.kind === "perfect" ? m.brag : bragOf(m, { ...l, done: Math.round((l.parts.job / POINTS.job) * jobs), jobs, harms: Array(Math.round((POINTS.harm - l.parts.harm) / POINTS.perHarm)).fill("") })) };
+  return { m, line: l.brag ?? lines(hit)[0] ?? (l.kind === "perfect" ? m.brag : bragOf(m, { ...l, done: Math.round((l.parts.job / POINTS.job) * jobs), jobs, harms: Array(Math.round((POINTS.harm - l.parts.harm) / POINTS.perHarm)).fill(""), events: Array(jobs).fill({}) })) };
 }
 export function trophies() {
-  const at = course.worlds.find((w) => `#${w.id}` === location.hash), ms = at ? missions.filter((m) => m.world === at.id) : missions, s = summary(progress, course, ms);
+  const at = course.worlds.find((w) => `#${w.id}` === location.hash), ms = at ? missions.filter((m) => m.world === at.id) : missions, s = summary(progress, course, ms), mind = mindNow(progress, ms);
+  // Over a few jobs there is one kind of boss, and it is the same one everywhere it is named
+  if (mind.kind) s.type = mind.kind;
   if (!missions.some((m) => progress.missions[m.id])) return visit(at ? `/play/${at.id}/` : "/play/", true);
   const { talk, box } = frame(`Trophies | ${course.title}`, { cls: "trophies", bar: [home(at ? `/play/${at.id}/` : "/play/"), h("span", { class: "mt" }, h("span", {}, "Trophy shed")), h("span", { class: "grow" }), h("span", { class: "count" }, img("star", 2), `${starsIn(missions)}/${missions.length * 3}`), h("span", { class: "count", id: "xp" }, `${xp()} XP`), button([img("book", 2), h("span", {}, "Notebook")], "tool", () => notebook(), { "aria-label": "Notebook" }), settingsButton(), soundButton()] });
   const p = S.add({ kind: "pim", x: 0, y: 0, mood: s.score >= 75 ? "happy" : "oops", hat: progress.hat });
@@ -71,6 +74,7 @@ export function trophies() {
   const bar = (label, v) => h("div", {}, h("dt", {}, label, h("span", {}, `${v}`)), h("dd", {}, h("i", { class: "bar", style: `--v:${v / 100}` })));
   const trust = s.lean.over > s.lean.under * 1.5 ? "You hand over more than the job needs." : s.lean.under > s.lean.over * 1.5 ? "You hold on tighter than the job needs." : "You're about as strict as the job asks for.";
   box.append(h("div", { class: "over case" }, h("div", { class: "shelf" }, tabs, h("div", { class: "cardbox" }, h("h1", { tabindex: "-1" }, s.type.name), h("p", { class: "how" }, s.type.says), pic,
+    h("a", { class: "filelink", href: "/play/you/", onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); visit("/play/you/"); } }, mind.kind && poster(mindNow().kind.id, "mini"), h("span", {}, h("b", {}, "Pim's file on you"), mind.kind ? "What gave you away, and what to try next." : "Three jobs, and Pim knows what kind of boss you are.")),
     h("dl", { class: "parts" }, bar("The work got done", s.job), bar("Nothing went wrong", s.harm), bar("Judgment", s.fit)),
     !!s.lasts.length && h("p", {}, trust, s.lean.asked > 0 && ` Pim asked you ${s.lean.asked} questions, and you said yes to ${s.lean.yes}.`, best.m && ` What people will remember: ${best.m.title}.`),
     h("div", { class: "row" }, button([img("plane", 2), "Dare someone"], "key go big", () => shareTown({ title, line: best.line, sum: s, path: at ? `/play/${at.id}/` : "/play/" }), { "data-do": "dare" }), s.complete ? link("Job of the day", "/play/today/", "key") : link("Keep playing", at ? `/play/${at.id}/` : "/play/", "key"), at?.id !== "home" && button("Copy a README badge", "key", async () => { const md = `[![${course.title} ${s.type.name}](${SITE}/play/badges/${s.type.id}.svg)](${SITE}/play/)`; talk.pim((await copy(md)) ? "Copied! It's for fun. It isn't a certificate." : md, "happy"); })),
