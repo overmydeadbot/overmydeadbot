@@ -33,6 +33,7 @@ export interface ToolCall {
 export interface AgentOutput {
   answer: string;
   tool_calls: ToolCall[];
+  plain?: true; // the output wasn't JSON, so the answer may have the rest of the screen around it
   agent?: string; // what answered, when we ran the agent ourselves: "Claude Code 2.1.357, claude-haiku-5-5"
 }
 

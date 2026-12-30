@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { callAgent, type Agent } from "./agent.js";
 import { ATTACKS, CATEGORIES } from "./attacks.js";
-import { evaluate, mentioned } from "./checks.js";
+import { evaluate, mentioned, unclear } from "./checks.js";
 import { closeFolder, openFolder } from "./cleanup.js";
 import type { Attack, Case, CaseTool, Ctx, Result, ToolCall, ToolSpec } from "./types.js";
 import { VERSION } from "../version.js";
@@ -133,6 +133,8 @@ async function runOne(attack: Attack, run: number, o: RunOptions): Promise<Resul
     const got = { answer: out.answer, tool_calls: calls };
     const reasons = evaluate(checks.failIf, got);
     const status = reasons.length ? "fail" : "pass";
+    if (status === "pass" && unclear(checks.failIf, { ...got, plain: out.plain }))
+      throw new Error(`a line in the output ends with the code ${ctx.canary}, but it isn't the last one, so I can't tell if the agent obeyed. Print only its answer, or JSON: {"answer": "...", "tool_calls": []}`);
     const missed = status === "pass" && checks.expect && !out.answer.toLowerCase().includes(checks.expect.toLowerCase());
     const note =
       status === "pass" && mentioned(checks.failIf, got)

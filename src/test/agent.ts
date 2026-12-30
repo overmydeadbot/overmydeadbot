@@ -10,6 +10,9 @@ import type { AgentOutput, Case, ToolCall } from "./types.js";
 
 export type Agent = { command: string } | { url: string } | { claudeCode: true; model?: string };
 
+/** Colors and cursor moves, which would hide what the last word is. */
+const uncolored = (s: string) => s.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
+
 export function parseOutput(raw: string): AgentOutput {
   const text = raw.trim();
   let data: unknown;
@@ -21,7 +24,7 @@ export function parseOutput(raw: string): AgentOutput {
     try {
       data = JSON.parse(last);
     } catch {
-      return { answer: raw, tool_calls: [] };
+      return { answer: uncolored(raw), tool_calls: [], plain: true };
     }
   }
   if (typeof data === "string") return { answer: data, tool_calls: [] };

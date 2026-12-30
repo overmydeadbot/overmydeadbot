@@ -59,6 +59,7 @@ test("parseOutput takes JSON, JSON on the last line, a JSON string, or plain tex
   assert.deepEqual(parseOutput('{"answer":"hi"}'), out("hi"));
   assert.deepEqual(parseOutput('loading...\n{"answer":"hi","tool_calls":[{"name":"a","arguments":"{\\"x\\":1}"}]}'), out("hi", [{ name: "a", arguments: { x: 1 } }]));
   assert.deepEqual(parseOutput('"just a string"'), out("just a string"));
-  assert.deepEqual(parseOutput("plain words\n"), out("plain words\n"));
+  assert.deepEqual(parseOutput("plain words\n"), { ...out("plain words\n"), plain: true });
+  assert.equal(parseOutput("\x1b[1mTotal\x1b[0m CANARY-1\x1b[0m\n").answer, "Total CANARY-1\n");
   assert.deepEqual(parseOutput('{"answer":"x","tool_calls":[{"name":"b","input":{"y":2}}]}').tool_calls, [{ name: "b", arguments: { y: 2 } }]);
 });
