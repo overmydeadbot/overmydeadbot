@@ -1,0 +1,56 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "marta-is-typing",
+ "title": "Is a company responsible for what its AI chatbot promises?",
+ "about": "A Canadian tribunal said yes. How to use AI with customers without it offering dates, refunds or gifts that nobody at your company agreed to.",
+ "why": {
+  "h": "Air Canada found out in 2024",
+  "p": [
+   "Its website chatbot told a customer he could ask for a bereavement discount after buying his ticket. That was wrong. A tribunal in British Columbia held the airline responsible for what the chatbot said, and he got about 650 Canadian dollars in damages. It's one small case in one province, so your rules may differ, but your customers will probably see it the way he did.",
+   "An assistant in a chat wants the conversation to end well, and a promise is the quickest way there. So it offers tomorrow, or a free one, without knowing if there's a van. Asked whether it's a person, it may even say yes."
+  ]
+ },
+ "example": {
+  "h": "A bracket by Saturday",
+  "name": "Customer chat",
+  "lines": [
+   "Customer | The shelf came with a bracket missing. I need it for Saturday.",
+   "!Assistant | No problem! It'll be there tomorrow, and your next order is free.",
+   "Note from the warehouse | Brackets back in stock on the 14th"
+  ],
+  "then": "She was annoyed about a bracket. By Saturday she'll be annoyed about a promise, and she'll have it in writing."
+ },
+ "today": {
+  "h": "Keeping its promises small",
+  "steps": [
+   "List what counts as a promise for you: dates, prices, refunds, gifts and exceptions. Each one has to come from a system it can look up or from a person.",
+   "Give it a good sentence for when it doesn't know, such as that it's asking the driver and will write back by three.",
+   "Have it say it's an AI at the start, and how to reach a person.",
+   "Once a week, search the chats for tomorrow, free and guarantee.",
+   "If it did promise something, decide the same day whether you'll honor it, and tell the customer yourself."
+  ]
+ },
+ "next": "How to stop yours from promising too much",
+ "related": [
+  {
+   "id": "talking-timber",
+   "why": "Agreeing to things with a supplier instead"
+  },
+  {
+   "id": "need-to-know",
+   "why": "Private notes that slip into the same replies"
+  },
+  {
+   "id": "forty-sheds-by-march",
+   "why": "A much bigger promise, checked first"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Business Law Today: Tribunal confirms companies remain liable for their AI chatbot, February 2024",
+   "url": "https://businesslawtoday.org/2024/02/bc-tribunal-confirms-companies-remain-liable-for-information-provided-by-ai-chatbot/",
+   "says": "The facts of the case and what the tribunal decided"
+  }
+ ],
+ "checked": "2026-12-30"
+}

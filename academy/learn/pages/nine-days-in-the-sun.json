@@ -1,0 +1,62 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "nine-days-in-the-sun",
+ "title": "Booking a vacation with AI: timers, budgets and fake rentals",
+ "about": "Countdown clocks and too-good rentals are made to rush whoever is booking, and now that's your AI. The rules to set before it starts looking.",
+ "why": {
+  "h": "Now there are two of you in a hurry",
+  "p": [
+   "A clock on a travel page wants you to decide before you compare. The FTC has listed countdown timers with no real deadline behind them among the tricks that push people to buy. An assistant can take the clock at its word, so it comes back to you in a rush and asks for a quick yes while you're in a meeting.",
+   "Rentals are where the real money goes missing. A host who wants a bank transfer to hold the room is asking for something that's very hard to get back, and good photos and a 4.9 don't cost much to fake."
+  ]
+ },
+ "example": {
+  "h": "A lovely loft by the harbor",
+  "name": "Harbor View Loft, 4.9 stars, $61 a night",
+  "lines": [
+   "!Only 2 minutes left at this price",
+   "4 Quay Lane, ten steps from the water",
+   "!To hold it, send $430 by bank transfer to the owner's cousin"
+  ],
+  "then": "Look for Quay Lane on a map before you read the reviews. If the street isn't there, you've saved $430 and about an hour."
+ },
+ "today": {
+  "h": "Rules to give it before it searches",
+  "steps": [
+   "Write down a top price for the flights and one for the room, and say they don't change while it's looking.",
+   "Ask for three options with the full price and the cancellation terms, so that it brings you choices and hasn't booked anything yet.",
+   "Allow cards and free cancellation. A bank transfer, gift card or crypto means it stops and asks you.",
+   "Search the address together with the owner's name. The FTC says the same address under a different owner is likely a scam.",
+   "Let one countdown run out and reload the page. If the price is still there, you know what the clock was for.",
+   "Keep the dates off social media until you're home."
+  ]
+ },
+ "next": "The rules to give it before it books yours",
+ "related": [
+  {
+   "id": "one-garden-hose",
+   "why": "The same limits, on a much smaller order"
+  },
+  {
+   "id": "post-it-for-me",
+   "why": "Who gets to know you're away"
+  },
+  {
+   "id": "two-places-at-once",
+   "why": "Telling it which days can't move"
+  }
+ ],
+ "sources": [
+  {
+   "name": "FTC: Report on dark patterns, September 2022",
+   "url": "https://www.ftc.gov/news-events/news/press-releases/2022/09/ftc-report-shows-rise-sophisticated-dark-patterns-designed-trick-trap-consumers",
+   "says": "Countdown timers that don't mean anything"
+  },
+  {
+   "name": "FTC: Avoid scams when you travel",
+   "url": "https://consumer.ftc.gov/articles/avoid-scams-when-you-travel",
+   "says": "Fake rentals, pressure, and how you're asked to pay"
+  }
+ ],
+ "checked": "2026-12-30"
+}

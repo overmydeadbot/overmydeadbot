@@ -219,7 +219,7 @@ export async function mission(written, how = {}) {
     if (whole) tally("world", m.world);
     const result = { m, r, line, type, code: pack(m, d, seed), daily: how.daily?.n, theirs: dare?.theirs.score, back: how.dare && dare ? how.dare : undefined };
     const tell = h("h1", { tabindex: "-1" }, r.headline);
-    const money = inWords(r.ledger), told = story(m, r);
+    const money = inWords(r.ledger), told = story(m, r), command = m.world === "lab" && m.product?.command;
     const first = whole ? link(`How you did on ${town.id === "home" ? "Alder Street" : town.id === "work" ? "the job" : "the bench"} →`, `/play/done/#${town.id}`, "key go big") : next ? link(`Next: ${next.title} →`, `/play/${next.id}/`, "key go big") : link("Trophy shed →", "/play/done/", "key go big");
     const p = h("div", { class: "panel" },
       how.board && onBoard({ g: how.board.g, code: result.code }),
@@ -239,8 +239,10 @@ export async function mission(written, how = {}) {
       got.rank && h("p", { class: "gain rank" }, img("key", 2), h("span", {}, h("b", {}, got.rank.name), "That's what they call you now.")),
       h("div", { class: "row" }, ...(short ? [button("Try again →", "key", again), next && next !== m && link("Skip to the next one", `/play/${next.id}/`, "key")] : [first, button("Again", "key", again)])),
       offer({ jobs: Object.keys(progress.missions).length }),
-      h("div", { class: "learn" }, h("p", { class: "small" }, "Worth remembering"), h("h2", {}, m.takeaway), m.term && h("details", {}, h("summary", {}, `There's a name for that: ${m.term.name}`), h("p", {}, m.term.says), m.term.more && h("p", {}, m.term.more))),
-      m.product && h("div", { class: "own", "data-mission": m.id }, h("p", { class: "small" }, "If you run an agent yourself"), h("p", {}, m.product.says), h("div", { class: "row" }, m.product.command && copier("Copy the command", "key", m.product.command, { more: { "data-do": "command", title: m.product.command } }), button("Show me how", "key", () => notebook(m.id), { "data-do": "how" })), m.product.command && h("code", {}, m.product.command), h("p", { class: "small" }, m.product.honest)),
+      h("div", { class: "learn" }, h("p", { class: "small" }, "Worth remembering"), h("h2", {}, m.takeaway), m.term && h("details", {}, h("summary", {}, `There's a name for that: ${m.term.name}`), h("p", {}, m.term.says), m.term.more && h("p", {}, m.term.more)),
+        // One next step. Someone in the lab can try a command, everyone else gets what to do about it in real life
+        !command && m.learn && h("a", { class: "text", href: `/learn/${m.id}/`, "data-do": "learn" }, `${m.learn} →`)),
+      command && h("div", { class: "own", "data-mission": m.id }, h("p", { class: "small" }, "If you run an agent yourself"), h("p", {}, m.product.says), h("div", { class: "row" }, copier("Copy the command", "key", command, { more: { "data-do": "command", title: command } }), button("Show me how", "key", () => notebook(m.id), { "data-do": "how" })), h("code", {}, command), h("p", { class: "small" }, m.product.honest)),
       h("p", { class: "small" }, seen < can ? `You've seen ${seen} of ${can} ways this can go wrong. Some of them are worth it.` : "You've seen every way this can go wrong.", " ", m.world === "lab" && h("a", { class: "text", href: `${REPO}/blob/main/docs/contributing/missions.md` }, "Write a mission")));
     over(p, "end");
     if (won === 3) for (let i = 0; i < 4; i++) S.burst(S.W * (0.2 + 0.2 * i), S.H * 0.4, [C.gold, C.you, C.red, C.green], 22, { up: 170 });

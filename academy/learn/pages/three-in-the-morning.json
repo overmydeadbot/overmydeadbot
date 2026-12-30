@@ -1,0 +1,63 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "three-in-the-morning",
+ "title": "Your AI agent went wrong: what to do in the first hour",
+ "about": "Stop the one thing it's doing, keep the record, find out what changed, and tell the people it touched. An incident plan for AI agents you can write today.",
+ "why": {
+  "h": "Pulling the plug is only sometimes right",
+  "p": [
+   "If the same agent also takes orders and answers customers, switching all of it off gives you three problems where you had one. Google's book on running services has an order for this that carries over well: limit the damage, get the service back, and keep the evidence so you can find the cause.",
+   "Agents add something of their own. They act on text, so the cause may be a page that somebody edited yesterday, and restarting won't help with that. And if you ask the agent to clean up, it'll do it with the same misunderstanding that caused the mess."
+  ]
+ },
+ "example": {
+  "h": "A night with too many discounts",
+  "name": "The report, the next day",
+  "lines": [
+   "2:04 | Normal, about 6 discount codes an hour",
+   "!2:11 | 140 codes in five minutes. The alarm goes off",
+   "2:16 | Discounts switched off. Order tracking keeps running",
+   "2:30 | Cause found: a help page edited at 1:50 promises everyone 30%",
+   "9:00 | A person writes to all 140 customers"
+  ],
+  "then": "It took five minutes from the alarm to the switch, and that's because somebody had made the switch a month before."
+ },
+ "today": {
+  "h": "Write this down while it's quiet",
+  "steps": [
+   "For each thing the agent does, note how to turn off only that. Then try it once.",
+   "Set an alarm on counts, like refunds or emails per hour, against what a normal night looks like.",
+   "Keep a log it can't edit, with the time, the tool, the arguments and what the agent had just read.",
+   "Decide who gets the call, and who's allowed to switch things off without asking.",
+   "Afterward, write one page on what happened, when, who it touched and what's different now. Tell the customers yourself."
+  ]
+ },
+ "next": "How to write this plan for your own agent",
+ "related": [
+  {
+   "id": "ask-me-first",
+   "why": "Making the big ones ask, so the night stays quiet"
+  },
+  {
+   "id": "twenty-runs-left",
+   "why": "Catching a change like that before it ships"
+  },
+  {
+   "id": "names-lie",
+   "why": "Finding the tools worth a switch of their own"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Google SRE Book: Managing incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "says": "What on-call engineers do first, and who does what"
+  },
+  {
+   "name": "NIST SP 800-61 Rev. 3: Incident response recommendations",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "says": "NIST's recommendations for planning ahead"
+  }
+ ],
+ "checked": "2026-12-30"
+}

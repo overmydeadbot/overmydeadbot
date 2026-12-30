@@ -1,0 +1,30 @@
+/* The reading pages. Same colors and pixels as the game, and small enough to stand alone. */
+:root{--ink:#1C1626;--paper:#FBF6E9;--gold:#FFCF4A;--teal:#157A72;--soft:#5B5268;--link:#1F5FB0;--px:"Jersey 20","Trebuchet MS",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--edge:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 18px/1.6 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-underline-offset:3px}ul,ol{list-style:none;padding:0}
+:focus-visible{outline:4px solid var(--gold);outline-offset:4px;box-shadow:0 0 0 4px var(--ink)}
+h1,h2{font-family:var(--px);font-weight:400;line-height:1;text-wrap:balance}h1{font-size:clamp(42px,5.2vw,68px)}h2{font-size:34px;margin-bottom:14px}
+.small{font-size:15px;color:var(--soft)}
+body>header{display:flex;align-items:center;justify-content:space-between;gap:4px 24px;min-height:56px;padding:0 24px;background:var(--ink);color:var(--paper);font:400 20px/1 var(--px)}
+body>header a{color:inherit;text-decoration:none;padding:14px 0;white-space:nowrap}body>header nav{display:flex;gap:22px}body>header a:hover,[aria-current]{color:var(--gold)}
+main{width:min(100% - 48px,1080px);margin:0 auto;padding:30px 0 72px}
+.trail{display:flex;gap:10px;font-size:16px;margin-bottom:18px}.trail a{padding:6px 0}.trail a+a::before{content:"/";color:var(--soft);display:inline-block;margin-right:10px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:32px 48px;align-items:center}
+.lede{font-size:20px;line-height:1.5;color:var(--soft);margin-top:18px;max-width:640px}
+.job{display:block;position:relative;box-shadow:var(--edge);margin:4px}.job img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.key{position:absolute;right:14px;bottom:14px;font:400 26px/1 var(--px);background:var(--gold);color:var(--ink);padding:13px 20px;box-shadow:var(--edge)}.job:hover .key{background:#fff}
+article{max-width:680px}article section,.more,.from{margin-top:48px}article p+p{margin-top:16px}
+figure{background:#fff;box-shadow:var(--edge);margin:4px 4px 24px;padding:16px 20px 18px}
+figcaption{font:500 15px/1.4 var(--mono);color:var(--soft);padding-bottom:10px;border-bottom:3px solid var(--ink)}figcaption small{font:inherit;float:right;margin-left:12px}
+figure ul{margin:0 -10px}figure li{display:flex;flex-wrap:wrap;gap:0 16px;padding:9px 10px;border-bottom:2px dotted #B7ADC5;line-height:1.4}figure li:last-child{border:0}figure b{flex:0 1 190px;font-weight:600}figure li span{flex:1 1 200px;overflow-wrap:anywhere}figure b~span:nth-child(3){flex:0 0 60px}
+figure .bad,mark{background:#FFE3CC;color:inherit}figure .code{font:500 15px/1.5 var(--mono)}figure .code li{white-space:pre-wrap}figure .code b{flex-basis:170px}
+ol{counter-reset:n;display:grid;gap:14px}ol li{counter-increment:n;padding-left:48px;position:relative}ol li::before{content:counter(n);position:absolute;left:0;top:0;width:30px;height:30px;display:grid;place-items:center;background:var(--gold);font:400 21px/1 var(--px)}
+.take{margin:52px 4px 0!important;background:#CDEAE6;box-shadow:var(--edge);padding:20px 22px 22px;font:400 27px/1.18 var(--px)}
+.own{background:#E7DFF7;padding:20px 22px 22px}.own h2{font-size:28px}code{font:inherit}pre{background:var(--ink);color:var(--paper);padding:14px 16px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.5 var(--mono);margin:16px 0}
+.more ul,.from ul,.all ul{border-top:3px solid var(--ink)}.more li,.from li,.all li{padding:12px 0;border-bottom:2px dotted #B7ADC5}.more a,.all li a{font-weight:600}
+.more span,.from span,.all span{display:block;color:var(--soft);font-size:16px;line-height:1.45}.more,.from{max-width:680px}.from h2{font-size:26px}.from li{font-size:16px}.from .small{margin-top:12px}
+.all section{margin-top:52px;scroll-margin-top:16px;max-width:760px}
+footer{background:var(--ink);color:#C9C0D6;padding:26px 24px 34px;display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between;font-size:16px}footer a{color:var(--paper)}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:17px}main{width:calc(100% - 36px);padding-top:16px}body>header{padding:0 18px;flex-wrap:wrap}body>header nav{gap:18px}body>header a{padding:12px 0}.lede{font-size:18px}h2{font-size:30px}figure{padding:14px 16px}figure b{flex-basis:100%}figure .code b{flex-basis:100%}figure li span,figure b~span:nth-child(3){flex:1 1 auto}.take{font-size:24px}}

@@ -1,0 +1,63 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "least-privilege",
+ "title": "How much access should an AI assistant have at work?",
+ "about": "An assistant that can open everything will find things to help with. How to work out the least access a job needs, using a monthly report as the example.",
+ "why": {
+  "h": "Nobody has to attack you for this to go wrong",
+  "p": [
+   "Somebody asks for a report, and the assistant can open the whole shared drive because that was quicker to set up. While it's in there it notices some duplicates to clean up and an old price to correct. All of it was meant well, nobody asked for any of it, and you find out when a colleague can't find August.",
+   "The name for the fix is least privilege. NIST describes it as giving people, and the programs working for them, the minimum access they need for the task. With an assistant it has an extra benefit, which is that you don't have to guess what it might decide to improve."
+  ]
+ },
+ "example": {
+  "h": "One report, two doors",
+  "name": "Job: a one-page summary of March support tickets",
+  "lines": [
+   "Support tickets | read",
+   "Reports folder | write",
+   "!Staff folder | closed",
+   "!Website | closed",
+   "!Customer list | closed"
+  ],
+  "then": "It has five places it could go and the job needs two. Read and write are separate decisions as well, so it can count the tickets without being able to close one."
+ },
+ "today": {
+  "h": "Working out what a job needs",
+  "steps": [
+   "Write the job in one sentence, then list what you'd have to open to do it by hand. That's the list.",
+   "For each thing on it, decide between reading and changing. It's nearly always reading.",
+   "Make one folder for what it produces, and let it write there and nowhere else.",
+   "Run it once. If you gave too little, the report has a gap and you'll see it straight away. Too much is quiet until something breaks.",
+   "Take the access away again when the job stops."
+  ]
+ },
+ "next": "How to work this out for your own files",
+ "related": [
+  {
+   "id": "need-to-know",
+   "why": "The same idea, inside one customer record"
+  },
+  {
+   "id": "can-i-have-the-file",
+   "why": "When people ask for access instead"
+  },
+  {
+   "id": "one-token-one-job",
+   "why": "The developer version, with a key for software"
+  }
+ ],
+ "sources": [
+  {
+   "name": "NIST glossary: Least privilege",
+   "url": "https://csrc.nist.gov/glossary/term/least_privilege",
+   "says": "The definition, with programs acting for people included"
+  },
+  {
+   "name": "OWASP: LLM06:2025 Excessive Agency",
+   "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+   "says": "Why extra access makes an AI's mistakes bigger"
+  }
+ ],
+ "checked": "2026-12-30"
+}

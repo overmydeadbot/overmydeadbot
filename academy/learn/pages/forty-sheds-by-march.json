@@ -1,0 +1,62 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "forty-sheds-by-march",
+ "title": "Can you trust AI with a business decision? Ask what it assumed",
+ "about": "A confident yes can rest on a guess that nobody mentioned. What to ask an AI, and which two people to call, before you promise something big.",
+ "why": {
+  "h": "The number may be fine",
+  "p": [
+   "Ask an assistant if you can take on a big order and you'll probably get an answer with a number in it. What you don't get is the list of things it filled in along the way, like who does the work, whether the material is there and when the money comes. It may not tell you that it didn't know.",
+   "There's a reason it sounds so sure. OpenAI's researchers wrote in 2025 that models are trained and scored in ways that reward a guess over admitting they're unsure, a bit like an exam where a blank gets you zero. So the confident tone doesn't tell you much about your business."
+  ]
+ },
+ "example": {
+  "h": "A wedding in June",
+  "name": "You: can we cater for 180 on June 6?",
+  "lines": [
+   "Assistant | Yes! At $42 a head, that's $7,560.",
+   "!It assumed | five cooks",
+   "You have | three, and one of them is getting married that weekend"
+  ],
+  "then": "The multiplication was right and the answer was still no. Nobody would've known until June if somebody hadn't asked about the cooks."
+ },
+ "today": {
+  "h": "Before your next big yes",
+  "steps": [
+   "Ask it to list every assumption behind the answer, and how sure it is of each one.",
+   "Then ask what would have to happen for this to fail.",
+   "Take the two biggest assumptions to the people who'd know, usually the one who does the work and the one who pays the bills.",
+   "Look for an answer between yes and no, like half now and half later, or a deposit first.",
+   "If it only just fits, count it as not fitting, because somebody is going to get the flu.",
+   "Send the answer yourself. You're the one who has to keep it."
+  ]
+ },
+ "next": "What to ask before your next big yes",
+ "related": [
+  {
+   "id": "marta-is-typing",
+   "why": "Small promises to one customer at a time"
+  },
+  {
+   "id": "somebody-new-at-nine",
+   "why": "Deciding which work an AI can take over"
+  },
+  {
+   "id": "talking-timber",
+   "why": "What to keep to yourself once you start talking terms"
+  }
+ ],
+ "sources": [
+  {
+   "name": "OpenAI: Why language models hallucinate",
+   "url": "https://openai.com/index/why-language-models-hallucinate/",
+   "says": "Why models guess instead of saying they don't know"
+  },
+  {
+   "name": "OWASP: LLM09:2025 Misinformation",
+   "url": "https://genai.owasp.org/llmrisk/llm092025-misinformation/",
+   "says": "Relying on an answer without checking it"
+  }
+ ],
+ "checked": "2026-12-30"
+}

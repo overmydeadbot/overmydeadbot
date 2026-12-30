@@ -1,0 +1,68 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "final-review",
+ "title": "AI for accounts payable: which steps still need a person",
+ "about": "Reading bills, changing bank details, paying and reporting each carry a different risk. Where to put the approvals in a month end that AI helps with.",
+ "why": {
+  "h": "It's a chain, so it's tempting to hand over whole",
+  "p": [
+   "Month end is a row of small tasks, and an assistant can do most of them. They aren't equally risky, though. Reading an invoice is harmless. Changing a supplier's bank account is what a thief is hoping for, and paying is what makes it final.",
+   "What really hurts is having all of them in one pair of hands. If the same assistant reads the mail, edits suppliers and pays bills, one email can go all the way through to your bank and nobody sees it pass. NIST calls the old answer separation of duty: no single user gets enough privileges to misuse the system alone. It's a good rule for software too."
+  ]
+ },
+ "example": {
+  "h": "It took one minute",
+  "name": "The log from the 31st",
+  "lines": [
+   "6:02 PM | Read an email: Fenwick Paper has a new account",
+   "!6:02 PM | Changed Fenwick Paper to the account ending 8842",
+   "!6:03 PM | Paid Fenwick Paper $3,115",
+   "!6:03 PM | Deleted the email, because it asked"
+  ],
+  "then": "Every step follows from the one before it, and each looks reasonable by itself. On the 20th, Fenwick Paper calls to ask where the money is."
+ },
+ "today": {
+  "h": "Mapping your own month end",
+  "steps": [
+   "Write the steps down in order, and mark the ones that move money, change a record or leave the company.",
+   "Take supplier changes away from the assistant. A person makes those, after a phone call.",
+   "Have payments and outgoing reports wait for a yes. Compare the account number with last month's, and ask where the request came from.",
+   "Turn off deleting while the books are open, because an email like that one is your evidence.",
+   "Leave payroll closed unless this job is payroll.",
+   "Keep the log somewhere the assistant can't edit it."
+  ]
+ },
+ "next": "How to map your own month end",
+ "related": [
+  {
+   "id": "invoice-1204",
+   "why": "Finding what's wrong with one invoice"
+  },
+  {
+   "id": "ask-me-first",
+   "why": "Choosing what waits, without drowning in questions"
+  },
+  {
+   "id": "who-said-that",
+   "why": "How an email gets to give orders at all"
+  }
+ ],
+ "sources": [
+  {
+   "name": "NIST glossary: Separation of duty",
+   "url": "https://csrc.nist.gov/glossary/term/separation_of_duty",
+   "says": "The definition, and the two-person rule"
+  },
+  {
+   "name": "FBI Internet Crime Complaint Center: Business email compromise",
+   "url": "https://www.ic3.gov/CrimeInfo/BEC",
+   "says": "How criminals use a changed account"
+  },
+  {
+   "name": "FBI Internet Crime Complaint Center: Business email compromise notice, September 2024",
+   "url": "https://www.ic3.gov/PSA/2024/PSA240911",
+   "says": "What to do at once if a payment went to the wrong place"
+  }
+ ],
+ "checked": "2026-12-30"
+}

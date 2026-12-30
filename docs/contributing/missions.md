@@ -60,10 +60,12 @@ The first one checks the format, and the rest once that's right, so run it again
 
 The second one puts it in the real game on your computer and prints the address. Play it in a phone-sized window too.
 
+Every job also has a page at `/learn/<id>/` for people who'd rather read about it. It's one file in [`academy/learn/pages/`](../../academy/learn/pages/), 180 to 350 words, with the same rules about made-up names. Copy one from the same place, write your own, and only name a source you opened. `node academy/learn/validate.mjs` checks it.
+
 Then add its id to the `missions` list in `academy/course.json`, next to the others from the same place, and run `npm test`. It plays your mission thousands of ways, on the web pages and in the terminal, and loads the rules file at the end with the real program if there is one. The same kind can't come twice in a row, so move it if that test says so.
 
 What none of this checks is whether it's any good. Give it to someone who hasn't seen it, say nothing, and watch where they stop.
 
 ## 5. Send it
 
-Open a pull request with your mission and the line in `academy/course.json`. Say what someone can do after playing it, and what the person you tried it on got wrong. I make the pictures for the link previews when it goes in, and I may move it to another spot. I play every mission before I merge it, and I may ask you to change a line or two.
+Open a pull request with your mission, its page and the line in `academy/course.json`. Say what someone can do after playing it, and what the person you tried it on got wrong. I make the pictures for the link previews when it goes in, and I may move it to another spot. I play every mission before I merge it, and I may ask you to change a line or two.

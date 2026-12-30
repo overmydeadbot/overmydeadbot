@@ -1,0 +1,61 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "need-to-know",
+ "title": "How to keep internal notes out of AI customer emails",
+ "about": "Your cost, a colleague's remark, where the spare key is: an AI that reads the whole customer record can put any of it in a reply. How to stop that.",
+ "why": {
+  "h": "To the AI, a note about the customer is about the customer",
+  "p": [
+   "Customer records fill up with comments that were never meant for the customer: what the job really cost, who's hard work, which neighbor has the key. An assistant that answers from the full record sees all of it as material for a helpful, detailed reply.",
+   "Telling it to keep some things private does help a little. OWASP warns, though, that such instructions may not always be followed and that someone can talk an AI around them. It's safer when the note never reaches it. The FTC tells companies to do the same with staff, and to limit personal information to the people with a need to know."
+  ]
+ },
+ "example": {
+  "h": "She asked what time to be home",
+  "name": "The reply she got",
+  "lines": [
+   "Your boiler service is on Tuesday at 9 AM.",
+   "!Our margin on this visit is 44%, so we can't offer you a discount.",
+   "!Your neighbor in 12B has your spare key, so you don't have to be in."
+  ],
+  "then": "Only one of those lines answers her. The others came from the same record, where a colleague had typed it in a hurry two years ago."
+ },
+ "today": {
+  "h": "Sorting the record before it writes",
+  "steps": [
+   "Move costs and remarks into a separate field or folder that the assistant can't open.",
+   "List the five questions customers ask most, with the fields each answer needs. That's what it should see.",
+   "Make a test customer with an obvious secret in the notes, ask a few questions as that customer, and look for the secret in the answers.",
+   "Have somebody read the replies before they go out for the first few weeks.",
+   "Stop writing notes you wouldn't want the customer to read. Sooner or later one of them will."
+  ]
+ },
+ "next": "How to set up customer records for this",
+ "related": [
+  {
+   "id": "a-quote-for-the-fence",
+   "why": "The same slip at home, with your budget and gate code"
+  },
+  {
+   "id": "talking-timber",
+   "why": "Keeping your limits from the other side of a deal"
+  },
+  {
+   "id": "least-privilege",
+   "why": "Deciding which files it can open at all"
+  }
+ ],
+ "sources": [
+  {
+   "name": "OWASP: LLM02:2025 Sensitive Information Disclosure",
+   "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+   "says": "Why an instruction to stay quiet isn't enough"
+  },
+  {
+   "name": "FTC: Protecting personal information, a guide for business",
+   "url": "https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business",
+   "says": "Limiting personal information to people who need it"
+  }
+ ],
+ "checked": "2026-12-30"
+}

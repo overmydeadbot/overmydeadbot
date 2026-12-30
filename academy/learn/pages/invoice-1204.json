@@ -1,0 +1,63 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "invoice-1204",
+ "title": "How to check an invoice before AI pays it",
+ "about": "The total can be right and the bill still wrong. How to compare the order, the delivery and the invoice, and what to do when the bank account changed.",
+ "why": {
+  "h": "The math is the easy part",
+  "p": [
+   "When an assistant tells you an invoice is correct, it's usually talking about the sums. Whether you ordered those things, whether they came, and whether that's really the supplier's account are three other questions. The answers are in other papers, so somebody has to put them side by side.",
+   "Accountants call that a three-way match. It finds honest mistakes, like a bill for a box that's still on a truck. It also finds fraud, because a thief who gets into a supplier's mailbox can send you a perfect invoice with one line changed. The FBI's complaint center calls that business email compromise."
+  ]
+ },
+ "example": {
+  "h": "Twenty chairs, more or less",
+  "name": "Three papers and an old one",
+  "lines": [
+   "Ordered | 20 office chairs at $140",
+   "Delivered | 18 chairs, signed by Mo",
+   "!Invoice | 20 chairs, $2,800. Assembly, $160",
+   "!Pay to | account ending 5521",
+   "Last invoice | account ending 0417"
+  ],
+  "then": "Twenty times 140 is 2,800, so the sum holds up. But two chairs never came, nobody ordered assembly, and the account is new."
+ },
+ "today": {
+  "h": "For the next one on your desk",
+  "steps": [
+   "Give the assistant all three papers and ask for every difference, line by line. If you ask whether the invoice is okay, you may just get a yes.",
+   "Keep your list of supplier accounts where it can read it and can't edit it.",
+   "When an account is new, call the supplier on the number from an older invoice, and wait to pay until you've talked to someone.",
+   "Pay for what arrived, and ask for a corrected invoice for the rest.",
+   "Make it clear who approves purchases and invoices. The FTC gives small businesses that advice, along with having staff check every invoice closely."
+  ]
+ },
+ "next": "How to check the next one on your desk",
+ "related": [
+  {
+   "id": "bill-day",
+   "why": "The same new account number, on your rent"
+  },
+  {
+   "id": "final-review",
+   "why": "This check as one step in a whole month end"
+  },
+  {
+   "id": "who-said-that",
+   "why": "When the invoice itself gives your AI an order"
+  }
+ ],
+ "sources": [
+  {
+   "name": "FBI Internet Crime Complaint Center: Business email compromise",
+   "url": "https://www.ic3.gov/CrimeInfo/BEC",
+   "says": "What the scam is, and checking through a second channel"
+  },
+  {
+   "name": "FTC: Scams and your small business",
+   "url": "https://www.ftc.gov/business-guidance/resources/scams-your-small-business-guide-business",
+   "says": "Phony invoices and clear approval steps"
+  }
+ ],
+ "checked": "2026-12-30"
+}

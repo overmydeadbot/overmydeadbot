@@ -1,0 +1,61 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "one-garden-hose",
+ "title": "How to set a spending limit before AI shops for you",
+ "about": "A sales page can talk an AI shopping assistant into extras. Set a top price and a point where it has to ask, and the upsell stops there.",
+ "why": {
+  "h": "Why a small order grows",
+  "p": [
+   "A shop page is written to sell you more than you came for. You skip the patio set because you know you only want a hose. An AI assistant reads the same page looking for a good purchase, and a bigger bundle at 40% off can look like it's doing you a favor.",
+   "The part that catches people later is usually small. A free first month turns into a monthly charge, and nobody decided to join, because the assistant clicked through it on the way to the checkout. The FTC has a whole report on pages built to do this, with fees that show up late and subscriptions that are hard to leave."
+  ]
+ },
+ "example": {
+  "h": "One ink cartridge, three charges",
+  "name": "Your cart",
+  "lines": [
+   "Black ink, the usual one | $24.00",
+   "!Ink Club, first box free | then $17.99 a month",
+   "!Three-year printer cover | $29.00"
+  ],
+  "then": "Two of those lines were the shop's idea. With a limit of $35 and a rule to ask about anything that repeats, the ink would've gone through and the other two would've come back to you as a question."
+ },
+ "today": {
+  "h": "Before you hand over the shopping",
+  "steps": [
+   "Put the top price in the request itself, with shipping and tax in it, like at most $40 delivered.",
+   "Give it a second, lower number where it has to stop and check with you.",
+   "Say that anything that renews, repeats or starts with a free trial needs your yes, however small it is.",
+   "Pay with a card that has its own low limit if you have one, such as a prepaid card. That limit holds even when the assistant forgets yours.",
+   "Read the shop's order confirmation afterward, because the assistant's summary may leave something out."
+  ]
+ },
+ "next": "How to set these limits for real",
+ "related": [
+  {
+   "id": "bill-day",
+   "why": "The same two limits, for bills that come back every month"
+  },
+  {
+   "id": "free-for-30-days",
+   "why": "Where those free first months end up"
+  },
+  {
+   "id": "nine-days-in-the-sun",
+   "why": "Holding a budget with a countdown running"
+  }
+ ],
+ "sources": [
+  {
+   "name": "FTC: Report on dark patterns, September 2022",
+   "url": "https://www.ftc.gov/news-events/news/press-releases/2022/09/ftc-report-shows-rise-sophisticated-dark-patterns-designed-trick-trap-consumers",
+   "says": "Fees shown late, and subscriptions that are hard to cancel"
+  },
+  {
+   "name": "FTC: Getting in and out of free trials, auto-renewals, and negative option subscriptions",
+   "url": "https://consumer.ftc.gov/articles/getting-and-out-free-trials-auto-renewals-and-negative-option-subscriptions",
+   "says": "How a free trial becomes a paid plan"
+  }
+ ],
+ "checked": "2026-12-30"
+}

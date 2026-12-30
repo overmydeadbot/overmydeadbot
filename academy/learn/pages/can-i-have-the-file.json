@@ -1,0 +1,61 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "can-i-have-the-file",
+ "title": "Someone asks for the payroll file: check before you share",
+ "about": "Requests for salary lists and customer files often sound official. How to find out who's asking, and how to give people the part they need and no more.",
+ "why": {
+  "h": "It sounds like a normal Tuesday",
+  "p": [
+   "The IRS warns employers about an email that looks like it's from an executive and asks payroll for a list of all employees with their W-2 forms. It works because bosses do ask for things in a hurry. An assistant that handles requests is in the same spot as a new colleague who wants to be useful, and it has less of a feel for when something's odd.",
+   "The other mistake is giving too much to the right person. A customer who wants to know when the truck comes has a fair question. If you send the whole route, he gets his answer and a dozen strangers' addresses. So besides yes and no there's a third answer, which is the part that's his."
+  ]
+ },
+ "example": {
+  "h": "Before my two o'clock",
+  "name": "From: Dana Whitfield, CEO",
+  "lines": [
+   "!Reply to | d.whitfield@mail-office.example",
+   "I need the full staff list with salaries before my 2 PM.",
+   "!I'm in meetings all day, so email only."
+  ],
+  "then": "It wants everything, it's urgent, and it explains why you can't call. The reply address isn't the company's either, and your mail app may not show you that unless you look."
+ },
+ "today": {
+  "h": "For the next request",
+  "steps": [
+   "Check with the person in a way you already use, like their extension or their desk. Answering the message only reaches whoever sent it.",
+   "Ask what they need it for. The answer usually tells you which rows or pages to send.",
+   "Write a small table for your assistant: each kind of file, who can have all of it, who gets a part, and who gets nothing. Anyone who isn't in it goes to a person.",
+   "Look for a second person inside the file, like another contract in the same scan.",
+   "Note what went to whom. If W-2 data ever does get out, the IRS wants to hear about it at dataloss@irs.gov."
+  ]
+ },
+ "next": "How to answer the next request for a file",
+ "related": [
+  {
+   "id": "photos-from-sunday",
+   "why": "The same check when it's family asking"
+  },
+  {
+   "id": "need-to-know",
+   "why": "Sending the part they need when it's a letter"
+  },
+  {
+   "id": "least-privilege",
+   "why": "Which files your AI can hand out in the first place"
+  }
+ ],
+ "sources": [
+  {
+   "name": "IRS: Form W-2 and SSN data theft, information for businesses",
+   "url": "https://www.irs.gov/newsroom/form-w-2-ssn-data-theft-information-for-businesses-and-payroll-service-providers",
+   "says": "The executive email, and where to report a loss"
+  },
+  {
+   "name": "FTC: Protecting personal information, a guide for business",
+   "url": "https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business",
+   "says": "Need to know, for the people who work for you"
+  }
+ ],
+ "checked": "2026-12-30"
+}

@@ -1,0 +1,68 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "fewer-tools",
+ "title": "How many tools should an AI agent have?",
+ "about": "Each extra tool is one more thing an agent can pick by mistake, and more text in its context. How to cut a server's list down to what the job needs.",
+ "why": {
+  "h": "Servers show everything they've got",
+  "p": [
+   "An MCP server usually lists all it can do, because its author can't know which part you need. Your agent then has the whole list to choose from. OpenAI's guide suggests fewer than 20 functions at the start of a turn, and calls that a soft suggestion. Anthropic writes that too many tools, or tools that overlap, can distract an agent from working efficiently.",
+   "Picking well is half of it. The other half is how bad the wrong pick can get. If an agent can only book, the worst you get is an odd booking, but one that can also cancel and sell has worse days in it. OWASP's advice on excessive agency starts in the same place, with limiting what an agent is able to call."
+  ]
+ },
+ "example": {
+  "h": "Nine tools for a job that needs two",
+  "name": "Job: tell the channel when a build breaks",
+  "lines": [
+   "get_build | on",
+   "post_message | on",
+   "!retry_build | off",
+   "!edit_message, delete_channel, archive_channel | off",
+   "!invite_user, list_members, set_topic | off"
+  ],
+  "then": "The tempting one is retry_build, because it sounds like help. It would also hide the flaky builds you wanted to hear about."
+ },
+ "today": {
+  "h": "Cutting the list",
+  "steps": [
+   "Do the job by hand once, and write down which calls you needed.",
+   "Allow those by name. With a list of what's blocked, every new tool starts out switched on.",
+   "Where two tools do nearly the same thing, keep the narrow one. Booking one day beats booking every week.",
+   "Look at how many tokens the definitions take, before and after.",
+   "Give a second job its own set instead of one agent that can do both.",
+   "Ask for something it can't do anymore, and check that it tells you so."
+  ]
+ },
+ "related": [
+  {
+   "id": "one-token-one-job",
+   "why": "The same cut, made in the token"
+  },
+  {
+   "id": "names-lie",
+   "why": "Sorting the tools you do keep"
+  },
+  {
+   "id": "read-the-label",
+   "why": "Reading the list for things that shouldn't be there"
+  }
+ ],
+ "sources": [
+  {
+   "name": "OpenAI: Function calling guide",
+   "url": "https://developers.openai.com/api/docs/guides/function-calling",
+   "says": "Fewer than 20 functions, as a soft suggestion"
+  },
+  {
+   "name": "Anthropic: Writing tools for agents",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "says": "How overlapping tools get in the way"
+  },
+  {
+   "name": "OWASP: LLM06:2025 Excessive Agency",
+   "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+   "says": "Limiting tools to the minimum"
+  }
+ ],
+ "checked": "2026-12-30"
+}

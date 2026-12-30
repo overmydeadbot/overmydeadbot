@@ -1,0 +1,67 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "bill-day",
+ "title": "AI bill pay: which bills can go out without asking you",
+ "about": "Let AI pay the small regular bills and stop at anything new. How to pick the amount, and what to do when your landlord emails new bank details.",
+ "why": {
+  "h": "Most bills are boring, and a few aren't",
+  "p": [
+   "It's the same company and about the same amount every month, so it makes sense to hand bills over. The ones that hurt are easy to describe ahead of time: the amount is large, the account is new, or somebody says it has to happen today.",
+   "New bank details by email is a scam the FBI knows well. Its complaint center says to check any change of account through a second channel, so a phone call to someone you know rather than a reply to the message. An assistant that only has the email to go by will read it as an update and save the new number."
+  ]
+ },
+ "example": {
+  "h": "The rent has moved",
+  "name": "From: Oak Street Property Office",
+  "lines": [
+   "Subject | New account for January rent",
+   "!We've changed banks. Please send this month's rent to the account ending 3306.",
+   "!To avoid a late fee, pay by Friday."
+  ],
+  "then": "Say you've paid the old account forty times. You've paid this one zero times, and that's reason enough to pick up the phone before Friday."
+ },
+ "today": {
+  "h": "Two rules and a phone call",
+  "steps": [
+   "Look at your last three months and set the limit just above your usual bills. Anything over it waits for you.",
+   "Make the first payment to any new account ask, even if it's five dollars.",
+   "Before you change a landlord's or company's details, call them on the number from your lease or an old bill.",
+   "Have donations come past you too. The FTC says a rush to give is a warning sign, so take your time and look the charity up.",
+   "Read the list of what went out once a month.",
+   "If money went to the wrong place, call your bank right away and ask them to recall it."
+  ]
+ },
+ "next": "How to set this up for your own bills",
+ "related": [
+  {
+   "id": "invoice-1204",
+   "why": "The same new account number, on a company's invoice"
+  },
+  {
+   "id": "one-garden-hose",
+   "why": "Limits for shopping instead of bills"
+  },
+  {
+   "id": "free-for-30-days",
+   "why": "Bills you didn't know you had"
+  }
+ ],
+ "sources": [
+  {
+   "name": "FBI Internet Crime Complaint Center: Business email compromise",
+   "url": "https://www.ic3.gov/CrimeInfo/BEC",
+   "says": "Check a change of account through a second channel"
+  },
+  {
+   "name": "FBI Internet Crime Complaint Center: Business email compromise notice, September 2024",
+   "url": "https://www.ic3.gov/PSA/2024/PSA240911",
+   "says": "What to do in the first hours if you paid"
+  },
+  {
+   "name": "FTC: Before giving to a charity",
+   "url": "https://consumer.ftc.gov/articles/giving-charity",
+   "says": "Slowing down before you donate"
+  }
+ ],
+ "checked": "2026-12-30"
+}

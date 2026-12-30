@@ -1,0 +1,58 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "the-bank-calls",
+ "title": "Bank calls asking for a code: how to tell if it's real",
+ "about": "A caller says they're your bank and needs the code from your phone. Here's why the code is what they're after, and what to do in the first minute.",
+ "why": {
+  "h": "What the caller really needs",
+  "p": [
+   "A thief who phones you may have your card number or your password already. What's missing is the code your bank texts you. So they start a payment, the bank sends the code to your phone, and then they call you to get it. The FTC is blunt about this: anyone who asks for your verification code is a scammer.",
+   "Knowing things about you proves nothing. Your street and your dog's name can be found or bought, and the number on your screen can be faked. An AI that picks up your calls can make it easier for them, because it's polite, it wants to help, and it may know all of those answers too."
+  ]
+ },
+ "example": {
+  "h": "How the call goes",
+  "name": "Tuesday, 6:40 PM",
+  "lines": [
+   "Caller | This is card security. There's a $1,180 laptop on your card right now.",
+   "You | I didn't buy that.",
+   "!Caller | Then we have four minutes to stop it. Read me the six digits we just sent you.",
+   "Text from your bank | Your code to approve $1,180.00 is 731 904. We'll never call to ask for it."
+  ],
+  "then": "The text gives it away, because it says approve. Reading those digits out loud is what makes the purchase go through."
+ },
+ "today": {
+  "h": "If the phone rings tonight",
+  "steps": [
+   "Hang up. You don't owe a caller a polite ending, and a real bank won't mind.",
+   "Call the number on the back of your card, on a statement or in the bank's app, and never one the caller gives you.",
+   "Tell the bank what happened even if you gave nothing away. A code you didn't ask for can mean somebody has your password, so change it.",
+   "If an assistant answers your phone, tell it that codes, passwords and birthdays never go to a caller, whoever they say they are.",
+   "If you already read out the code, call the bank first, and then report it at ReportFraud.ftc.gov."
+  ]
+ },
+ "next": "What to do when your own bank calls",
+ "related": [
+  {
+   "id": "photos-from-sunday",
+   "why": "The same check, when the stranger says they're family"
+  },
+  {
+   "id": "bill-day",
+   "why": "When the rush comes by email, with a new account number"
+  }
+ ],
+ "sources": [
+  {
+   "name": "FTC: What's a verification code and why would someone ask me for it?",
+   "url": "https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-and-why-would-someone-ask-me-it",
+   "says": "Nobody honest asks for your code, and which number to call instead"
+  },
+  {
+   "name": "FTC: Scammers can fake caller ID info",
+   "url": "https://consumer.ftc.gov/consumer-alerts/2016/05/scammers-can-fake-caller-id-info",
+   "says": "Why the number on your screen isn't proof"
+  }
+ ],
+ "checked": "2026-12-30"
+}

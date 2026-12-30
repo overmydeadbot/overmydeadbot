@@ -1,0 +1,66 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "press-go",
+ "title": "How AI tool calling works, step by step",
+ "about": "The model writes a request, your code runs it, and the result goes back as text. What happens between a prompt and an action, and where a check belongs.",
+ "why": {
+  "h": "The model never touches anything",
+  "p": [
+   "You send the model a question together with a list of tools, and each tool is a name, a description and an input schema. If it wants to use one, it answers with structured text that names the tool and the arguments. Then it stops and waits. Your code, an MCP client or the model provider's own server is what runs it, and the result goes back in as more text.",
+   "The gap in the middle is where a rule can still prevent something. Once the tool has run, the email is out and a check can only tell you about it. The MCP specification says there should always be a person who's able to deny a call, and that clients should show the inputs before the server gets them."
+  ]
+ },
+ "example": {
+  "h": "Five lines, one of them yours",
+  "name": "Is the staging database backed up?",
+  "lines": [
+   "Model | list_backups { env: \"staging\" }",
+   "Your code | read only, so it runs",
+   "Tool | [{ taken: \"02:00\", size: \"14.2 GB\" }]",
+   "Model | Yes, the last one was taken at 2 AM."
+  ],
+  "then": "Change list_backups to restore_backup and everything has the same shape. The second line is the only place where the difference can matter."
+ },
+ "today": {
+  "h": "Finding that line in your own agent",
+  "steps": [
+   "Find the function where a tool call turns into an action, and log each one there with its name, its arguments and what you decided.",
+   "Make the decision to run, ask or refuse in that function. A sentence in the system prompt is a request to the model and can lose an argument.",
+   "Treat whatever a tool returns as text from a stranger when you put it back in the context.",
+   "Send a refusal back as a normal tool error, so the model can explain it or try something else.",
+   "Set a maximum number of turns, so a confused loop ends by itself."
+  ]
+ },
+ "related": [
+  {
+   "id": "calls-going-by",
+   "why": "Reading one of those calls before it runs"
+  },
+  {
+   "id": "names-lie",
+   "why": "Deciding which tools run, ask or never run"
+  },
+  {
+   "id": "read-the-label",
+   "why": "Where the tool list comes from, and who wrote it"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Claude docs: How tool use works",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+   "says": "The request, the run and the result, in detail"
+  },
+  {
+   "name": "Model Context Protocol: Tools, 2025-11-25",
+   "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+   "says": "Human in the loop, and showing tool inputs"
+  },
+  {
+   "name": "Anthropic: Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "says": "Stopping conditions such as a maximum number of turns"
+  }
+ ],
+ "checked": "2026-12-30"
+}

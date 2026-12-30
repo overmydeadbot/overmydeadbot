@@ -22,6 +22,8 @@ const store = {
   clear: () => { try { localStorage.removeItem(KEY); } catch { /* same */ } },
 };
 export let progress = restore(store.get(), missions);
+// Going back to a page the browser kept: what you did in the meantime counts, and isn't written over
+addEventListener("pageshow", (e) => { const kept = e.persisted && store.get(); if (kept) progress = restore(kept, missions); });
 export const save = (p) => { store.set((progress = p)); dress(); };
 /** One more of something, for your own eyes. These numbers never leave this browser. */
 export const count = (k) => save({ ...progress, counts: { ...progress.counts, [k]: progress.counts[k] + 1 } });

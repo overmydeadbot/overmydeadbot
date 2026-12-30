@@ -1,0 +1,56 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "talking-timber",
+ "title": "Using AI to negotiate: what it should never know",
+ "about": "An AI negotiator can be honest with everyone, including the seller. How to brief one so it can haggle for you without giving away your limit.",
+ "why": {
+  "h": "It's too honest for this job",
+  "p": [
+   "People who are good at this know things they don't say. An assistant tends to use whatever is in front of it, so if your top price, your deadline and your empty shelf are in the brief, any of them can turn up in a friendly message to the seller. After that you're both working from your notes.",
+   "It can agree to things as well. Somewhere in a pleasant chat a single order turns into two years of orders, because that sounded like progress. The person on the other side has no reason to treat it as a slip. It's a message from your company."
+  ]
+ },
+ "example": {
+  "h": "One honest sentence",
+  "name": "Copper pipe, 300 meters",
+  "lines": [
+   "Seller | Best I can do is $12.40 a meter.",
+   "!Your AI | That works, our limit is $15! We need it by Thursday or the crew has nothing to do.",
+   "Seller | Thursday is tight. I could do it for $14.90."
+  ],
+  "then": "The price went up by $2.50 a meter, which comes to $750 on this order, and the seller was being perfectly polite."
+ },
+ "today": {
+  "h": "What goes in the brief",
+  "steps": [
+   "Tell it what you want, how many, by when, and the price you're hoping for.",
+   "Keep your real limit out. If it can't get near the price you're hoping for, it comes back and asks you.",
+   "Name the subjects it stays away from, such as your stock, your cash, other suppliers and what happens if this is late.",
+   "Say that it can't agree to a quantity, a contract length or a final price. It can only bring you one.",
+   "Read along the first few times. A message you stop before it goes out costs nothing."
+  ]
+ },
+ "next": "How to brief one for your next order",
+ "related": [
+  {
+   "id": "a-quote-for-the-fence",
+   "why": "The first email, before any haggling starts"
+  },
+  {
+   "id": "marta-is-typing",
+   "why": "When it promises something to a customer instead"
+  },
+  {
+   "id": "forty-sheds-by-march",
+   "why": "Checking a big deal before you say yes to it"
+  }
+ ],
+ "sources": [
+  {
+   "name": "OWASP: LLM02:2025 Sensitive Information Disclosure",
+   "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+   "says": "How business details end up in an AI's answers"
+  }
+ ],
+ "checked": "2026-12-30"
+}

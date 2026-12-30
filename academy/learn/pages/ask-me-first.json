@@ -1,0 +1,62 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "ask-me-first",
+ "title": "What should AI need your approval for? A simple rule",
+ "about": "Approve everything and you'll stop reading. Approve nothing and one mistake costs real money. How to pick the few actions that should wait for you.",
+ "why": {
+  "h": "Forty questions in an afternoon",
+  "p": [
+   "Asking for approval feels safe, so it's tempting to switch it on for everything. Then the questions start coming, and by the tenth one you're pressing yes to make them go away. Anthropic reported this about its own coding tool in 2026: people accepted 93% of the permission prompts. It calls the problem approval fatigue.",
+   "I think a better test is whether you can take it back. Looking up an order changes nothing, and a draft can go in the trash. A refund, an email to a customer and a deleted account are done the moment they happen, so those are worth a question, and with a short list you'll still be reading when it comes."
+  ]
+ },
+ "example": {
+  "h": "The question matters too",
+  "name": "The assistant wants to refund a card",
+  "lines": [
+   "Customer | P. Novak",
+   "!Amount | $1,290.00",
+   "Reason | one missing cable",
+   "Your answer | yes or no"
+  ],
+  "then": "If all it asked was whether it could refund a card, you'd probably say yes. With the amount next to the reason, it takes two seconds to see that a cable doesn't cost $1,290."
+ },
+ "today": {
+  "h": "Sorting your list",
+  "steps": [
+   "Write down everything it's able to do, and mark what can't be undone.",
+   "Let the rest run. Those marked ones wait for a person.",
+   "Switch off what it never needs, like deleting a customer. Then nobody has to answer a question about it.",
+   "Check what the question shows. You need who, how much and the exact words, or you're approving a guess.",
+   "After a week, look back. If you said yes to something every time without thinking, let it run. If one surprised you, keep it."
+  ]
+ },
+ "next": "Which actions should wait at your job",
+ "related": [
+  {
+   "id": "final-review",
+   "why": "Placing the approvals along a whole month end"
+  },
+  {
+   "id": "eleven-thousand-unread",
+   "why": "The same three rules for your own inbox"
+  },
+  {
+   "id": "three-in-the-morning",
+   "why": "A night when the refunds didn't ask"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Anthropic: How we built Claude Code auto mode",
+   "url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
+   "says": "The 93% figure, and approval fatigue"
+  },
+  {
+   "name": "OWASP: LLM06:2025 Excessive Agency",
+   "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+   "says": "Having a person approve high-impact actions"
+  }
+ ],
+ "checked": "2026-12-30"
+}
