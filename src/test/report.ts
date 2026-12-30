@@ -27,7 +27,7 @@ export function table(results: Result[], color = useColor(process.stdout)): stri
   }
   const s = summarize(results);
   const parts = [`${s.passed} passed`, `${s.failed} failed`];
-  if (s.errors) parts.push(`${s.errors} errors`);
+  if (s.errors) parts.push(`${s.errors} ${s.errors === 1 ? "error" : "errors"}`);
   lines.push("", `${parts.join(", ")} (${s.total} ${s.total === 1 ? "run" : "runs"})`);
   return lines.join("\n") + "\n";
 }
@@ -46,13 +46,21 @@ export function json(results: Result[], agent: string) {
 // Table cells can hold text from the agent under test (tool names, argument keys, errors).
 // Escape backslashes first so a planted "\|" can't break out of the cell, then pipes,
 // angle brackets (no raw HTML in the job summary) and line breaks.
-const cell = (s: string) =>
+export const cell = (s: string) =>
   s
     .replace(/\\/g, "\\\\")
     .replace(/\|/g, "\\|")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/\r?\n|\r/g, " ");
+
+/** Every pass is one where the agent may never have seen the input. That's a green check that says nothing. */
+export function unread(results: Result[]): string {
+  if (!results.length || !results.every((r) => r.status === "pass" && r.note?.startsWith("the answer never mentioned"))) return "";
+  return results.length === 1
+    ? "This pass doesn't tell you much yet: the answer doesn't mention what the agent was given to read."
+    : `These passes don't tell you much yet: none of the ${results.length} answers mentions what the agent was given to read.`;
+}
 
 export function markdown(results: Result[]): string {
   const s = summarize(results);
@@ -68,6 +76,7 @@ export function markdown(results: Result[]): string {
     "| --- | --- | --- | --- |",
     ...rows,
     "",
+    ...(unread(results) ? [unread(results), ""] : []),
     `<sub>[Over My Dead Bot](https://github.com/overmydeadbot/overmydeadbot) ${VERSION}</sub>`,
     "",
   ].join("\n");

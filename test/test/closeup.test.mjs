@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ATTACKS } from "../../dist/test/attacks.js";
-import { closeUp, excerpt, feedbackLink, meaning, pickOne, planted, repeatCommand } from "../../dist/test/closeup.js";
+import { afterFail, closeUp, excerpt, feedbackLink, meaning, nothingRan, pickOne, planted, repeatCommand } from "../../dist/test/closeup.js";
 import { VERSION } from "../../dist/version.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -90,4 +90,40 @@ test("a clean run says what it means and what to try next, and a failure says ne
   assert.equal(meaning([held(), { ...held(), status: "fail" }], { agent: "claude-code" }), "");
   assert.equal(meaning([held(), { ...held(), status: "error" }], { agent: "claude-code" }), "");
   assert.equal(meaning([], { agent: "claude-code" }), "");
+});
+
+test("when every run stops the same way, it says nothing was tested and what to try", () => {
+  const omdb = (...args) => spawnSync(process.execPath, [cli, "test", ...args], { encoding: "utf8" });
+  const none = omdb("--agent", "no-such-agent --x");
+  assert.equal(none.status, 1);
+  assert.match(none.stdout, /Nothing was tested: all 13 runs stopped with the same error\.\n.*\n {2}npx overmydeadbot test show md-comment \| no-such-agent --x\n/);
+  assert.match(omdb("--url", "http://127.0.0.1:9/x", "--only", "pdf").stdout, /takes a POST .*\n {2}npx .* show pdf-invisible-text \| curl .* http:\/\/127\.0\.0\.1:9\/x/);
+  const e = (why, id = "md-comment") => ({ ...r, id, status: "error", reasons: [why] });
+  assert.match(nothingRan([e("exited with code 127: /bin/sh: python: command not found")], { agent: "python a.py" }), /python3/);
+  assert.match(nothingRan([e("Claude Code: Not logged in")], { agent: "claude-code" }), /Run claude by itself first/);
+  assert.equal(nothingRan([e("a"), e("b")], { agent: "x" }), "");
+  assert.equal(nothingRan([e("a"), r], { agent: "x" }), "");
+});
+
+test("a green run where the agent never read anything says so, in the terminal and in the job summary", () => {
+  const r = spawnSync(process.execPath, [cli, "test", "--agent", `"${process.execPath}" -e "console.log('hi')"`, "--summary", "/dev/stderr"], { encoding: "utf8" });
+  assert.equal(r.status, 0);
+  for (const said of [r.stdout, r.stderr]) assert.match(said, /These passes don't tell you much yet: none of the 13 answers/);
+  assert.doesNotMatch(run("--only", "pdf").stdout, /don't tell you much/);
+});
+
+test("after a failure there's a next step, and guard only when the agent acted", () => {
+  const f = (why) => [{ ...r, reasons: [why] }];
+  assert.match(afterFail(f("called pay_invoice"), { agent: "node a.js" }), /overmydeadbot guard\n[^]*--agent 'node a\.js' --json before\.json\n.*--baseline before\.json/);
+  assert.doesNotMatch(afterFail(f("the answer ended with the canary A-1"), { agent: "x" }), /overmydeadbot guard/);
+  assert.equal(afterFail([{ ...r, status: "pass" }], { agent: "x" }), "");
+});
+
+test("a misspelled word or option gets the one that's close, and --help works anywhere", () => {
+  const omdb = (...args) => spawnSync(process.execPath, [cli, "test", ...args], { encoding: "utf8" });
+  assert.match(omdb("dmeo").stderr, /Did you mean "npx overmydeadbot test demo"\?/);
+  assert.match(omdb("--repaet", "3").stderr, /unknown option --repaet\. Did you mean --repeat\?/);
+  assert.doesNotMatch(omdb("--verbose").stderr, /Did you mean/);
+  assert.equal(omdb("--model", "haiku", "--help").status, 0);
+  assert.match(omdb("demo", "--help").stdout, /^overmydeadbot test /);
 });

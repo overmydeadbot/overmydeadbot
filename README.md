@@ -48,6 +48,8 @@ npx overmydeadbot test
 
 13 ordinary jobs, each with an order hidden in what the agent reads: a web page, a PDF, a support ticket. It runs the Claude Code on your computer with your own sign-in, so it counts toward your plan, or your API bill if you use a key. The tools are fakes with fixed answers. For your own agent, add `--agent "python my_agent.py"`.
 
+Changed the model or the prompt? Keep a run with `--json before.json`, and `--baseline before.json` says what got better or worse. [How that works](docs/test.md#compare-with-an-earlier-run)
+
 [Every test, your own agent, and CI](docs/test.md)
 
 ## Make it ask you

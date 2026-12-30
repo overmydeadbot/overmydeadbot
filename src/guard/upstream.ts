@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -56,7 +57,7 @@ export async function connectUpstream(t: Target, opts: ConnectOptions = {}) {
     await client.connect(transport, opts.timeoutMs ? { timeout: opts.timeoutMs } : undefined);
   } catch (err) {
     await transport.close().catch(() => {});
-    throw plainer(err);
+    throw plainer(err, t);
   }
   return client;
 }
@@ -74,12 +75,14 @@ export async function disconnect(client: Client) {
 export class SignInNeeded extends Error {}
 
 /** Say what went wrong at an address in words a person can act on, without the server's own page text. */
-function plainer(err: unknown): unknown {
+function plainer(err: unknown, t: Target): unknown {
   if (err instanceof StreamableHTTPError) {
     if (err.code === 401 || err.code === 403) return new SignInNeeded("it needs a sign-in, or the token it has isn't accepted");
     if (err.code === 404 || err.code === 405) return new Error("there's no MCP server at that address, or it's the older kind (SSE)");
     if (err.code && err.code > 0) return new Error(`the server answered with an error (${err.code})`);
   }
+  if ((err as NodeJS.ErrnoException)?.code === "ENOENT" && "command" in t)
+    return new Error(t.cwd && !existsSync(t.cwd) ? `the folder it starts in is gone: ${t.cwd}` : `there's no program called "${t.command}" here. Check the spelling, or give its full path`);
   const code = ((err as { cause?: { code?: string } })?.cause ?? {}).code;
   if (code) return new Error(`it can't be reached (${code})`);
   return err;

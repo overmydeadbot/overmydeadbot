@@ -20,8 +20,32 @@ test("no command and --help show the commands; a wrong one says so", () => {
   }
   const r = run("gaurd");
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /There's no "gaurd" command\.\n/);
-  assert.match(run("demo").stderr, /There's no "demo" command\. Did you mean "overmydeadbot test demo"\?/);
+  assert.match(r.stderr, /There's no "gaurd" command\. Did you mean this\?\n  npx overmydeadbot guard\n/);
+  for (const [typed, meant] of [["demo", "test demo"], ["tset", "test"], ["docter", "doctor"], ["install", "guard"], ["uninstall", "unguard"], ["version", "--version"]])
+    assert.match(run(typed).stderr, new RegExp(`Did you mean this\\?\\n  npx overmydeadbot ${meant}\\n`), typed);
+  // Nothing close: all of them, and no guess
+  for (const typed of ["banana", "constructor"]) {
+    const { stderr } = run(typed);
+    assert.doesNotMatch(stderr, /Did you mean/);
+    assert.match(stderr, /npx overmydeadbot unguard/);
+  }
+});
+
+test("what it tells you to type works without installing anything", () => {
+  for (const args of [["--help"], ["test", "--help"], ["guard", "--help"], ["gaurd"], ["test", "--nope"], ["guard", "--nope"]]) {
+    const r = run(...args);
+    for (const l of (r.stdout + r.stderr).split("\n").filter((l) => /^ {2}(npx )?overmydeadbot |Run "|See (npx|overmy)|Did you mean [^t]/.test(l))) assert.match(l, /npx overmydeadbot|Did you mean --/, l);
+  }
+  assert.match(run("guard", "--dryrun").stderr, /Did you mean --dry-run\?/);
+});
+
+test("an older Node gets told which one it needs", () => {
+  const old = `data:text/javascript,Object.defineProperty(process,"versions",{value:{...process.versions,node:"16.20.2"}})`;
+  const r = spawnSync(process.execPath, ["--import", old, cli, "test", "demo"], { encoding: "utf8" });
+  if (/bad option/.test(r.stderr)) return; // --import came in Node 18.18
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /needs Node 18 or later, and this is Node 16\.20\.2/);
+  assert.equal(r.stdout, "");
 });
 
 test("each word goes to its own half, and both know the same version", () => {

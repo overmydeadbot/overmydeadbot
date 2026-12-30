@@ -133,7 +133,7 @@ export function doctor(o: Pick<InstallOptions, "apps" | "file" | "servers" | "ou
   const none = apps.filter((a) => !existsSync(a.file)).map((a) => (o.file ? a.name : `${a.name} (${short(a.file)})`));
   if (none.length) out(`No settings file for: ${none.join(", ")}\n`);
   out(`${count(behind, "server")} behind the guard, ${open} not.`);
-  out(broken ? `${count(broken, "thing")} broken, marked above.` : behind ? "Nothing here is broken." : `Nothing is protected yet. See what would change: npx ${PACKAGE} guard --dry-run`);
+  out(broken ? `${count(broken, "thing")} broken, marked above.` : behind ? "Nothing here is broken." : open ? `Nothing is protected yet. See what would change: npx ${PACKAGE} guard --dry-run` : `There's nothing to protect yet. When an app here has an MCP server: npx ${PACKAGE} guard --dry-run. To see what it does without one: npx ${PACKAGE} try`);
   out("This only read files. A server that doesn't start, or a misspelled tool name, shows up when you run guard again.");
   return broken;
 }

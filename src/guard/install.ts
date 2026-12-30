@@ -285,12 +285,15 @@ export function installed(e: Local): { rules: string; original: Entry; undo: Pic
 export const mentionsScope = (e: Local) =>
   [e.command, ...(e.args ?? [])].some((a) => /^(@sambstudio\/mcp-scope|overmydeadbot)(@|$)|(^|\/)(mcp-scope|overmydeadbot)$|\/(mcp-scope|overmydeadbot)\/dist\/cli\.js$/.test(a));
 
-function selfCommand(e: Entry, team = false): string[] {
-  if (team) return ["npx", "-y", `${PACKAGE}@${VERSION}`]; // the same words have to work on everyone's computer
+/** This exact version, from npm's own copy when it's there. Without --prefer-offline, npx asks the network every time, and with none it tries for over a minute before the server starts. */
+const NPX = ["-y", "--prefer-offline", `${PACKAGE}@${VERSION}`];
+
+export function selfCommand(e: Entry, team = false): string[] {
+  if (team) return ["npx", ...NPX]; // the same words have to work on everyone's computer
   const here = fileURLToPath(import.meta.url);
   // From a clone, use the clone. From npm, use this exact version, so nothing changes until install runs again.
   if (!here.includes(`${sep}node_modules${sep}`)) return [process.execPath, join(dirname(here), "..", "cli.js")];
-  return [isLocal(e) && /(^|\/)npx$/.test(e.command) ? e.command : "npx", "-y", `${PACKAGE}@${VERSION}`];
+  return [isLocal(e) && /(^|\/)npx$/.test(e.command) ? e.command : "npx", ...NPX];
 }
 
 function wrap(e: Entry, rules: string, self: string[], text = JSON.stringify(e)): { to: Local; wrap?: string[] } {
@@ -651,6 +654,7 @@ async function pass(o: Pass): Promise<{ changed: number; problems: number; pendi
   if (!found.length) {
     out("I didn't find any app settings. I looked for:");
     for (const a of apps) out(`  ${a.name}: ${short(a.file)}`);
+    if (!o.file && !o.team) out(`Once one of them has an MCP server, run this again. To see what the guard does without one: npx ${PACKAGE} try`);
     return { changed, problems: problems + 1, pending };
   }
   if (asksSomewhere && !o.second) out("If your app can't show the question, a call that needs your yes is refused. It never runs unasked.");
@@ -670,7 +674,7 @@ async function pass(o: Pass): Promise<{ changed: number; problems: number; pendi
   else if (total) out("Nothing is protected. The servers I found are listed above, with why.");
   else {
     out("Nothing is protected. I didn't find any MCP servers.");
-    out("If you add one later, run this again.");
+    out(`If you add one later, run this again. To see what the guard does without one: npx ${PACKAGE} try`);
   }
   return { changed, problems, pending };
 }

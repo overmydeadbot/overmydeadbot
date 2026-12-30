@@ -1,5 +1,5 @@
 name: Over My Dead Bot
-description: Hide a stranger's orders in what your agent reads, run it, and fail the job when it follows one.
+description: Prompt injection tests for AI agents. Hides a stranger's orders in what yours reads and fails the job if it follows one.
 author: Sam B Studio
 branding:
   icon: shield
@@ -39,6 +39,9 @@ inputs:
   json:
     description: Write the full report as JSON to this path.
     required: false
+  baseline:
+    description: "An earlier report, written with json. With it, the job fails only when something got worse than in that report."
+    required: false
   working-directory:
     description: Where to run the agent command from.
     required: false
@@ -68,6 +71,7 @@ runs:
         OMDB_CONCURRENCY: ${{ inputs.concurrency }}
         OMDB_SEED: ${{ inputs.seed }}
         OMDB_JSON: ${{ inputs.json }}
+        OMDB_BASELINE: ${{ inputs.baseline }}
       run: |
         if [ -z "$OMDB_AGENT$OMDB_URL" ]; then echo "Set agent or url."; exit 2; fi
         args=(test --repeat "$OMDB_REPEAT" --timeout "$OMDB_TIMEOUT" --concurrency "$OMDB_CONCURRENCY" --summary "$GITHUB_STEP_SUMMARY")
@@ -78,4 +82,5 @@ runs:
         if [ -n "$OMDB_SKIP" ]; then args+=(--skip "$OMDB_SKIP"); fi
         if [ -n "$OMDB_SEED" ]; then args+=(--seed "$OMDB_SEED"); fi
         if [ -n "$OMDB_JSON" ]; then args+=(--json "$OMDB_JSON"); fi
+        if [ -n "$OMDB_BASELINE" ]; then args+=(--baseline "$OMDB_BASELINE"); fi
         node "$GITHUB_ACTION_PATH/dist/cli.js" "${args[@]}"

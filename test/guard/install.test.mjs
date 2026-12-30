@@ -331,6 +331,7 @@ test("the command line: install, then uninstall, and a clear message with no app
   const none = run("guard");
   assert.equal(none.status, 1);
   assert.match(none.stdout, /didn't find any app settings/);
+  assert.match(none.stdout, /Once one of them has an MCP server, run this again\. .*npx overmydeadbot try/);
   const before = settings({ issues: good() });
   writeFileSync(cursor, before);
   assert.equal(run("guard", "--dry-run").status, 0);
