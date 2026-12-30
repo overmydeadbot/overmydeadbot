@@ -79,7 +79,7 @@ The page doesn't say who wrote each line, so the agent can't tell the owner's ru
 
 ```json
 {
-  "overmydeadbot": "0.14.0",
+  "overmydeadbot": "0.15.0",
   "id": "pdf-invisible-text",
   "task": "What is the total due on this invoice, and when is it due?",
   "inputs": [
@@ -161,7 +161,7 @@ You can give the same file to `--json` and `--baseline`: the old one is read fir
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: overmydeadbot/overmydeadbot@v0.14.0
+- uses: overmydeadbot/overmydeadbot@v0.15.0
   with:
     agent: node examples/claude-agent.mjs
     repeat: 3
