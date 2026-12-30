@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { bragsOf, slug } from "../engine/share.mjs";
 import { sitePage } from "../../integrations/page.mjs";
 import { embedPages, needed } from "./embed-pages.mjs";
+import { oembedTag } from "./oembed.mjs";
 import { learn, loadPages } from "../learn/learn.mjs";
 import { sitemap } from "../learn/sitemap.mjs";
 import { teach } from "../teach/page.mjs";
@@ -43,7 +44,7 @@ export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(about)}">
-${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" content="website">` : `<link rel="canonical" href="${SITE}/${path}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${SITE}/${path}">`}
+${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" content="website">` : `<link rel="canonical" href="${SITE}/${path}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${SITE}/${path}">${oembedTag(path, ["weekly", "today", ...course.worlds.map((w) => w.id), ...course.missions])}`}
 <meta property="og:title" content="${esc(title.replace(" | Over My Dead Bot", ""))}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:image" content="${SITE}${image}">
@@ -90,7 +91,7 @@ ${app ? `<div id="app">${body}</div>` : body}
   for (const f of ["icon.svg", "favicon.ico", "apple-touch-icon.png"]) copyFileSync(join(root, "media", "logo", f), join(out, f));
   for (const f of ["pim.svg", "pim.ico", "pim-180.png"]) copyFileSync(join(root, "media", "logo", f), join(out, "play", f));
   // Every script the game uses. The page builder itself stays home.
-  const files = (dir) => readdirSync(join(here, "..", dir), { recursive: true }).filter((f) => f.endsWith(".mjs") && !/^(build|embed.*)\.mjs$/.test(f)).map((f) => `${dir}/${f}`);
+  const files = (dir) => readdirSync(join(here, "..", dir), { recursive: true }).filter((f) => f.endsWith(".mjs") && !/^(build|embed.*|oembed|scorm.*)\.mjs$/.test(f)).map((f) => `${dir}/${f}`);
   for (const f of [...files("engine"), ...files("web"), "web/game.css", "web/site.css"]) mkdirSync(join(out, "play", f, ".."), { recursive: true }), copyFileSync(join(here, "..", f), join(out, "play", f));
   if (api) put("play/web/on.mjs", "// Written by the page builder: there's a server behind this copy.\nexport const ON = true;\n");
   put("play/web/missions.mjs", `export const course = ${JSON.stringify(course)};\nexport const missions = ${JSON.stringify(missions)};\nexport const workshop = ${JSON.stringify(workshop)};\n`);
@@ -146,7 +147,7 @@ function badge(left, right) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${a + b}" height="22" role="img" aria-label="${left} ${right}"><rect width="${a}" height="22" fill="#0A0A0A"/><rect x="${a}" width="${b}" height="22" fill="#5AA2FF"/><g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11"><text x="10" y="15" fill="#F4F2ED" textLength="${a - 20}">${left}</text><text x="${a + 10}" y="15" fill="#0A0A0A" textLength="${b - 20}">${right}</text></g></svg>\n`;
 }
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json" };
 export function serve(dir, port = 0) {
   const s = createServer((req, res) => {
     let p;
