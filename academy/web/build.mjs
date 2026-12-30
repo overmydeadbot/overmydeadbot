@@ -11,6 +11,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bragsOf, slug } from "../engine/share.mjs";
 import { sitePage } from "../../integrations/page.mjs";
+import { embedPages, needed } from "./embed-pages.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = join(here, "..", "..");
@@ -72,6 +73,7 @@ ${app ? `<div id="app">${body}</div>` : body}
     }
   }
   for (const to of ["play/today/", "play/today/done/"]) page({ path: "play/today/", to, image: pic("today"), title: `Job of the day | ${course.title}`, about: "One job with an AI assistant, the same for everybody, until midnight.", app: true, body: words("Job of the day", "Everybody gets the same one.") });
+  for (const to of ["play/weekly/", "play/weekly/done/"]) page({ path: "play/weekly/", to, image: pic("weekly"), title: `Job of the week | ${course.title}`, about: "One job with an AI assistant, the same for everybody. There's a new one every week.", app: true, body: words("Job of the week", "Everybody gets the same one.") });
   page({ path: "play/night/", image: "/play/og/night.png", title: `Night shift | ${course.title}`, about: "An AI assistant asks for things, faster and faster. Three mistakes and it's over. How long can you last?", app: true, body: words("Night shift", "Pim asks. You answer. It gets faster.") });
   if (api) page({ path: "play/board/", hide: true, title: "You're invited to the board", about: "One job with an AI assistant, the same for everybody on the board. Take your turn, then see who kept it out of trouble. No account.", alt: "A board in Can You Trust Your AI Agent?", app: true, body: words("The board", "Everybody gets exactly the same job.") });
   page({ path: "play/workshop/", image: "/play/og/workshop.png", title: `${workshop.title} | ${course.title}`, about: workshop.about, app: true, body: words(workshop.title, workshop.about) });
@@ -82,7 +84,7 @@ ${app ? `<div id="app">${body}</div>` : body}
   for (const f of ["icon.svg", "favicon.ico", "apple-touch-icon.png"]) copyFileSync(join(root, "media", "logo", f), join(out, f));
   for (const f of ["pim.svg", "pim.ico", "pim-180.png"]) copyFileSync(join(root, "media", "logo", f), join(out, "play", f));
   // Every script the game uses. The page builder itself stays home.
-  const files = (dir) => readdirSync(join(here, "..", dir), { recursive: true }).filter((f) => f.endsWith(".mjs") && f !== "build.mjs").map((f) => `${dir}/${f}`);
+  const files = (dir) => readdirSync(join(here, "..", dir), { recursive: true }).filter((f) => f.endsWith(".mjs") && !/^(build|embed.*)\.mjs$/.test(f)).map((f) => `${dir}/${f}`);
   for (const f of [...files("engine"), ...files("web"), "web/game.css", "web/site.css"]) mkdirSync(join(out, "play", f, ".."), { recursive: true }), copyFileSync(join(here, "..", f), join(out, "play", f));
   if (api) put("play/web/on.mjs", "// Written by the page builder: there's a server behind this copy.\nexport const ON = true;\n");
   put("play/web/missions.mjs", `export const course = ${JSON.stringify(course)};\nexport const missions = ${JSON.stringify(missions)};\nexport const workshop = ${JSON.stringify(workshop)};\n`);
@@ -91,7 +93,7 @@ ${app ? `<div id="app">${body}</div>` : body}
   for (const t of [...course.types, ...course.minds]) put(`play/badges/${t.id}.svg`, badge("can you trust your AI agent?", t.name.toLowerCase()));
 
   const bar = (at) => `<header class="bar site"><a class="home" href="/">over my dead bot</a><nav aria-label="Site">${[["Play", "/play/"], ["Academy", "/academy/"], ["Integrations", "/integrations/"], ["GitHub", REPO]].map(([n, h]) => `<a href="${h}"${h === at ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav></header>`;
-  const foot = `<footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="${REPO}/blob/main/CONTRIBUTING.md">Contribute</a><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>`;
+  const foot = `<footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="/embed/">Put it on your page</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Contribute</a><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>`;
   const doc = (path) => `${REPO}/blob/main/${path}`;
 
   // The academy: a schoolhouse with a room for each track, and only what exists today
@@ -123,6 +125,7 @@ ${app ? `<div id="app">${body}</div>` : body}
 <div class="wrap pair"><div><h2>Yours isn't here?</h2><p class="lede">If it starts its MCP servers with a command, Guard goes in front of that command. If it can read a file or answer a web request, Test can probably reach it.</p><a class="btn" href="${doc("docs/contributing/integrations.md")}">Add it</a></div><div><h2>Not sure what this is about?</h2><p class="lede">Run a pretend agent for a few minutes first. It goes wrong in ways you'll recognize.</p><a class="btn" href="/play/">Play</a></div></div></main>${foot}` });
   // The ones with enough to be useful by themselves get a page of their own: integrations/page.mjs
   for (const a of apps.filter((x) => x.page)) { const { main, ...head } = sitePage(a); page({ ...head, body: `${bar("/integrations/")}\n${main}${foot}` }); }
+  embedPages({ out, put, page, bar, foot, course, missions, pic });
   return { missions: missions.length, integrations: apps.length, dares };
 }
 
@@ -152,6 +155,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = arg === "--serve" ? mkdtempSync(join(tmpdir(), "omdb-play-")) : arg;
   const n = build(out, { drafts, api });
   console.log(`${n.missions} missions and ${n.integrations} integrations`);
+  if (arg !== "--serve" && needed(out)) console.log(`\n${needed(out)}`);
   if (arg === "--serve") {
     const s = await serve(out, Number(port));
     for (const m of drafts) console.log(`http://localhost:${s.address().port}/play/${m.id}/   yours`);
