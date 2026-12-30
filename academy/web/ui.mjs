@@ -21,6 +21,8 @@ export const choice = (name, label, options, value, onpick) => { const f = lever
 /** Copy some words. The new way doesn't work everywhere: not in some apps' own browsers, and not without https. Then the old way does. */
 export async function copy(t) {
   try {
+    // In a frame that isn't allowed to, don't even ask: the browser would write an error about it
+    if (document.featurePolicy?.allowsFeature("clipboard-write") === false) throw 0;
     await Promise.race([navigator.clipboard.writeText(t), new Promise((_, no) => setTimeout(no, 800, new Error("too slow")))]);
     return true;
   } catch { /* the old way */ }

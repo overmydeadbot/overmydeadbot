@@ -9,6 +9,7 @@
 //   posters.mjs, deeds.mjs  the pictures people share, and what goes in them
 //   you.mjs      what kind of boss you are                          bosses.mjs the eight pictures of them
 import { daily, dare } from "../engine/progress.mjs";
+import { weekly } from "../engine/weekly.mjs";
 import { arrive, ON } from "./api.mjs";
 import { bench } from "./bench.mjs";
 import { board, boardGame, reply } from "./crew.mjs";
@@ -43,6 +44,7 @@ function route() {
   if (first === "board") return board(g);
   if (m) return mission(m, rest?.startsWith("dare") && !(rest.includes("done") && !location.hash) ? { dare: code ?? "none" } : {});
   if (first === "today") { const day = daily(today(), missions); return mission(missions.find((x) => x.id === day.mission), { daily: day }); }
+  if (first === "weekly") { const week = weekly(missions); return mission(missions.find((x) => x.id === week.mission), { weekly: week }); }
   if (w) return map(w);
   if (first === "done") return trophies();
   if (first === "night") return night();

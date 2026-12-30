@@ -1,6 +1,7 @@
 // The way in: a crossroads with three places, and a map for each of them.
 import { dare, daily, starsOf, streakOf, summary } from "../engine/progress.mjs";
 import { standing } from "../engine/exam.mjs";
+import { weekly } from "../engine/weekly.mjs";
 import { box, bush, C, meadow, picture, rect, shed, tree, van } from "./art.mjs";
 import { notebook } from "./book.mjs";
 import { course, missions, workshop } from "./missions.mjs";
@@ -72,15 +73,16 @@ export function crossroads() {
     walk(a, i, `/play/${w.id}/`);
     S.pin(a, () => { const q = at(i); return S.tall ? [q.x + (i === 1 ? -4 : 4), q.y + 5, 118] : [q.x, q.y + 5, Math.min(118, S.W / 3 - 10)]; });
   });
-  // Four smaller things to do, along the bottom
+  // Smaller things to do, along the bottom
   const papers = Object.values(standing(course, missions, progress)).filter((s) => s.passed).length;
   const extra = [
     link([h("span", { class: "nm" }, img("calendar", 2), "Job of the day"), h("span", { class: "new" }, fresh !== undefined ? `Done: ${fresh}${run > 1 ? `, ${run} days in a row` : ""}` : job.title)], "/play/today/", "place small today"),
+    link([h("span", { class: "nm" }, "Job of the week")], "/play/weekly/", "place small week", { title: missions.find((m) => m.id === weekly(missions).mission).title }),
     link([h("span", { class: "nm" }, img("moon", 2), "Night shift"), progress.night > 0 && h("span", { class: "new" }, `Best: ${progress.night}`)], "/play/night/", "place small night"),
     link([h("span", { class: "nm" }, img("gear", 2), workshop.title), progress.workshop.length > 0 && h("span", { class: "new" }, `${progress.workshop.length}/${workshop.endings.length} endings`)], "/play/workshop/", "place small shop"),
     link([h("span", { class: "nm" }, img("page", 2), "The inspector"), h("span", { class: "new" }, papers ? `${papers} of ${course.papers.length} stamped` : "Get certified")], "/play/inspector/", "place small desk"),
   ];
-  extra.forEach((a, i) => S.pin(a, () => (S.tall ? [S.W * [0.27, 0.73][i % 2], 372 + (i > 1 ? 27 : 0), 88] : [S.W * [0.155, 0.385, 0.615, 0.845][i], S.H - 21, 84])));
+  extra.forEach((a, i) => S.pin(a, () => (S.tall ? [i < 4 ? S.W * [0.27, 0.73][i % 2] : S.W / 2, 372 + Math.floor(i / 2) * 27, 88] : [S.W * [0.13, 0.33, 0.5, 0.67, 0.87][i], S.H - 21, [84, 50, 50, 50, 84][i]])));
   let poke = 0;
   S.scene = {
     layout() { Object.assign(p, rest()); },

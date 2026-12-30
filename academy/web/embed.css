@@ -1,0 +1,29 @@
+/* The game in a frame. It comes after game.css. Nothing is fetched from another site, so the letters are ones the reader already has,
+   narrow and heavy like the game's own. If academy/web/fonts/jersey-20.woff2 is there, the page builder puts it in front of them. */
+:root{--px:"Pim","Avenir Next Condensed","Arial Narrow","Roboto Condensed","sans-serif-condensed","Bahnschrift SemiCondensed","Liberation Sans Narrow","Trebuchet MS",sans-serif}
+@font-face{font-family:"Pim";font-weight:400;src:local("AvenirNextCondensed-DemiBold"),local("Avenir Next Condensed Demi Bold"),local("ArialNarrow-Bold"),local("Arial Narrow Bold"),local("RobotoCondensed-Bold"),local("Roboto Condensed Bold"),local("LiberationSansNarrow-Bold")}
+body{display:flex;flex-direction:column}
+#app{flex:1;height:auto;min-height:0}
+#app,#app:has(.play .prep){min-height:0!important}
+.by{flex:none;display:flex;justify-content:center;align-items:center;min-height:34px;padding:0 10px;background:var(--ink);color:#D8CFE2;font:400 15px/1.1 var(--px)}
+.by a{display:inline-flex;align-items:center;min-height:34px;padding:0 8px;color:inherit;text-underline-offset:3px}.by a:hover{color:var(--gold)}
+.wait{height:100%}.wait a{text-decoration:underline}
+.hud .mt{flex:0 1 auto}.hud .mt>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
+.end .panel .row{gap:14px 18px}
+.why-head{font-size:24px!important;margin-top:6px}
+.to-friend{display:grid;gap:10px;background:#D8ECE4;padding:16px;box-shadow:0 0 0 3px var(--ink)}.to-friend .link{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.to-friend input{flex:1 1 180px;min-width:0;min-height:48px;padding:8px 12px;border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:500 15px/1.3 var(--mono)}.to-friend .text{justify-self:start}
+/* The light bar */
+[data-look=light] .hud,[data-look=light] .by{background:var(--paper);color:var(--ink)}[data-look=light] .hud{border-bottom:4px solid var(--ink)}[data-look=light] .by{border-top:4px solid var(--ink)}
+[data-look=light] .tool{color:var(--ink)}[data-look=light] .tool:hover,[data-look=light] .by a:hover{color:#1F5FB0}[data-look=light] .tool img{background:#E4DBC8}[data-look=light] .meter em{color:var(--soft)}[data-look=light] .work i:not([data-on]),[data-look=light] .hearts i:not([data-on]){background:#CFC4AC}
+[data-look=light] .hud :focus-visible,[data-look=light] .by :focus-visible{outline-color:#1F5FB0}
+.prepbox .words .tag{margin-top:0!important;font-size:15px}.wallet .lever span{letter-spacing:-.04em;font-size:13.5px;padding:3px 1px}
+/* Between a phone and a page: room for the words, not for the labels */
+@media(max-width:420px){.hud{padding:0 6px;gap:2px 6px}.hud .mt{font-size:15px}.hud .tool{min-width:32px}.hearts i{width:16px;height:15px}.meter{gap:4px}.work i{width:6px;min-width:4px}}
+/* As wide as most articles. The picture is laid out like on a computer here, so the signs in it have to be too */
+@media(min-width:520px) and (max-width:760px){
+ .crate{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px 8px}.crate i{width:auto;font-size:15px}.crate b{font-size:14px;line-height:1.12}
+ :not(.flat)>.layer .sign.lane{display:grid;gap:1px 8px}:not(.flat)>.layer .sign.lane b{grid-column:1/-1}:not(.flat)>.layer .sign.lane .lever label{min-width:0}
+ .in-doors .lever span{font-size:12.5px;letter-spacing:-.04em}
+ .play:has(.lane,.wallet) .talk>.state{left:50%;translate:-50% 0}
+}

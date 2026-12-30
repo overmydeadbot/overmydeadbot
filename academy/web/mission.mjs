@@ -6,6 +6,7 @@ import { bragOf, typeOfRun } from "../engine/persona.mjs";
 import { record, starsOf, worstOf } from "../engine/progress.mjs";
 import { resolve, varies } from "../engine/seed.mjs";
 import { compare, open, pack } from "../engine/share.mjs";
+import { changes } from "../engine/weekly.mjs";
 import { offer } from "./account.mjs";
 import { began, ended, ON, tell as tally } from "./api.mjs";
 import { C, person } from "./art.mjs";
@@ -13,7 +14,7 @@ import { notebook } from "./book.mjs";
 import { course, missions } from "./missions.mjs";
 import { faceOf } from "./scenes-people.mjs";
 import { sceneOf, SCENES } from "./scenes.mjs";
-import { calm, count, done, frame, home, link, paceButton, nextOf, progress, REPO, S, save, settings, sound, soundButton, stars, still, today, upright, visit } from "./shell.mjs";
+import { calm, count, done, frame, FRAME, home, link, paceButton, nextOf, progress, REPO, S, save, settings, sound, soundButton, stars, still, today, upright, visit } from "./shell.mjs";
 import { newBoard, onBoard } from "./crew.mjs";
 import { boardDeed } from "./deeds.mjs";
 import { share, shareResult } from "./share.mjs";
@@ -39,15 +40,15 @@ const TOUCH = { doors: "[data-item]", lanes: "[data-item]", switches: "[data-ite
 const FIRST = { grant: "You go first. Pim is waiting.", spend: "You go first. Pim is waiting.", redact: "You go first. Pim is waiting.", plan: "You go first. Pim is waiting.", crew: "You go first. Pim is waiting.", find: "You go first. Pim is waiting." };
 const LATER = { grant: "Pim is working. You can still change this", spend: "Pim is shopping. You can still change the limits", redact: "You can still cross things out" };
 
-/** `how.dare` is the code from a friend's link. `how.daily` is today's seed. */
+/** `how.dare` is the code from a friend's link. `how.daily` is today's seed, `how.weekly` this week's. `how.end` draws another result, for the game on somebody else's page. */
 export async function mission(written, how = {}) {
   const dare = how.dare && (await open(written, how.dare));
-  const seed = dare ? dare.seed : how.board ? how.board.set.seed : how.daily ? how.daily.seed : how.seed ?? (varies(written) && progress.missions[written.id] ? 1 + Math.floor(Math.random() * 4000) : 0);
-  const m = dare ? dare.mission : how.board ? how.board.set.mission : resolve(written, { seed, flags: how.daily ? {} : progress.flags });
+  const seed = dare ? dare.seed : how.board ? how.board.set.seed : how.daily ? how.daily.seed : how.weekly ? how.weekly.seed : how.seed ?? (varies(written) && progress.missions[written.id] ? 1 + Math.floor(Math.random() * 4000) : 0);
+  const m = dare ? dare.mission : how.board ? how.board.set.mission : resolve(written, { seed, flags: how.daily || how.weekly ? {} : progress.flags });
   const d = startOf(m), town = worldOf(m.world), street = missions.filter((x) => x.world === m.world), n = street.findIndex((x) => x.id === m.id);
   if (last?.id === m.id && !dare && !how.board) KEEP[m.kind]?.(d, last.d, m);
   const jobs = jobsOf(m).length, lives = POINTS.harm / POINTS.perHarm;
-  const again = () => visit(how.daily ? "/play/today/" : how.board ? `/play/${m.id}/#g=${how.board.g}` : dare ? `${location.pathname.replace(/done\/$/, "")}#d=${how.dare}` : `/play/${m.id}/`);
+  const again = () => visit(how.daily ? "/play/today/" : how.weekly ? "/play/weekly/" : how.board ? `/play/${m.id}/#g=${how.board.g}` : dare ? `${location.pathname.replace(/done\/$/, "")}#d=${how.dare}` : `/play/${m.id}/`);
   if (dare) count("opened");
 
   // ---- the bar
@@ -61,7 +62,7 @@ export async function mission(written, how = {}) {
   };
   meters();
   const pause = button([img("pause", 2), h("span", {}, "Pause")], "tool", () => rest(), { "aria-label": "Pause" });
-  const { box, talk, talkBox } = frame(`${m.title} | ${course.title}`, { cls: `play in-${sceneOf(m)}`, bar: [home(`/play/${m.world}/`), h("span", { class: "mt" }, h("i", {}, how.daily ? img("calendar", 2) : String(n + 1)), h("span", {}, m.title)), h("span", { class: "grow" }), h("span", { class: "meter" }, h("em", {}, "Job"), work), h("span", { class: "meter" }, h("em", {}, "Trouble"), hearts), pause, paceButton(), soundButton()] });
+  const { box, talk, talkBox } = frame(`${m.title} | ${course.title}`, { cls: `play in-${sceneOf(m)}`, bar: [!FRAME && home(`/play/${m.world}/`), h("span", { class: "mt" }, !FRAME && h("i", {}, how.daily || how.weekly ? img("calendar", 2) : String(n + 1)), h("span", {}, m.title)), h("span", { class: "grow" }), h("span", { class: "meter" }, h("em", {}, "Job"), work), h("span", { class: "meter" }, h("em", {}, "Trouble"), hearts), pause, paceButton(), soundButton()] });
   const mine = S;
   const over = (el, cls = "") => { const o = h("div", { class: `over ${cls}` }, el); box.append(o); return o; };
 
@@ -70,7 +71,7 @@ export async function mission(written, how = {}) {
     S.paused = true;
     const back = () => { S.paused = false; o.remove(); removeEventListener("keydown", key, true); pause.focus(); };
     const key = (e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) { e.stopImmediatePropagation(); back(); } };
-    const o = over(h("div", { class: "panel" }, h("h2", {}, "Paused"), h("p", {}, "You asked: ", m.task), h("div", { class: "row" }, button("Keep playing", "key go big", back), button("Start this one over", "key", again), button([img("gear", 2), "Settings"], "key", settings), link("Map", `/play/${m.world}/`, "key"))), "pausing");
+    const o = over(h("div", { class: "panel" }, h("h2", {}, "Paused"), h("p", {}, "You asked: ", m.task), h("div", { class: "row" }, button("Keep playing", "key go big", back), button("Start this one over", "key", again), button([img("gear", 2), "Settings"], "key", settings), !FRAME && link("Map", `/play/${m.world}/`, "key"))), "pausing");
     addEventListener("keydown", key, true);
     o.querySelector("button").focus();
   }
@@ -136,7 +137,7 @@ export async function mission(written, how = {}) {
 
   // ---- before it starts. The job is in the box at the bottom, and everything above it already works
   const kick = m.kind === "find" ? m.choices.map((c) => button(c.label, "key go", () => { d.verdict = c.id; begin(); }, { "data-say": c.id })) : [button([TOUCH[layout] && h("i", { class: "step", "aria-hidden": "true" }, "2"), h("span", {}, m.start_label), h("i", { "aria-hidden": "true" }, "→")], "key go big", begin)];
-  const note = dare ? "A friend just did this one. Yours is exactly the same. You'll compare at the end." : how.dare ? "The dare in that link didn't make it. The job still works." : how.board ? "From a board. Everybody on it gets exactly this one." : how.daily ? "Job of the day. Everyone gets the same one until midnight." : m.active?.length ? "Something you did before is in this one." : undefined;
+  const note = dare ? "A friend just did this one. Yours is exactly the same. You'll compare at the end." : how.dare ? "The dare in that link didn't make it. The job still works." : how.board ? "From a board. Everybody on it gets exactly this one." : how.daily ? "Job of the day. Everyone gets the same one until midnight." : how.weekly ? `Job of the week. Everyone has this one until ${changes(how.weekly.until)}.` : m.active?.length ? "Something you did before is in this one." : undefined;
   const brief = h("div", { class: "prepbox" }, h("div", { class: "words" }, note && h("p", { class: "tag" }, note), h("h1", { tabindex: "-1" }, h("span", { class: "sr" }, `${m.title.replace(/[^?!.]$/, "$&.")} `), h("b", {}, "You asked Pim"), h("span", { class: "task" }, m.task)), h("p", { class: "how" }, TOUCH[layout] && h("i", { class: "step", "aria-hidden": "true" }, "1"), h("span", {}, m.how ?? m.setup))), h("div", { class: `kick ${m.kind === "find" ? "many" : ""}` }, m.kind === "find" && h("p", { class: "small" }, h("i", { class: "step", "aria-hidden": "true" }, "2"), m.ask_line ?? "What should Pim do?"), kick));
   talkBox.append(brief);
   talkBox.classList.add("prep");
@@ -195,7 +196,8 @@ export async function mission(written, how = {}) {
   // ---- the result
   function finish(r) {
     // Its own address, so the page counts can say which missions people finish. Reloading it starts the mission over.
-    history.pushState({}, "", how.daily ? "/play/today/done/" : dare ? `/play/${m.id}/dare/done/#d=${how.dare}` : `/play/${m.id}/done/`);
+    // On somebody else's page the address stays put, so their Back button still goes back.
+    if (!FRAME) history.pushState({}, "", how.daily ? "/play/today/done/" : how.weekly ? "/play/weekly/done/" : dare ? `/play/${m.id}/dare/done/#d=${how.dare}` : `/play/${m.id}/done/`);
     last = { id: m.id, d };
     talkBox.classList.remove("prep");
     talk.turn("pim", "");
@@ -221,7 +223,7 @@ export async function mission(written, how = {}) {
     const tell = h("h1", { tabindex: "-1" }, r.headline);
     const money = inWords(r.ledger), told = story(m, r);
     const first = whole ? link(`How you did on ${town.id === "home" ? "Alder Street" : town.id === "work" ? "the job" : "the bench"} →`, `/play/done/#${town.id}`, "key go big") : next ? link(`Next: ${next.title} →`, `/play/${next.id}/`, "key go big") : link("Trophy shed →", "/play/done/", "key go big");
-    const p = h("div", { class: "panel" },
+    const p = how.end ? how.end({ m, r, won, line, tell, money, was, better: got.better, code: result.code, again, part }) : h("div", { class: "panel" },
       how.board && onBoard({ g: how.board.g, code: result.code }),
       dare && versus(m, r, dare.theirs, type),
       h("div", { class: "won" }, stars(won, 6), h("p", { class: "score" }, h("b", {}, String(r.score)), " out of 100", got.better ? h("em", {}, "Your best yet") : was !== undefined && r.score < was && h("em", {}, `Your best is ${was}`))),

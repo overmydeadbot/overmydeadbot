@@ -365,7 +365,7 @@ dialog.share{max-width:min(96vw,1160px);width:1160px}.share .cover h2{font-size:
  .in-doors .lever span{font-size:14px;padding:3px 1px}
  .talk.prep{height:auto;padding:10px 12px 8px}.prepbox{flex-wrap:wrap;gap:8px 10px}.prepbox .face{display:none}.prepbox .words{flex:1 1 100%}.prepbox h1{font-size:22px;line-height:1.1}.prepbox .task{display:block;border:0;padding:0;font:inherit;line-height:inherit}.prepbox h1 b{font-size:16px}.prepbox .words .how{font-size:19px;line-height:1.15;margin-top:5px}.start-here{font-size:17px}.glow{outline-width:3px;outline-offset:2px}.prepbox .words .tag{font-size:15px;margin-top:22px}
  .kick{flex:1}.kick .key .step{display:inline-grid}.kick .key.big{min-height:52px;font-size:24px}.kick.many{grid-template-columns:1fr 1fr}.kick.many .key{font-size:17px;padding:5px 8px}
- .scroll{overflow-y:auto;overflow-x:hidden}.scroll .stage{flex:1 0 auto;min-height:max(100%,var(--need,0px))}.cross .stage{min-height:max(100%,850px)}
+ .scroll{overflow-y:auto;overflow-x:hidden}.scroll .stage{flex:1 0 auto;min-height:max(100%,var(--need,0px))}.cross .stage{min-height:max(100%,904px)}
  .title h1{font-size:44px}.sign-post h1{font-size:36px}.place.world .nm{font-size:23px}.place.world .says{font-size:14px;line-height:1.25}.town .place .nm{padding:6px 9px;font-size:18px}
  .sign.offer b{font-size:20px}.wallet{grid-template-columns:1fr 1fr;gap:4px 10px}.wallet>b{grid-column:1/-1;font-size:18px}.wallet .lever label{min-width:calc(50% - 4px)}.wallet .lever span{min-height:34px;font-size:15px}.wallet .spent{grid-column:1/-1;padding-top:3px}.wallet .spent b{font-size:20px}
  .planner{grid-template-columns:1fr;gap:4px}.thing{padding:7px 9px}.slot{grid-template-columns:62px 1fr;min-height:50px;padding:6px 8px;gap:6px}.slot h3{font-size:17px}.slot .drop{grid-column:2}.thing b{font-size:18px}
@@ -397,3 +397,5 @@ dialog.share{max-width:min(96vw,1160px);width:1160px}.share .cover h2{font-size:
 /* The card on the front page when somebody opens a friend's link */
 .invite{width:min(94vw,700px)}.invite .leaf{display:grid;gap:22px;align-content:start}.invite .crowd{align-items:flex-start}.said-it{font:400 33px/1.08 var(--px);color:var(--ink)}.invite .score{color:var(--soft)}.invite .score b{color:var(--ink);font-size:58px}.what-is{background:#FFF1B8;padding:12px 16px;font-size:17px;line-height:1.45}.invite .row{align-items:center;gap:14px 18px}
 @media(max-width:760px){.said-it{font-size:26px}.invite .score b{font-size:46px}.invite .leaf{gap:18px}}
+/* Five small signs next to each other: the second label only fits when there's room, but a screen reader still gets it */
+@media(max-width:1200px){.cross .place.small .new{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}}

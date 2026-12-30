@@ -12,16 +12,21 @@ import { button, choice, h } from "./ui.mjs";
 
 export const REPO = "https://github.com/overmydeadbot/overmydeadbot", SITE = "https://overmydeadbot.com", KEY = "omdb.play";
 const app = document.getElementById("app");
+/** On somebody else's page (embed.mjs): one job, no town around it, and the address never changes. */
+export const FRAME = document.documentElement.hasAttribute("data-embed");
+// A save of its own for each job there, because that copy only knows one job and would throw the others away
+const SAVED = FRAME ? `omdb.embed.${missions[0].id}` : KEY;
 const asked = matchMedia("(prefers-reduced-motion:reduce)");
 export const today = () => new Date().toLocaleDateString("en-CA");
 
 // ---- progress
 const store = {
-  get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
-  set: (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private window: it just won't be remembered */ } },
-  clear: () => { try { localStorage.removeItem(KEY); } catch { /* same */ } },
+  get: () => { try { return localStorage.getItem(SAVED); } catch { return null; } },
+  set: (p) => { try { localStorage.setItem(SAVED, JSON.stringify(p)); } catch { /* private window: it just won't be remembered */ } },
+  clear: () => { try { localStorage.removeItem(SAVED); } catch { /* same */ } },
 };
 export let progress = restore(store.get(), missions);
+if (FRAME) progress.sound = false; // every visit starts quiet there, whatever it was last time
 export const save = (p) => { store.set((progress = p)); dress(); };
 /** One more of something, for your own eyes. These numbers never leave this browser. */
 export const count = (k) => save({ ...progress, counts: { ...progress.counts, [k]: progress.counts[k] + 1 } });
@@ -49,7 +54,7 @@ export const start = (route) => { show = route; addEventListener("popstate", () 
 const focusHead = () => { window.scrollTo(0, 0); app.querySelector("h1")?.focus({ preventScroll: true }); };
 export function visit(path, replace) {
   document.querySelectorAll("dialog[open]").forEach((d) => d.close());
-  const change = () => { history[replace ? "replaceState" : "pushState"]({}, "", path); show(); focusHead(); };
+  const change = () => { if (!FRAME) history[replace ? "replaceState" : "pushState"]({}, "", path); show(); focusHead(); };
   if (still() || replace) return change();
   const iris = document.body.appendChild(h("div", { class: "iris" }));
   setTimeout(() => { change(); iris.classList.add("open"); setTimeout(() => iris.remove(), 420); }, 260);
@@ -132,12 +137,13 @@ export function settings() {
     row("Sound", "Beeps, and a short tune.", pick("sound", "Sound", yes, flag(progress.sound), (v) => setSound(v === "on"))),
     row("Less motion", "No walking, shaking or confetti.", pick("still", "Less motion", yes, flag(progress.still), (v) => { save({ ...progress, still: v === "on" }); S.still = still(); })),
     row("Bigger words", "For small screens and tired eyes.", pick("big", "Bigger words", yes, flag(progress.big), (v) => { save({ ...progress, big: v === "on" }); S.fit(); })),
-    row("Pim's hat", "It doesn't help. Pim thinks it helps.", pick("hat", "Pim's hat", HATS.map((l, i) => [String(i), l.replace(" hat", "")]), String(look(progress.hat).hat), (v) => save({ ...progress, hat: dressed({ ...look(progress.hat), hat: Number(v) }) }))),
-    row(h("label", { for: "who" }, "Your name"), `For the pictures you make and your certificates. ${signedIn() ? "It goes with your account, and" : "It stays on this computer, and"} it's never in a link.`, name),
+    !FRAME && row("Pim's hat", "It doesn't help. Pim thinks it helps.", pick("hat", "Pim's hat", HATS.map((l, i) => [String(i), l.replace(" hat", "")]), String(look(progress.hat).hat), (v) => save({ ...progress, hat: dressed({ ...look(progress.hat), hat: Number(v) }) }))),
+    !FRAME && row(h("label", { for: "who" }, "Your name"), `For the pictures you make and your certificates. ${signedIn() ? "It goes with your account, and" : "It stays on this computer, and"} it's never in a link.`, name),
     ON && row("Your account", signedIn() ? "You're signed in. Your page, your downloads and signing out are in here." : "The same game on your phone and your computer. You don't need one.", button(signedIn() ? "Open it" : "Save with an email", "key", (e) => { e.target.closest("dialog").close(); account(); }, { "data-do": "account" })),
     ON && row("Count me", "Whether Pim may remember that this browser was here before. It never says who you are. With No, nothing you do is counted.", pick("count", "Count me", [["yes", "Yes"], ["", "Just the jobs"], ["no", "No"]], progress.counting, setCounting)),
-    !signedIn() && row("Where your game is saved", "In this browser, on this device. It's here when you come back. It isn't on your other devices, and clearing your browser clears it too.", h("span", {})),
-    row("Start over", "Scores, badges and everything Pim has done to you.", wipe)));
+    FRAME && row("Where your score is saved", "In this browser, if it lets a page inside a page save anything. It isn't sent anywhere.", h("span", {})),
+    !FRAME && !signedIn() && row("Where your game is saved", "In this browser, on this device. It's here when you come back. It isn't on your other devices, and clearing your browser clears it too.", h("span", {})),
+    row("Start over", FRAME ? "Your score on this job." : "Scores, badges and everything Pim has done to you.", wipe)));
 }
 
 /** The talking box. It moves on by itself, and stops for you when something matters or when you asked it to. */
