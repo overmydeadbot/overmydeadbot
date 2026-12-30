@@ -1,0 +1,110 @@
+{
+  "id": "career-ops",
+  "name": "Career-Ops",
+  "kind": "server",
+  "summary": "Your chat app sees how many applications are in each state, and not the employers.",
+  "method": "The guard is the plugin's command, with a rules file that allows one tool",
+  "guard": {
+    "status": "verified-local",
+    "note": "The real plugin with a made-up tracker. One tool shown, the other three refused."
+  },
+  "test": {
+    "status": "not-applicable",
+    "note": "It's a server, not an agent."
+  },
+  "command": "npx -y overmydeadbot@0.14.0 inspect --config overmydeadbot.yaml -- node /full/path/career-ops-plugin-workspace-mcp/bin/server.mjs --code-root /full/path/career-ops --data-root /full/path/my-data",
+  "versions": {
+    "career-ops-plugin-workspace-mcp": "0.1.2",
+    "overmydeadbot": "0.14.0"
+  },
+  "ran_on": "macOS, Node 26",
+  "verified": "2026-12-30",
+  "native": "The plugin only reads, so it can't change your tracker. It has no setting for counts only. One is [asked for](https://github.com/career-ops-hq/career-ops/issues/10504), and if it ships, use that.",
+  "limits": [
+    "Status labels come through as you wrote them. A row marked \"Waiting on Acme\" puts Acme in the answer.",
+    "The answer has a little more than counts: the time, a fingerprint of the tracker and inbox, and record IDs when two records match.",
+    "It covers this one connection. An agent that can read files on the same computer can still open the tracker.",
+    "Your chat app may send the counts to the company behind its model.",
+    "I ran it with a script as the app, and a tracker with three made-up rows."
+  ],
+  "check": "CAREER_OPS=/path/to/career-ops PLUGIN=/path/to/career-ops-plugin-workspace-mcp node integrations/career-ops/check.mjs",
+  "needs": [
+    "macOS or Linux",
+    "Node 22.19+",
+    "a Career-Ops folder",
+    "career-ops-plugin-workspace-mcp 0.1.2"
+  ],
+  "page": {
+    "title": "Career-Ops: show a chat app your counts and not the employers",
+    "about": "Connect a chat app to your Career-Ops tracker so it sees how many applications are in each state, without the employers, roles or file paths. Settings to copy.",
+    "problem": [
+      "There's a plugin that connects a chat app to your Career-Ops tracker. It only reads, but it still hands over every employer, every role and where your CV files are, and a chat app usually sends what it reads to a model somewhere else.",
+      "If all you want is to ask how the search is going, the app only needs the counts. These two lines of rules hide the rest."
+    ],
+    "audience": "You track your job search in [Career-Ops](https://github.com/career-ops-hq/career-ops) and use its [workspace-mcp plugin](https://github.com/theridgerugby/career-ops-plugin-workspace-mcp), or want to.",
+    "supports": "I ran this on plugin 0.1.2, with Career-Ops from its main branch on 2026-12-30. The rules name the one tool that's allowed, so a tool that a later version adds stays hidden.",
+    "setup": [
+      {
+        "do": "Save these rules as `overmydeadbot.yaml`, somewhere that stays put.",
+        "file": "overmydeadbot.yaml"
+      },
+      {
+        "do": "In your app's MCP settings, start the plugin through the guard, in place of the plugin's own entry. Change the four paths to yours.",
+        "lang": "json",
+        "code": [
+          "{",
+          "  \"mcpServers\": {",
+          "    \"career-ops-workspace\": {",
+          "      \"command\": \"npx\",",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.14.0\", \"--config\", \"/full/path/overmydeadbot.yaml\", \"--\",",
+          "        \"node\", \"/full/path/career-ops-plugin-workspace-mcp/bin/server.mjs\",",
+          "        \"--code-root\", \"/full/path/career-ops\", \"--data-root\", \"/full/path/my-data\"]",
+          "    }",
+          "  }",
+          "}"
+        ]
+      },
+      {
+        "do": "Restart the app and ask how many applications you have in each state. Then ask which companies they're at. It shouldn't be able to tell you."
+      }
+    ],
+    "worked": [
+      ["`list_jobs`, straight on the plugin", "It gave the employer and the role"],
+      ["`workspace_summary`, through the guard", "The same counts as without it, and no role, note or path"],
+      ["The other three tools, called by name", "All refused"],
+      ["A row with an employer's name typed into its status", "The name came through. See the limits"]
+    ],
+    "stand_ins": "The plugin, Career-Ops's own readers and the guard were real. The tracker was made up, and a script was the chat app.",
+    "undo": [
+      {
+        "do": "Put the plugin's own entry back, the one that starts with `node`, and restart the app. Nothing in your tracker was changed."
+      }
+    ],
+    "trouble": [
+      {
+        "see": "The app shows no tools.",
+        "do": "One of the four paths is probably wrong. Run the part after the `--` by itself in a terminal, and the plugin says what it couldn't find."
+      },
+      {
+        "see": "An employer's name still shows up.",
+        "do": "It's in a status label. Use one of the usual states and put the name in the notes, which the plugin never sends."
+      },
+      {
+        "see": "The server doesn't start.",
+        "do": "Some apps don't find `npx` or `node` by name. Run `which npx` and `which node`, and put those full paths in the settings."
+      }
+    ],
+    "job": {
+      "id": "need-to-know",
+      "why": "A customer asks two questions, and you cross out what the AI shouldn't see before it writes back. It's this page as a game, with a garden gate."
+    },
+    "contribution": {
+      "url": "https://github.com/career-ops-hq/career-ops/pull/10598",
+      "text": "I sent the project the same setup for its plugin guide on 2026-12-30."
+    },
+    "read": [
+      { "name": "The request this answers", "url": "https://github.com/career-ops-hq/career-ops/issues/10504" },
+      { "name": "Everything the rules file can do", "url": "https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/guard.md" }
+    ]
+  }
+}

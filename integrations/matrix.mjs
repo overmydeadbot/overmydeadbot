@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// Checks every integrations/*/integration.json and writes the table in INTEGRATIONS.md from them.
+// Checks every integrations/*/integration.json and writes the table in INTEGRATIONS.md from them. One with a "page" in it
+// gets its README written too, and academy/web/build.mjs makes its page on the site. The fields of a page are in page.mjs.
 //
-//   node integrations/matrix.mjs            check them all, and write the table
-//   node integrations/matrix.mjs --check    check them all, and fail if the table is out of date
+//   node integrations/matrix.mjs            check them all, and write the table and the READMEs
+//   node integrations/matrix.mjs --check    check them all, and fail if one of those is out of date
 //   node integrations/matrix.mjs codex      check only integrations/codex, and write nothing
 //
 // No network and nothing to install. test/integrations.test.mjs runs the same code.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { pageProblems, readme } from "./page.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(HERE, "..");
@@ -33,7 +35,7 @@ const status = (v) =>
   : !isText(v.note) ? "needs a note that says what ran"
   : undefined;
 
-/** Every field, and what's wrong with a value. All of them are required. */
+/** Every field, and what's wrong with a value. All of them are required. "page" is the only other one, and you can leave it out. */
 const FIELDS = {
   id: (v, folder) => (v === folder ? undefined : `is ${JSON.stringify(v)}, and the folder is "${folder}". They have to match`),
   name: text,
@@ -68,7 +70,8 @@ export function problems(entry, folder, dir = HERE) {
     const why = field in entry ? wrong(entry[field], folder, dir) : "is missing";
     if (why) out.push(`${file}: "${field}" ${why}`);
   }
-  for (const field of Object.keys(entry)) if (!Object.hasOwn(FIELDS, field)) out.push(`${file}: "${field}" isn't a field I know`);
+  if ("page" in entry) for (const why of pageProblems(entry.page, entry, folder, dir)) out.push(`${file}: "page${why.replace(/^(\.\w+)? ?/, '$1" ')}`);
+  for (const field of Object.keys(entry)) if (field !== "page" && !Object.hasOwn(FIELDS, field)) out.push(`${file}: "${field}" isn't a field I know`);
   return out;
 }
 
@@ -84,7 +87,7 @@ export function load(names = folders(), dir = HERE) {
       errors.push(`${file}: ${e.code === "ENOENT" ? "is missing" : `isn't JSON I can read (${e.message})`}`);
       continue;
     }
-    if (!existsSync(join(dir, folder, "README.md"))) errors.push(`integrations/${folder}/README.md: is missing`);
+    if (!entry?.page && !existsSync(join(dir, folder, "README.md"))) errors.push(`integrations/${folder}/README.md: is missing`);
     const wrong = problems(entry, folder, dir);
     errors.push(...wrong);
     if (!wrong.length) entries.push(entry);
@@ -117,6 +120,11 @@ export function page(old, entries) {
   return `${old.slice(0, a + START.length)}\n\n${table(entries)}\n\n${old.slice(b)}`;
 }
 
+/** The files written from the entries that aren't there yet, or say something else. */
+export const stale = (entries, dir = HERE) =>
+  entries.filter((e) => e.page).map((e) => [`integrations/${e.id}/README.md`, join(dir, e.id, "README.md"), readme(e, dir)])
+    .filter(([, path, text]) => !existsSync(path) || readFileSync(path, "utf8") !== text);
+
 function main(argv) {
   const only = argv.filter((a) => !a.startsWith("-"));
   const strange = argv.find((a) => a.startsWith("-") && a !== "--check");
@@ -127,11 +135,14 @@ function main(argv) {
   if (only.length) return console.log(`${n} checked. INTEGRATIONS.md wasn't touched.`);
   const old = readFileSync(PAGE, "utf8");
   const next = page(old, entries);
+  const others = stale(entries);
   if (argv.includes("--check")) {
     if (next !== old) throw new Error("INTEGRATIONS.md is out of date. Run: node integrations/matrix.mjs");
+    if (others.length) throw new Error(`${others.map(([name]) => name).join(", ")}: out of date. Run: node integrations/matrix.mjs`);
     return console.log(`${n}, and INTEGRATIONS.md is up to date.`);
   }
   if (next !== old) writeFileSync(PAGE, next);
+  for (const [name, path, text] of others) writeFileSync(path, text), console.log(`${name} written.`);
   console.log(`${n}. INTEGRATIONS.md ${next === old ? "was already up to date" : "written"}.`);
 }
 

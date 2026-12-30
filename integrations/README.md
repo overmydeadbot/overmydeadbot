@@ -25,7 +25,7 @@ node integrations/your-folder-name/check.mjs
 
 It passes before you change anything. Then follow the comment at the top of [its README](_template/README.md).
 
-## The table
+## The table and the pages
 
 `integration.json` in each folder is where the table comes from.
 
@@ -35,3 +35,5 @@ node integrations/matrix.mjs --check
 ```
 
 The first writes [INTEGRATIONS.md](../INTEGRATIONS.md). The second only fails if it's out of date, and CI runs it.
+
+A folder with enough in it to help someone who came from a search can have a page of its own, like [MCP Memory Service](mcp-memory-service/integration.json). Add a `page` to its `integration.json`: the problem, the steps to set it up, what came out when you ran it, how to take it out again, and what to do when it goes wrong. The first command then writes that folder's README from it, and the site gets the same page at `/integrations/<folder>/`. So don't change that README by hand. [page.mjs](page.mjs) has the list of fields, and if one is wrong the command says which.
