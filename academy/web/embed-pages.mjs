@@ -6,6 +6,7 @@ import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameCode, letterCode, listenCode, LOOKS, SITE, SIZES } from "./embed-code.mjs";
 import { headersFor, RULES } from "./embed-headers.mjs";
+import { oembedFile } from "./oembed.mjs";
 
 const here = fileURLToPath(new URL("..", import.meta.url)), read = (f) => readFileSync(join(here, f), "utf8");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -15,8 +16,8 @@ const IMPORT = /^((?:import|export)\b[^"\n]*?from |import )"(\.[^"]+)"/gm;
 /** The browser holds the frame to this: nothing from anywhere else, and no way to send anything. */
 export const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'";
 
-/** Every file the frame loads, starting from embed.mjs, with the swaps made. */
-export function frameFiles(made = {}) {
+/** Every file the frame loads, starting from embed.mjs, with the swaps made. scorm.mjs starts somewhere else. */
+export function frameFiles(made = {}, starts = ["web/embed.mjs", "web/embed-pick.mjs"]) {
   const files = new Map(Object.entries(made));
   const add = (f) => {
     if (files.has(f)) return;
@@ -29,7 +30,7 @@ export function frameFiles(made = {}) {
       return `${start}"${rel.startsWith(".") ? rel : `./${rel}`}"`;
     }));
   };
-  add("web/embed.mjs"); add("web/embed-pick.mjs");
+  starts.forEach(add);
   return files;
 }
 
@@ -84,6 +85,7 @@ ${[...files.keys(), ...(job ? [`web/jobs/${job}.mjs`] : [])].map((f) => `<link r
 
   // ---- the page where you get the code
   const things = [...moving.map((m) => ({ ...m, picture: pic(m.picture) })), ...missions.map((m) => ({ id: m.id, title: m.title, about: m.about, play: `/play/${m.id}/`, picture: pic(m.id), world: m.world, ...(m.draw ? { draw: m.draw } : {}), ...(m.mix ? { mix: m.mix } : {}) }))];
+  for (const t of things) if (t.id !== "random") put(`embed/oembed/${t.id}.json`, oembedFile(t));
   for (const f of ["embed-publish.mjs", "embed-code.mjs"]) put(`embed/web/${f}`, read(`web/${f}`));
   put("embed/web/publish.css", read("web/embed-publish.css"));
   const option = (m) => `<option value="${m.id}">${esc(m.title)}</option>`, radio = (name, id, label, on, says) => `<label><input type="radio" name="${name}" value="${id}"${on ? " checked" : ""}><span><b>${label}</b>${says ? ` ${says}` : ""}</span></label>`;

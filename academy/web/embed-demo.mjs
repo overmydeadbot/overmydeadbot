@@ -14,7 +14,7 @@ import { frameCode, letterCode, listenCode } from "./embed-code.mjs";
 import { headersFor, RULES } from "./embed-headers.mjs";
 import { MOVING } from "./embed-pages.mjs";
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2", ".json": "application/json" };
 /** One file of the site, with the headers it would have: { status, headers, body }. */
 export function answer(dir, path) {
   let f = join(dir, normalize(decodeURIComponent(path)));

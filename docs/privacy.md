@@ -15,6 +15,10 @@ To know if people come back, a browser has to remember that it was here before. 
 - Nothing is read from your device to tell you apart from other people.
 - Daily numbers are kept for 25 months, then deleted.
 
+## Inside a course
+
+A teacher can put one job in a course as a zip ([how](embed.md#in-a-course-with-the-score)). Then the job tells the course your best score, and whether you started, finished or passed. It doesn't tell it what you chose, and it never asks the course for your name. The course system knows who's signed in, so your teacher can see that score next to your name. None of it comes to us, and nothing is saved in the browser.
+
 ## Links you send
 
 Each link has a random number in it. The server keeps what the link was for, which app you picked and which look the picture had, and how many times it was opened, started, finished, and came back to the next day. It doesn't know who sent it or who opened it. Anybody holding the link can ask how it did, which is how Pim can tell you. Links are deleted after 13 months.
