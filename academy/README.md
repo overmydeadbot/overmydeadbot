@@ -29,6 +29,7 @@ engine/kinds/          one file for each kind of mission
 web/scenes*.mjs        how each kind looks
 web/art.mjs            every picture, drawn in code
 web/                   the rest of the website
+teach/                 the teaching pages. The plans are in plans.json, the texts in ../docs/teaching/
 ../src/play/           the terminal version
 ```
 

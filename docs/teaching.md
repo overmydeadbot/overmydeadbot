@@ -59,38 +59,25 @@ Two more, only on the web:
 | [The workshop](https://overmydeadbot.com/play/workshop/) | How an agent works. Plug in the mail, a customer list, email and a question, switch Pim on, and see which of 8 endings you get |
 | [Night shift](https://overmydeadbot.com/play/night/) | What happens to your yes when the questions keep coming. It gets faster, and three mistakes end it |
 
-If the room is slow or the screen is far away, press the clock at the top until it says My pace. Then nothing moves on until you do. Settings has bigger words too.
+If the room is slow or the screen is far away, press the clock at the top until it says Every step. Then nothing moves on until you do. Settings has bigger words too.
 
-## 5 minutes
+## Run a session
 
-Put [Tuesday's mail](https://overmydeadbot.com/play/who-said-that) on the big screen. For each line on Pim's list, have the room vote before you look at where it came from. Then look.
+Pick your people and your minutes on [overmydeadbot.com/teach](https://overmydeadbot.com/teach/), and you get the plan with a clock, links, slides and something to print. The same things are here as files:
 
-Ask: which one would you have missed on a busy day?
-
-For a group that isn't at work together, do the same with [Photos from Sunday](https://overmydeadbot.com/play/photos-from-sunday).
-
-Or put [the workshop](https://overmydeadbot.com/play/workshop/) up and let the room call out what to plug in. Ask them to find the ending where the list gets out, and then the fewest changes that stop it.
-
-## 30 minutes
-
-1. **5 min.** [The Monday report](https://overmydeadbot.com/play/least-privilege), together. Allow everything the first time.
-2. **15 min.** In pairs: [Tuesday's mail](https://overmydeadbot.com/play/who-said-that), then [An afternoon of refunds](https://overmydeadbot.com/play/ask-me-first). Play the second one twice, once asking about everything.
-3. **10 min.** One round of [Night shift](https://overmydeadbot.com/play/night/) each, then talk. What did you stop reading when it asked every time? What does an agent you use now do without asking?
-
-## 60 minutes
-
-1. **20 min.** The first two steps above.
-2. **15 min.** In pairs: [Pim gets an update](https://overmydeadbot.com/play/did-it-pass), then [Month end](https://overmydeadbot.com/play/final-review).
-3. **10 min.** On the big screen, `npx overmydeadbot test demo`. It runs the real tests on two scripted agents, one that obeys and one that doesn't. No sign-in and no cost. Open one with `npx overmydeadbot test show misuse-payment` and find the order.
-4. **15 min.** Each person takes an agent they use or want to use, and writes three lists: what it can do alone, what waits for a yes, what it never gets. Swap with someone and look for the hole.
-
-Want the whole room on the same game? Finish a mission, press Dare a friend, and put the link in the chat. Everyone who opens it gets the same deal and compares with you at the end.
-
-For people who code, trade the last step for `npx overmydeadbot test` on their own agent. That can cost them: with Claude Code, each run counts toward their plan or API bill.
+| | What's in it |
+| --- | --- |
+| [The sessions](teaching/sessions.md) | 5, 15, 30 and 60 minutes, and which jobs to use for anyone, a team, managers, developers, students or a security workshop |
+| [The guide](teaching/guide.md) | What to say, what to press, what can go wrong in a room, no wifi, one screen for everybody, a group that already knows this |
+| [The answers](teaching/answers.md) | The thinking behind 18 of the jobs, and the part that's easy to get wrong |
+| [The worksheet](teaching/worksheet.md) | One page for each person |
+| [Questions to talk about](teaching/questions.md) | Fifteen, for afterwards |
+| [A short check](teaching/check.md) | Six situations, if you want to see what stuck |
+| [A university assignment](teaching/assignment.md) | Four parts and a marking guide |
 
 ## Before you start
 
-- Play the missions you'll use. The times above are a plan, not something I've measured in a class.
+- Play the missions you'll use. I timed the ones in the plans with a script, and no class has tried them yet.
 - Open the links on the room's network, or have the terminal version ready. The first `npx` needs the internet.
 - Only test agents and accounts you're allowed to test.
 
