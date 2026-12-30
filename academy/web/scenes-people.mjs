@@ -72,7 +72,11 @@ export function call(G) {
       mine.mood = him ? "ask" : n.mood ?? "calm";
       const next = across(n);
       if (other.id !== next) { spot.replaceChildren(); if (other.name) await S.reach(other, S.W + 40, other.y, 260); enter(next); if (next) { S.reach(other, other.home, other.y, 340); G.sound("step"); } }
-      spot.replaceChildren(h("div", { class: "bubble", "data-from": him ? "them" : "pim", role: "group", "aria-label": `${label} says`, tabindex: "-1" }, h("b", {}, label), h("p", { "aria-live": "polite" }, n.text)));
+      // What they're going by, over the words. Nothing on it is marked: noticing is the job
+      spot.replaceChildren(...(n.show ? [sheet(n.show, { marked: false, cls: "held" })] : []), h("div", { class: "bubble", "data-from": him ? "them" : "pim", role: "group", "aria-label": `${label} says`, tabindex: "-1" }, h("b", {}, label), h("p", { "aria-live": "polite" }, n.text)));
+      // No room over the words, so Pim holds it up in front
+      const held = spot.querySelector(".held");
+      if (held && held.offsetTop < 0) held.classList.add("low");
       if (n.choices) return;
       G.turn("plain", "How it ended");
       G.talk.show("", n.title ?? "The end");

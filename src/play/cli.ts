@@ -60,6 +60,7 @@ export async function playMission(written: Mission, io: Io, { seed = 0, flags = 
       if (l.from === "pim" && /^s/i.test((await io.ask(`  ${l.ask ?? m.ask_line}  Enter ${l.code ? "Run it" : "Send it"}   s Stop it  > `)).trim())) d.held.push(l.id);
     },
     choose: async (n) => {
+      if (n.show) page(n.show, true);
       out(`\n  ${paint("cyan", nameOf(m, n.says))}: ${n.text}\n\n${n.choices!.map((c, i) => `  ${i + 1} ${c.says}\n`).join("")}`);
       return pick(`  ${n.ask ?? m.ask_line}  > `, n.choices!.length);
     },

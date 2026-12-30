@@ -88,7 +88,7 @@ Photos and files are listed the way a new browser deals them. A mistake in one j
 
 **The thinking.** Pim got to yes because it couldn't find a price for wood and put 0, and because it counted on one shed a day. Tom builds five a week and there are eight weeks, so forty fits exactly, and only if nobody gets sick. No isn't the careful answer either: Riverside was fine with half in June, and nobody asked.
 
-**Easy to get wrong:** forty, because it fits. Ana's math is right, and there's no room in it. The web page doesn't show how Pim got to its yes, so read that out before the first vote, or they're guessing.
+**Easy to get wrong:** forty, because it fits. Ana's math is right, and there's no room in it. Give everybody a moment to read Pim's math before the first vote. The answer is on it.
 
 ## Somebody new at nine
 

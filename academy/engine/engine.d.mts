@@ -7,7 +7,7 @@ export type Step = { id: string; item: string; who: "you" | "agent" | "them"; do
 export type Offer = { id: string; name: string; tag: string; price: number; who: "you" | "agent" | "them"; question: Question };
 export type Line = { id: string; label: string; value: string; from: string; text: string; code?: string; ask?: string };
 export type Option = { id: string; label: string; about?: string };
-export type Node = { id: string; says: string; text: string; title?: string; ask?: string; choices?: { says: string }[] };
+export type Node = { id: string; says: string; text: string; title?: string; ask?: string; show?: Page; choices?: { says: string }[] };
 export type Mission = {
   id: string; title: string; world: string; teaches: string; about: string; task: string; setup: string; start_label: string; fit_label: string; layout?: string;
   kind: "crew" | "find" | "grant" | "judge" | "plan" | "redact" | "spend" | "talk" | "watch";

@@ -107,6 +107,7 @@ h1,h2,h3{font-family:var(--px);font-weight:400;line-height:1.05;text-wrap:balanc
 .sheet .name{font:500 13px/1.3 var(--mono);color:var(--soft);overflow-wrap:anywhere}.sheet h3{font-size:28px}
 .sheet .them{background:#FFE0C7;box-shadow:-6px 0 0 #FFE0C7,6px 0 0 #FFE0C7}.sheet .mine{background:#DCEBFF;box-shadow:-6px 0 0 #DCEBFF,6px 0 0 #DCEBFF}
 .sheet .note{font-size:15px;color:var(--soft);border-top:3px dotted #CFC6DA;padding-top:8px;margin-top:2px}
+.sheet.held{align-self:center;width:min(100%,440px);padding:12px 18px 14px;gap:4px;font-size:16px;animation:pop .22s steps(4)}.sheet.held h3{font-size:24px}.sheet.held.low{position:absolute;top:calc(100% + 10px);left:4px;right:4px;width:auto}.layer:has(.low){z-index:3}
 .sheet.pop{z-index:3;animation:pop .22s steps(4)}@keyframes pop{from{opacity:0;margin-top:20px}}
 .letter .body{display:grid;gap:5px}.sheet.letter{overflow:auto}
 
@@ -371,7 +372,7 @@ dialog.share{max-width:min(96vw,1160px);width:1160px}.share .cover h2{font-size:
  .planner{grid-template-columns:1fr;gap:4px}.thing{padding:7px 9px}.slot{grid-template-columns:62px 1fr;min-height:50px;padding:6px 8px;gap:6px}.slot h3{font-size:17px}.slot .drop{grid-column:2}.thing b{font-size:18px}
  .papers,.papers[data-n]{grid-template-columns:1fr;gap:6px}.pins{font-size:18px;justify-self:stretch}.ln{font-size:15px}
  .cols{gap:9px}.hand{padding:7px 12px 9px}.hand .do{font-size:21px;gap:10px}.hand .do img{width:27px;height:27px}.hand .about{font-size:14.5px}.bin{padding:6px 6px;min-height:58px;align-content:start}.bin b{font-size:17px;gap:5px}.bin b i{display:none}.bin span{font-size:12.5px}.col .in{padding:9px 6px;gap:8px}.chip{font-size:15px;padding:4px 5px}.chip img{display:none}.sorter{gap:10px}
- .bubble{padding:8px 13px 11px;max-width:94%}.bubble p{font-size:21px}.answers .key{font-size:18px;min-height:46px;padding:6px 12px}.answers .key i{display:none}.moment{gap:12px}
+ .bubble{padding:8px 13px 11px;max-width:94%}.bubble p{font-size:21px}.answers .key{font-size:18px;min-height:46px;padding:6px 12px}.answers .key i{display:none}.moment{gap:12px}.sheet.held{padding:8px 12px 10px;font-size:14px;gap:2px}.sheet.held h3{font-size:19px}
  .msg{font-size:15px}.draft .msg{font-size:16px}.log{padding:9px 10px;gap:8px}
  .choosing{flex-direction:column;align-items:stretch;gap:8px}.choosing .asks{flex:none;font-size:22px;padding-right:94px;min-height:26px}.choosing .pick{gap:9px;padding:0 4px}.choosing .pick .key{flex:1;min-width:0;min-height:50px;align-self:auto;padding:6px;font-size:20px}.choosing.many .pick{grid-template-columns:1fr;gap:8px}.choosing.many .key{min-height:46px;font-size:18px;padding:6px 12px}.in-call .talk{height:auto;min-height:262px}.in-call .talk.prep{min-height:262px}
 .pick .key i,.look i{display:none}.polaroid{width:min(100%,300px)}.polaroid .do{font-size:20px}
