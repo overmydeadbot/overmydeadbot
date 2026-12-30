@@ -2,7 +2,7 @@
  "$schema": "../page.schema.json",
  "id": "the-bank-calls",
  "title": "Bank calls asking for a code: how to tell if it's real",
- "about": "A caller says they're your bank and needs the code from your phone. Here's why the code is what they're after, and what to do in the first minute.",
+ "about": "A caller says they're your bank and needs the code from your phone. The code is what a thief is missing. What to do in the first minute, and who to call.",
  "why": {
   "h": "What the caller really needs",
   "p": [
