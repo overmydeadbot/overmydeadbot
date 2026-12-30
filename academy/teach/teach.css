@@ -1,0 +1,71 @@
+/* The teaching pages, on top of game.css. On paper there's no sky, no bar and no buttons. */
+.teach{padding-bottom:64px}.teach .arrive{padding-bottom:34px}
+.school .teach{background:linear-gradient(#9ADCF2 0 720px,#7CC05E 720px)}
+.nth{color:var(--ink);font:400 20px/1 var(--px);display:inline-grid;place-items:center;width:28px;height:28px;background:var(--gold);box-shadow:0 0 0 3px var(--ink);margin-right:14px;font-style:normal}
+.picker,.plans,.kit,.fine,.every{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.picker{display:grid;gap:30px;margin-bottom:44px}.picker fieldset{border:0;padding:0;min-width:0}.picker legend{font:400 28px/1 var(--px);margin-bottom:18px;padding:0 0 0 3px}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.long{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.picker label{position:relative;display:block;margin:0 4px}.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.picker span{display:grid;height:100%;align-content:center;background:#fff;box-shadow:var(--edge),inset 0 -5px 0 rgba(28,22,38,.16);padding:12px 16px 15px;gap:2px}
+.who span{grid-template-columns:60px 1fr;column-gap:14px;min-height:98px}.who canvas{width:60px;height:76px;grid-row:1/3;align-self:end}.who b{align-self:end}
+.picker b{font:400 25px/1.05 var(--px)}.picker small{font-size:15.5px;line-height:1.3;color:var(--soft)}.long span{text-align:center}.long b{font-size:32px}
+.picker label:hover span{background:#FFF1B8}.picker input:checked+span{background:var(--gold)}.picker input:checked+span small{color:var(--ink)}.picker input:focus-visible+span{outline:4px solid var(--ink);outline-offset:6px}
+.every{background:var(--paper);box-shadow:var(--edge);padding:20px 24px;margin-bottom:40px;display:grid;gap:4px}.every a{display:inline-block;padding:8px 6px}
+.plans{display:grid;gap:40px}
+
+/* The plan is on the board */
+.plan{background:#2C5548;color:#fff;border:10px solid #9A5F2D;outline:4px solid var(--ink);padding:28px 32px 30px;scroll-margin-top:76px;min-width:0}
+.plan header{border-bottom:3px dashed rgba(255,255,255,.28);padding-bottom:20px}.plan .no{font:400 24px/1 var(--px);color:var(--gold)}.plan h2{font-size:clamp(38px,5vw,56px);margin:6px 0 10px}.plan header p:last-child{font-size:18.5px;color:#E4F1EA;max-width:640px}
+.plan li{display:grid;grid-template-columns:84px 200px minmax(0,1fr);gap:6px 24px;padding:20px 0;border-bottom:3px dashed rgba(255,255,255,.28)}
+.plan li>div{grid-column:2/-1;display:grid;gap:7px;align-content:start}.plan .pic+div{grid-column:3}
+.clock b{display:block;font:400 34px/1 var(--px);color:var(--gold)}.clock span{font-size:15.5px;color:#C9DDD3}
+.pic img{width:200px;height:105px;object-fit:cover;box-shadow:0 0 0 4px var(--ink);margin:4px 0 0 4px}
+.plan h3{font-size:29px}.plan li p{font-size:17.5px;line-height:1.42;max-width:640px}.plan .what{font:400 20px/1.1 var(--px);color:#BFE3DC}.plan .q{font:400 23px/1.2 var(--px)!important;color:var(--gold)}.plan .small{font-size:16px!important;color:#C9DDD3}
+.plan a:not(.key){text-underline-offset:4px;text-decoration-thickness:2px}.plan footer{display:flex;flex-wrap:wrap;gap:14px;padding-top:24px}
+
+.kit{margin-top:56px}.kit h2{font-size:38px;margin-bottom:20px}.kit ul{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.kit a{display:grid;gap:6px;align-content:start;height:100%;background:var(--paper);box-shadow:var(--edge);margin:0 4px;padding:18px 20px 20px;text-decoration:none}.kit a:hover{background:var(--gold)}.kit b{font:400 26px/1.05 var(--px)}
+.fine{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:28px 48px}.fine h2{font-size:30px;margin-bottom:10px}.fine p{font-size:17px;line-height:1.5}
+
+/* A sheet of paper on the desk */
+.school .teach.desk{background:#7CC05E;padding:26px 16px 72px}.back{display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(820px,100%);margin:0 auto 18px;min-height:56px;font:400 21px/1 var(--px)}.back a{padding:12px 0}
+.paper-page{width:min(820px,100%);margin:0 auto;background:#fff;box-shadow:var(--edge);padding:44px 52px 56px;font-size:17.5px;line-height:1.55}
+.paper-page h1{font-size:52px;margin-bottom:18px}.paper-page h2{font-size:33px;margin:42px 0 12px;scroll-margin-top:76px}.paper-page h3{font-size:25px;margin:28px 0 8px}
+.paper-page p,.paper-page ul,.paper-page ol,.paper-page blockquote,.paper-page .wide{margin:0 0 14px}.paper-page ul{list-style:square;padding-left:22px}.paper-page ol{list-style:decimal;padding-left:26px}.paper-page li{margin-bottom:8px}.paper-page b{font-weight:600}
+.paper-page blockquote{background:#FFF1B8;padding:16px 20px 4px;box-shadow:0 0 0 3px var(--ink);margin:18px 3px}.paper-page code{font:500 .86em/1.4 var(--mono);background:#F1EADB;padding:2px 5px;overflow-wrap:anywhere}
+.paper-page table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.4}.paper-page th,.paper-page td{border:2px solid var(--ink);padding:9px 12px;text-align:left;vertical-align:top}.paper-page th{background:#F1EADB;font-weight:600}
+.worksheet .blank{height:74px}.worksheet>p:nth-last-of-type(-n+2){min-height:80px}.worksheet th{width:33%}.worksheet h2{margin-top:26px}
+
+/* Slides. Without JavaScript they're one under the other, notes and all */
+.school .deck{background:#9ADCF2;display:grid;gap:28px;padding:28px 0 90px}
+.slide{width:min(1180px,calc(100% - 32px));margin:0 auto}.slide .on{position:relative;background:var(--paper);box-shadow:var(--edge);min-height:min(620px,70vh);padding:5vmin 6vmin;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2.4vmin;margin:0 4px;overflow:hidden}
+.slide h1,.slide h2{font-size:clamp(40px,9.5vmin,110px);line-height:1;max-width:15ch}.slide p{font-size:clamp(21px,3.7vmin,42px);line-height:1.3;max-width:30ch}.slide.s-ask .on{background:#2C5548;color:#fff}.slide.s-ask h2{max-width:20ch;font-size:clamp(34px,8vmin,92px);color:var(--gold)}
+.slide .tag{font:400 clamp(20px,3.4vmin,36px)/1 var(--px);background:var(--gold);box-shadow:0 0 0 4px var(--ink);padding:.35em .6em .4em;max-width:none;color:var(--ink)}.slide .pim{position:absolute;right:4vmin;bottom:0;width:38vmin;height:38vmin}
+.slide.s-job .pim{bottom:auto;top:5vmin}.slide .go{display:flex;align-items:center;gap:3vmin;font:400 clamp(21px,4vmin,46px)/1.1 var(--px);margin-top:1vmin}.slide .go a{overflow-wrap:anywhere;min-width:0}.qr{width:26vmin;height:26vmin;min-width:120px;min-height:120px;flex:none;box-shadow:0 0 0 4px var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%}.three li{background:#fff;box-shadow:0 0 0 4px var(--ink);padding:2vmin 2.4vmin;min-height:22vmin;font:400 clamp(21px,3.8vmin,42px)/1.1 var(--px)}.three li:nth-child(2){background:#FFF1B8}.three li:nth-child(3){background:#FFC4BB}
+.notes{background:#fff;margin:4px 4px 0;padding:14px 20px 16px;box-shadow:var(--edge);font-size:18px;line-height:1.45}.slide .notes p{font:inherit;max-width:none}.notes b{font:400 20px/1 var(--px)}
+.turns{position:fixed;inset:auto 0 0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;background:var(--ink);color:var(--paper);font:400 20px/1 var(--px);padding:4px 16px}.turns button,.turns a{border:0;background:none;color:inherit;font:inherit;min-height:48px;min-width:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}.turns :is(button,a):hover{color:var(--gold)}
+/* With it, one at a time and as big as the screen */
+.js .deck{padding:0;gap:0;height:calc(100dvh - 56px);display:flex;flex-direction:column}.js .slide{display:none}.js .slide.now{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}.js .slide .on{flex:1;min-height:0;margin:0;box-shadow:none;overflow:auto;padding:5vmin 8vmin}.js .notes{display:none;margin:0;max-height:34vh;overflow:auto;border-top:4px solid var(--ink);box-shadow:none}.js .noted .notes{display:block}.js .noted .qr{width:18vmin;height:18vmin}
+
+@media(max-width:760px){
+ .school .teach{background:linear-gradient(#9ADCF2 0 1220px,#7CC05E 1220px)}
+ .slide.s-job .pim{display:none}
+ .who{grid-template-columns:1fr}.who span{min-height:86px}.long{grid-template-columns:1fr 1fr}.kit ul,.fine{grid-template-columns:1fr}
+ .plan{padding:22px 16px 24px;border-width:8px}.plan li{grid-template-columns:minmax(0,1fr)}.plan li>div,.plan .pic+div{grid-column:1}.clock{display:flex;align-items:baseline;gap:12px}.pic img{width:calc(100% - 8px);height:auto;aspect-ratio:1200/630}.plan .key{width:100%}
+ .paper-page{padding:28px 18px 36px}.paper-page h1{font-size:42px}
+ .paper-page:not(.worksheet) :is(table,tbody,tr,td){display:block}.paper-page:not(.worksheet) thead{display:none}.paper-page:not(.worksheet) tr{border:2px solid var(--ink);margin-bottom:12px;padding:8px 12px}.paper-page:not(.worksheet) td{border:0;padding:4px 0}.paper-page:not(.worksheet) td::before{content:attr(data-l) ": ";font-weight:600}
+ .worksheet table{font-size:14.5px}.worksheet :is(th,td){padding:7px 6px}
+ .slide .on{min-height:420px}.three{grid-template-columns:1fr;gap:12px}.three li{min-height:0}.slide .go{flex-wrap:wrap}.turns{gap:0 8px;font-size:18px}.turns :is([data-go=full],[data-go=print]){display:none}
+}
+@media print{
+ @page{size:letter;margin:.5in}
+ html,body,body.school{background:#fff!important;height:auto!important;overflow:visible!important}*{box-shadow:none!important;text-shadow:none!important}
+ .hud,.foot,.back,.turns,.picker,.every,.kit,.fine,.arrive,.plan footer,.plan .pic,.plan .small{display:none!important}
+ .school main,.school .teach,.school .teach.desk,.school .deck{background:none!important;padding:0!important}.plans{width:100%}
+ .plan{background:none;color:#000;border:0;outline:0;padding:0;break-after:page}.plan :is(p,h2,h3,span,b,a,.clock b,.clock span,.q,.what){color:#000!important}.plan li{grid-template-columns:74px 1fr;padding:9px 0;border-color:#999;border-bottom-width:1px;break-inside:avoid;gap:4px 14px}.plan header{padding-bottom:10px;border-bottom-width:1px;border-color:#999}.plan h2{font-size:34px}.plan h3{font-size:21px}.plan li p{font-size:14px;max-width:none}.plan li>div,.plan .pic+div{grid-column:2;gap:3px}.clock b{font-size:24px}.plan .q{font-size:17px!important}
+ .paper-page{width:100%;padding:0;font-size:11.5pt;line-height:1.42}.paper-page h1{font-size:28pt;margin-bottom:8pt}.paper-page h2{font-size:18pt;margin:16pt 0 6pt;break-after:avoid}.paper-page table{font-size:10.5pt}.paper-page :is(tr,li,blockquote){break-inside:avoid}.paper-page :is(p,ul,ol){orphans:3;widows:3}.paper-page a{text-decoration:none}
+ .worksheet{font-size:11pt}.worksheet .blank{height:.55in}.worksheet h2{margin:12pt 0 5pt}.worksheet div.wide:nth-of-type(2) .blank{height:1.4in}.worksheet>p:nth-last-of-type(-n+2){min-height:0}.worksheet>p:nth-last-of-type(2){margin-bottom:.8in}.worksheet>p:last-child{margin-bottom:0}.check h2{break-before:page;margin-top:0}
+ .school .deck,.js .deck{display:block!important;height:auto!important}.slide,.js .slide,.js .slide.now{display:block!important;width:100%;break-after:page;break-inside:avoid}.slide:last-child{break-after:auto}
+ .slide .on,.js .slide .on{display:flex;min-height:0;height:5in;margin:0;padding:.4in .5in;border:3px solid #000;overflow:hidden;gap:.16in;print-color-adjust:exact;-webkit-print-color-adjust:exact}.slide h1,.slide h2{font-size:42pt!important}.slide.s-ask h2{font-size:34pt!important}.slide p{font-size:18pt}.slide .tag{font-size:16pt;border:2px solid #000}.slide .go{font-size:18pt}.slide .pim{width:2in;height:2in}.slide.s-job .pim{top:.3in}.qr,.js .noted .qr{width:1.5in;height:1.5in;min-width:0;min-height:0}.three li{border:2px solid #000;min-height:1in;font-size:18pt}
+ .notes,.js .notes{display:block!important;max-height:none;overflow:visible;margin-top:.25in;padding:0;border:0;font-size:13pt}
+}

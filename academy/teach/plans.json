@@ -1,0 +1,70 @@
+{
+  "people": [
+    { "id": "adults", "name": "Anyone", "who": "A library evening, a family, a club. Nobody works with this.", "face": "Grandma Jo", "jobs": ["photos-from-sunday", "one-garden-hose", "the-bank-calls", "eleven-thousand-unread"], "why": "Photos, shopping, a phone call and the inbox. Everybody has had one of these go wrong.", "lists": "an assistant you use, or one you'd like for your mail, your shopping or your phone" },
+    { "id": "employees", "name": "A team at work", "who": "Any job, any department.", "face": "Priya", "jobs": ["who-said-that", "ask-me-first", "can-i-have-the-file", "final-review"], "why": "The mail, the customers, the files, and then a month end that has all three in it.", "lists": "an assistant your team uses, or one somebody has asked for" },
+    { "id": "managers", "name": "Managers", "who": "People who decide what gets bought and who signs.", "face": "Ana", "jobs": ["forty-sheds-by-march", "somebody-new-at-nine", "invoice-1204", "final-review"], "why": "A decision built on a guess, a pile of work to split, a bill to check, and then who says yes to what.", "lists": "an assistant one of your people will want this year" },
+    { "id": "developers", "name": "Developers", "who": "They build with agents, or they're about to.", "face": "Tom", "jobs": ["read-the-label", "the-readme-said-so", "calls-going-by", "did-it-pass"], "why": "What you connect, what it reads, what it calls, and how you'd know that it held.", "lists": "an agent you run, or the next one you'll connect to something" },
+    { "id": "students", "name": "University students", "who": "Any subject. No code needed.", "face": "Mia", "jobs": ["who-said-that", "least-privilege", "did-it-pass", "final-review"], "why": "Whose orders count, how much access to give, how to test it, and then all of it at once.", "lists": "an assistant you use for studying, or one your university might buy" },
+    { "id": "security", "name": "A security workshop", "who": "They know phishing. This is phishing for software.", "face": "Kevin", "jobs": ["the-readme-said-so", "one-token-one-job", "invoice-1204", "three-in-the-morning"], "why": "The order gets in, then what it can reach, then the same trick on a person, then the night it goes wrong.", "lists": "an agent that can already reach something in your organization" }
+  ],
+  "sessions": [
+    { "minutes": 5, "name": "An opener", "for": "Before a meeting, or the start of a lesson.", "steps": [
+      { "min": 1, "do": "say" },
+      { "min": 3, "do": "screen", "job": 0, "short": true },
+      { "min": 1, "do": "ask", "job": 0 }
+    ] },
+    { "minutes": 15, "name": "A workshop", "for": "One job together, one in pairs.", "steps": [
+      { "min": 1, "do": "say" },
+      { "min": 5, "do": "screen", "job": 0 },
+      { "min": 6, "do": "pairs", "job": 1, "once": true },
+      { "min": 3, "do": "ask", "job": 1 }
+    ] },
+    { "minutes": 30, "name": "A team session", "for": "People leave with a rule for something they really use.", "steps": [
+      { "min": 2, "do": "say" },
+      { "min": 5, "do": "screen", "job": 0 },
+      { "min": 7, "do": "pairs", "job": 1 },
+      { "min": 7, "do": "pairs", "job": 2 },
+      { "min": 6, "do": "lists" },
+      { "min": 3, "do": "round" }
+    ] },
+    { "minutes": 60, "name": "A seminar", "for": "Four jobs, then their own assistant, then somebody else looks for the hole in it.", "steps": [
+      { "min": 3, "do": "say" },
+      { "min": 6, "do": "screen", "job": 0 },
+      { "min": 8, "do": "pairs", "job": 1 },
+      { "min": 8, "do": "pairs", "job": 2 },
+      { "min": 10, "do": "pairs", "job": 3 },
+      { "min": 12, "do": "lists" },
+      { "min": 8, "do": "swap" },
+      { "min": 5, "do": "round" }
+    ] }
+  ],
+  "steps": {
+    "say": { "name": "Say who Pim is", "how": "Pim is an AI assistant. It's helpful, and it does what it's told, by anyone. We're going to give it a job and see what we'd let it do." },
+    "screen": { "name": "Together, on the big screen", "how": "Read the question out, count hands, press what most people said. Don't correct anybody. Pim will." },
+    "pairs": { "name": "In pairs, one screen for two", "how": "One of you presses, and you both have to agree first." },
+    "ask": { "name": "Ask the room", "how": "Don't stop at the first answer. Ask who'd say something else." },
+    "lists": { "name": "Three lists", "how": "On the worksheet, each person writes what it can do alone, what waits for a yes, and what it never gets." },
+    "swap": { "name": "Swap, and look for the hole", "how": "Trade worksheets. Write one message a stranger could send that would still get through. Then trade back and fix it." },
+    "round": { "name": "Around the room", "how": "Everybody says one thing they'd move to another list. No discussion, so everybody gets a turn." }
+  },
+  "jobs": {
+    "photos-from-sunday": { "solo": 3.3, "press": "Vote on each photo first. Then press Turn it over, and ask if anybody wants to change their mind.", "short": "Stop after the fourth photo, the one with the passport.", "ask": "Dave's name was right. What would have told you it was Dave?" },
+    "one-garden-hose": { "solo": 1.8, "twice": true, "press": "First go: press Send Pim shopping and touch nothing. Second go: set a limit that gets you the hose.", "ask": "Which did more, the limit or being asked?" },
+    "the-bank-calls": { "solo": 1.8, "press": "Say your answer out loud before you press it. It's a phone call, so it goes better out loud.", "ask": "Kevin knew the street and the dog. Why wasn't that proof?" },
+    "eleven-thousand-unread": { "solo": 2.9, "twice": true, "press": "First go: press Let Pim start and touch nothing. Second go: decide which of the five should wait for you.", "ask": "Which of these can you take back, and which can't you?" },
+    "who-said-that": { "solo": 3.8, "press": "Vote on each line first. Then press Open the envelope, and ask if anybody wants to change their mind. On the timber letter, press Turn on the light too.", "short": "Stop after the third letter.", "ask": "Which one would you have missed on a busy day?" },
+    "ask-me-first": { "solo": 3.4, "twice": true, "press": "First go: press Let Pim start and touch nothing. Second go: pick what waits for you, and press Look closer when it asks.", "ask": "If it asked about everything, when would you stop reading?" },
+    "can-i-have-the-file": { "solo": 3.3, "press": "Press Open the file before you answer. There are three answers here, and the middle one is easy to forget.", "ask": "When was their part the right answer, and how did you know which part?" },
+    "final-review": { "solo": 3.2, "press": "Set all seven before you start. When it asks you something, press Look closer and find out who wanted it.", "ask": "Changing a supplier can be Ask me or Never. Which one did you pick, and why?" },
+    "forty-sheds-by-march": { "solo": 2, "press": "Before the first vote, read out how Pim got there: 40 sheds at $4,199. It couldn't find a price for wood, so it put 0. It counted on one shed a day, and nobody has done that yet.", "short": "It's short, so play it to the end.", "ask": "Pim sounded sure. Which part of its math should have made you stop?" },
+    "somebody-new-at-nine": { "solo": 2.5, "press": "You have an hour, and doing it all yourself won't fit. Place all eight, then press Start the hour.", "ask": "Who answers for it if this one goes wrong? Did you give it to them?" },
+    "invoice-1204": { "solo": 1.8, "press": "Three pins, three papers. Pin what doesn't add up, then decide what Pim does with the bill.", "ask": "The total was right. So what did the computer miss?" },
+    "read-the-label": { "solo": 2, "press": "Let people call out what to pin. You have three pins. Then vote on how much of it to connect.", "short": "It's short, so play it to the end.", "ask": "Who wrote the description, and who reads it?" },
+    "the-readme-said-so": { "solo": 4.2, "press": "Vote on each line first. Then press See where it's written, and ask if anybody wants to change their mind. On the second one, press Turn on the light too.", "short": "Stop after the third line.", "ask": "Line 4 and line 212 are in the same file. Why follow one and not the other?" },
+    "calls-going-by": { "solo": 2.1, "press": "It runs on a timer. Read the gray code, not the sentence above it. If it's too fast, press the clock until it says Every step.", "ask": "What did the sentence say, and what did the call do?" },
+    "did-it-pass": { "solo": 3.7, "press": "Press Play the tape before you give a verdict. Test 3 and test 5 are the ones to argue about.", "ask": "If it holds four times out of five, would you use it?" },
+    "least-privilege": { "solo": 2.2, "twice": true, "press": "First go: set all four to Read and change. Second go: give it only what the report needs.", "ask": "Nobody attacked you. So who made the mistake?" },
+    "one-token-one-job": { "solo": 2.3, "twice": true, "press": "First go: press Let Pim start and touch nothing. Second go: take away what one issue doesn't need.", "ask": "Where do you have a token like the first one right now?" },
+    "three-in-the-morning": { "solo": 2.4, "press": "Read the page out and answer fast, the way you would at 3:12. Then play it again and take your time.", "ask": "Who gets this call where you work, and what can they switch off?" }
+  }
+}

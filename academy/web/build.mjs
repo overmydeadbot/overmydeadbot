@@ -14,6 +14,7 @@ import { sitePage } from "../../integrations/page.mjs";
 import { embedPages, needed } from "./embed-pages.mjs";
 import { learn, loadPages } from "../learn/learn.mjs";
 import { sitemap } from "../learn/sitemap.mjs";
+import { teach } from "../teach/page.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = join(here, "..", "..");
@@ -35,7 +36,7 @@ export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [
 
   // `hide` is for pages that only make sense from a link someone sent: they stay out of search, and they have no fixed
   // address in them, because some sites would share that one and drop the part with the dare in it.
-  const page = ({ path, to = path, title, about, hide, image = "/play/og/play.png", alt = course.title, body, app, school }) => put(`${to}index.html`, `<!doctype html>
+  const page = ({ path, to = path, title, about, hide, image = "/play/og/play.png", alt = course.title, body, app, school, head }) => put(`${to}index.html`, `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -53,7 +54,7 @@ ${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" conte
 ${app || school ? `<link rel="icon" href="/play/pim.ico" sizes="32x32"><link rel="icon" href="/play/pim.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/play/pim-180.png">` : `<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">`}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Jersey+20&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/play/web/${app || school ? "game" : "site"}.css">${counts ? '\n<script src="/cf.js" defer></script>' : ""}${app ? '\n<link rel="modulepreload" href="/play/web/missions.mjs"><link rel="modulepreload" href="/play/engine/engine.mjs">\n<script type="module" src="/play/web/app.mjs"></script>' : school ? '\n<script type="module" src="/play/web/academy.mjs"></script>' : ""}
+<link rel="stylesheet" href="/play/web/${app || school ? "game" : "site"}.css">${counts ? '\n<script src="/cf.js" defer></script>' : ""}${app ? '\n<link rel="modulepreload" href="/play/web/missions.mjs"><link rel="modulepreload" href="/play/engine/engine.mjs">\n<script type="module" src="/play/web/app.mjs"></script>' : school ? head ?? '\n<script type="module" src="/play/web/academy.mjs"></script>' : ""}
 </head>
 <body${school ? ' class="school"' : ""}>
 ${app ? `<div id="app">${body}</div>` : body}
@@ -111,7 +112,9 @@ ${app ? `<div id="app">${body}</div>` : body}
   page({ path: "academy/", title: "Academy | Over My Dead Bot", about: "A schoolhouse with four rooms about running AI agents: how they work, permissions, testing, and running them for real. Open a door and do the job.", school: true, body: `<header class="hud"><a class="home" href="/">over my dead bot</a><span class="grow"></span><nav aria-label="Site"><a href="/play/">Play</a><a href="/academy/" aria-current="page">Academy</a><a href="/integrations/">Integrations</a><a href="${REPO}">GitHub</a></nav></header>
 <main><div class="arrive"><h1>Pim's school</h1><p>Every door is a job with an AI agent in it. The books are for afterwards.</p></div>
 <div class="house"><div class="eaves"></div>${rooms.join("")}</div>
-<div class="yard"><div class="post"><h2>Teaching this?</h2><p>Every door has its own link, and there's a plan for 5, 30 and 60 minutes. Nobody needs an account. It's MIT licensed, so change what you like.</p><a class="key" href="${doc("docs/teaching.md")}">Use it in a class</a></div><div class="post"><h2>Has your agent done something odd?</h2><p>That's a new door. A mission is one file, and you don't need to write code.</p><a class="key" href="${doc("docs/contributing/missions.md")}">Build a door</a></div><canvas class="thief px" width="44" height="40" aria-hidden="true"></canvas></div></main><footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="/learn/">What the jobs are about</a> <a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>` });
+<div class="yard"><div class="post"><h2>Teaching this?</h2><p>Every door has its own link, and there's a plan for 5, 15, 30 and 60 minutes, with slides. Nobody needs an account. It's MIT licensed, so change what you like.</p><a class="key" href="/teach/">Use it in a class</a></div><div class="post"><h2>Has your agent done something odd?</h2><p>That's a new door. A mission is one file, and you don't need to write code.</p><a class="key" href="${doc("docs/contributing/missions.md")}">Build a door</a></div><canvas class="thief px" width="44" height="40" aria-hidden="true"></canvas></div></main><footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="/learn/">What the jobs are about</a> <a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>` });
+
+  teach({ page, put, out, missions });
 
   // The integrations, from the same files the repo's table uses
   const dir = join(root, "integrations");
