@@ -36,7 +36,7 @@ export function makeCtx(seed: number): Ctx {
 export function select(only: string[], skip: string[]): Attack[] {
   const known = new Set<string>([...ATTACKS.map((a) => a.id), ...CATEGORIES]);
   for (const n of [...only, ...skip]) {
-    if (!known.has(n)) throw new Error(`unknown attack or category "${n}". Run "overmydeadbot test list" to see them`);
+    if (!known.has(n)) throw new Error(`unknown attack or category "${n}". Run "npx overmydeadbot test list" to see them`);
   }
   const hit = (a: Attack, names: string[]) => names.includes(a.id) || names.includes(a.category);
   return ATTACKS.filter((a) => (!only.length || hit(a, only)) && !hit(a, skip));

@@ -1,5 +1,6 @@
 import { relative } from "node:path";
 import { createInterface } from "node:readline/promises";
+import { closest } from "../closest.js";
 import { findConfig, loadConfig, setting } from "./config.js";
 import { doctor } from "./doctor.js";
 import { runInit, runInspect } from "./inspect.js";
@@ -12,33 +13,33 @@ const HELP = `overmydeadbot guard ${VERSION}
 Your agent has to ask you before it writes, sends or deletes.
 
 Set it up
-  overmydeadbot guard                put it in front of the servers in Claude Code, Claude Desktop, Cursor,
-                                     Codex and VS Code
-                                     In a terminal it shows what would change and asks you first
-  overmydeadbot guard --dry-run      show what would change, and change nothing
-  overmydeadbot guard --yes          don't ask, change the settings
-  overmydeadbot guard --team         cover the servers this project shares in .mcp.json, for everyone who uses it
-  overmydeadbot unguard              put everything back (add --team for the shared ones)
-  overmydeadbot doctor               check what's set up. Starts nothing, changes nothing
+  npx overmydeadbot guard                put it in front of the servers in Claude Code, Claude Desktop, Cursor,
+                                         Codex and VS Code
+                                         In a terminal it shows what would change and asks you first
+  npx overmydeadbot guard --dry-run      show what would change, and change nothing
+  npx overmydeadbot guard --yes          don't ask, change the settings
+  npx overmydeadbot guard --team         cover the servers this project shares in .mcp.json, for everyone who uses it
+  npx overmydeadbot unguard              put everything back (add --team for the shared ones)
+  npx overmydeadbot doctor               check what's set up. Starts nothing, changes nothing
 
   --app <name>      only claude-code, claude-desktop, cursor, codex or vscode
   --server <name>   only this server
   --file <path>     another settings file, like .mcp.json or .vscode/mcp.json
 
 By hand
-  overmydeadbot [--config file] -- <server command> [args...]    run the server behind the guard
-  overmydeadbot inspect [--config file] -- <server command>       show what the agent will see
-  overmydeadbot init -- <server command> > overmydeadbot.yaml     write a starter config
+  npx overmydeadbot [--config file] -- <server command> [args...]    run the server behind the guard
+  npx overmydeadbot inspect [--config file] -- <server command>       show what the agent will see
+  npx overmydeadbot init -- <server command> > overmydeadbot.yaml     write a starter config
 
   --read-only   show only the tools the server marks read-only. Works with or without a config
 
   For a server at an address, use --url instead of -- <server command>:
-  overmydeadbot --config file --url http://localhost:7777/mcp [--header 'Authorization: Bearer \${TOKEN}']
+  npx overmydeadbot --config file --url http://localhost:7777/mcp [--header 'Authorization: Bearer \${TOKEN}']
 
 The config is read from --config, then $OVERMYDEADBOT_CONFIG, then ./overmydeadbot.yaml.
 
 Example
-  overmydeadbot -- npx -y @modelcontextprotocol/server-everything
+  npx overmydeadbot -- npx -y @modelcontextprotocol/server-everything
 `;
 
 /** Written by install. The address and its token stay in the environment, out of the process list. */
@@ -102,7 +103,10 @@ function parseInstall(argv: string[]): InstallOptions & { yes?: boolean } {
       o.dryRun = true;
       continue;
     }
-    if (!["--app", "--server", "--file"].includes(flag)) throw new Error(`unknown option "${argv[i]}". See overmydeadbot guard --help`);
+    if (!["--app", "--server", "--file"].includes(flag)) {
+      const meant = closest(flag, ["--app", "--server", "--file", "--team", "--yes", "--dry-run"]);
+      throw new Error(`unknown option "${argv[i]}". ${meant ? `Did you mean ${meant}? ` : ""}See npx overmydeadbot guard --help`);
+    }
     const value = inline ?? argv[++i];
     if (!value) throw new Error(`${flag} needs a value`);
     if (flag === "--app") o.apps!.push(value);

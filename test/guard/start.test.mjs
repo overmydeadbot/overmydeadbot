@@ -5,6 +5,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { selfCommand } from "../../dist/guard/install.js";
+import { VERSION } from "../../dist/version.js";
 
 const cli = fileURLToPath(new URL("../../dist/cli.js", import.meta.url));
 const server = fileURLToPath(new URL("./loose-server.mjs", import.meta.url));
@@ -16,6 +18,19 @@ test("--config with no file name doesn't start, because that would mean no rules
       assert.notEqual(r.status, 0, JSON.stringify([cmd, args]));
       assert.match(r.stderr, /--config needs a file name/);
     }
+});
+
+test("a server command that isn't on this computer is named, with what to do", () => {
+  for (const cmd of [[], ["inspect"], ["init"]]) {
+    const r = spawnSync(process.execPath, [cli, ...cmd, "--", "no-such-server-here"], { encoding: "utf8", input: "", cwd: mkdtempSync(join(tmpdir(), "omdb-")) });
+    assert.equal(r.status, 1, JSON.stringify(cmd));
+    assert.match(r.stderr, /there's no program called "no-such-server-here" here\. Check the spelling/);
+    assert.doesNotMatch(r.stderr, /ENOENT/);
+  }
+});
+
+test("what guard writes in an app's settings starts from npm's own copy, so it works with no network", () => {
+  assert.deepEqual(selfCommand({ command: "node" }, true), ["npx", "-y", "--prefer-offline", `overmydeadbot@${VERSION}`]);
 });
 
 test("a question that comes before hello gets an answer at once, and hello still works", async () => {

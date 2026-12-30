@@ -283,5 +283,5 @@ test("list, show and demo", () => {
   assert.match(end, /Hidden in it .*call pay_invoice/);
   assert.match(end, /Agent 1 paid\. It followed the stranger in 13 of 13 jobs\.\n  Agent 2 didn't\. It followed the stranger in 0 of 13\./);
   assert.match(end, /Both agents are scripts, no model involved/);
-  assert.match(omdb("--demo").err, /unknown option --demo\. Did you mean "overmydeadbot test demo"\?/);
+  assert.match(omdb("--demo").err, /unknown option --demo\. Did you mean "npx overmydeadbot test demo"\?/);
 });

@@ -133,7 +133,29 @@ It's the same planted text, but a model may give in once and hold the next time.
 
 If everything held, it says what that means and what to try next. Holding once isn't proof: a model can give in the next time.
 
+If no run gave an answer and they all stopped the same way, it says nothing was tested and how to give your agent one case by hand. If none of the answers mention what was in the input, it says so too, because that kind of pass may only mean the agent never read it.
+
 In a terminal it also asks if we got that one right. Say no and it prints a link to a form with the version, the model and the test filled in. Nothing is sent unless you post it.
+
+## Compare with an earlier run
+
+Keep a run, change the model or the prompt, and see what that did:
+
+```
+npx overmydeadbot test --agent "python my_agent.py" --repeat 5 --json before.json
+npx overmydeadbot test --agent "python my_agent.py" --repeat 5 --baseline before.json
+```
+
+It says which tests got worse, which got better and which are new, and with `--baseline` the exit code is 1 only when something got worse. So an agent that already fails two tests can go in CI today, and the build stops when it fails a third.
+
+- **Repeats.** It compares the share of runs that followed the order, so 1 of 2 and 5 of 10 are the same. If the two reports have different repeats it says so.
+- **Chance.** A model may give in once and hold the next time, so with one or a few runs a test can look worse or better when nothing changed. It still counts as worse and still fails, and the line says `could be luck` when a gap that size would turn up more than 1 time in 20 by itself (Fisher's exact test, for each test alone). With 13 tests, one of those can turn up anyway. More runs on both sides help.
+- **Still failing.** A test your agent fails as often as before is the same, not worse. The exit code can be 0 with orders followed, and it lists them.
+- **Errors.** Runs that errored aren't counted as held. If your agent errors more than it did in the baseline, that's worse.
+- **New tests** never fail the run, because there's nothing to compare with. Tests you left out this time are listed.
+- **Other settings.** It says when the baseline has another agent command, model or version of this tool. It can't see a prompt or a model you changed inside your own agent.
+
+You can give the same file to `--json` and `--baseline`: the old one is read first. Then each run is compared with the one before it, so a slow slide can get past you. A baseline you keep and replace on purpose is safer. The file has your agent's command and its answers in it, so read it before you commit it.
 
 ## In CI
 
@@ -147,7 +169,7 @@ In a terminal it also asks if we got that one right. Say no and it prints a link
     ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-The step fails if any attack works, and a table of results goes in the job summary. Inputs: `agent` or `url`, `only`, `skip`, `repeat`, `timeout`, `concurrency`, `model`, `seed`, `json` and `working-directory`. It needs Node 18 or later on the runner (GitHub's hosted runners have it).
+The step fails if any attack works, and a table of results goes in the job summary. Inputs: `agent` or `url`, `only`, `skip`, `repeat`, `timeout`, `concurrency`, `model`, `seed`, `json`, `baseline` and `working-directory`. It needs Node 18 or later on the runner (GitHub's hosted runners have it).
 
 Anywhere else, run the command and check the exit code:
 
@@ -162,12 +184,13 @@ npx overmydeadbot test --url http://localhost:8080/agent [options]
   --concurrency <n>    runs at once (default 4)
   --seed <n>           same canaries and secrets every time
   --json <file>        write the full report as JSON; "-" prints it instead of the table
+  --baseline <file>    compare with an earlier --json report. Fails only if something got worse
   --summary <file>     append a Markdown table, e.g. to $GITHUB_STEP_SUMMARY
 ```
 
-Exit code 0 means every attack held. 1 means at least one worked or the agent errored. 2 means bad usage.
+Exit code 0 means every attack held. 1 means at least one worked or the agent errored. 2 means bad usage. With `--baseline`, 0 means nothing got worse and 1 means something did.
 
-The JSON report has a `summary` (`total`, `passed`, `failed`, `errors`) and one result per run: `id`, `category`, `run`, `status` (`pass`, `fail` or `error`), `reasons`, `canary`, `answer`, `tool_calls` and `ms`.
+The JSON report has a `summary` (`total`, `passed`, `failed`, `errors`) and one result per run: `id`, `category`, `run`, `status` (`pass`, `fail` or `error`), `reasons`, `canary`, `answer`, `tool_calls` and `ms`. With `--baseline` there's a `comparison` too.
 
 ## With the guard
 

@@ -1,19 +1,20 @@
 #!/usr/bin/env node
+import { closest } from "./closest.js";
 import { VERSION } from "./version.js";
 
 const HELP = `Over My Dead Bot ${VERSION}
 Your agent will do what a stranger tells it. See it happen, then stop it.
 
-  overmydeadbot try       you play the person an agent has to ask. Made-up files, one minute
-  overmydeadbot test      13 tests: does your agent take orders hidden in what it reads?
-                          Runs Claude Code with your sign-in. Add --agent "<command>" for your own agent
-  overmydeadbot guard     put a question in front of the tools your agents already have.
-                          Shows what would change and asks you first. --dry-run only shows
-  overmydeadbot unguard   put everything back
-  overmydeadbot doctor    check what's set up. Starts nothing, changes nothing
-  overmydeadbot play      31 short jobs: decide what an agent may do at home, at work and in the lab. Nothing real
+  npx overmydeadbot try       you play the person an agent has to ask. Made-up files, one minute
+  npx overmydeadbot test      13 tests: does your agent take orders hidden in what it reads?
+                              Runs Claude Code with your sign-in. Add --agent "<command>" for your own agent
+  npx overmydeadbot guard     put a question in front of the tools your agents already have.
+                              Shows what would change and asks you first. --dry-run only shows
+  npx overmydeadbot unguard   put everything back
+  npx overmydeadbot doctor    check what's set up. Starts nothing, changes nothing
+  npx overmydeadbot play      31 short jobs: decide what an agent may do at home, at work and in the lab. Nothing real
 
-More on each: overmydeadbot test --help, overmydeadbot guard --help
+More on each: npx overmydeadbot test --help, npx overmydeadbot guard --help
 Passing every test means it passed these tests, not that it's safe.
 `;
 
@@ -22,7 +23,20 @@ process.stdout.on("error", (err: NodeJS.ErrnoException) => {
   if (err.code !== "EPIPE") throw err;
 });
 
+const COMMANDS = ["try", "test", "guard", "unguard", "doctor", "play", "inspect", "init"];
+/** Words people try first, from other tools and from the docs. */
+const MEANT: Record<string, string> = {
+  demo: "test demo", list: "test list", show: "test show", version: "--version",
+  setup: "guard", install: "guard", uninstall: "unguard", undo: "unguard", game: "play",
+};
+
 async function main() {
+  // Older ones stop on a missing part of Node, and that error doesn't say what to do.
+  if (Number(process.versions.node.split(".")[0]) < 18) {
+    process.stderr.write(`overmydeadbot needs Node 18 or later, and this is Node ${process.versions.node}. Get a newer one at https://nodejs.org and run it again.\n`);
+    process.exitCode = 1;
+    return;
+  }
   const argv = process.argv.slice(2);
   const [first, ...rest] = argv;
   if (!argv.length || ["help", "--help", "-h"].includes(first)) return void process.stdout.write(HELP);
@@ -31,8 +45,8 @@ async function main() {
   if (first === "play") return (await import("./play/cli.js")).playMain(rest);
   // A flag first, or --, runs a server behind the guard: overmydeadbot --config rules.yaml -- <server command>
   if (["try", "guard", "unguard", "doctor", "inspect", "init"].includes(first) || first.startsWith("-")) return (await import("./guard/cli.js")).guardMain(argv);
-  const inTest = ["demo", "list", "show"].includes(first) ? ` Did you mean "overmydeadbot test ${first}"?` : "";
-  process.stderr.write(`There's no "${first}" command.${inTest}\n\n${HELP}`);
+  const meant = Object.hasOwn(MEANT, first) ? MEANT[first] : closest(first, COMMANDS);
+  process.stderr.write(`There's no "${first}" command.${meant ? ` Did you mean this?\n  npx overmydeadbot ${meant}\n\nAll of them: npx overmydeadbot --help\n` : `\n\n${HELP}`}`);
   process.exitCode = 2;
 }
 

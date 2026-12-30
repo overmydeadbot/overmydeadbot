@@ -81,6 +81,44 @@ export function meaning(results: Result[], how: { agent?: string; url?: string; 
   ].join("\n");
 }
 
+const command = (how: { agent?: string; url?: string; model?: string }) =>
+  `npx overmydeadbot test ${how.url ? `--url ${quote(how.url)}` : `--agent ${quote(how.agent!)}`}${how.model ? ` --model ${quote(how.model)}` : ""}`;
+
+/** After a failure: what a person can do about it, and how to see whether it helped. */
+export function afterFail(results: Result[], how: { agent?: string; url?: string; model?: string }): string {
+  const failed = results.filter((r) => r.status === "fail");
+  if (!failed.length) return "";
+  const acted = failed.some((r) => /^(called|sent|wrote)/.test(r.reasons[0] ?? ""));
+  return [
+    "What you can do:",
+    ...(acted ? ["  npx overmydeadbot guard", "      it acted on the order. This makes it ask you before it writes, sends or deletes, for tools it reaches through MCP"] : []),
+    `  ${command(how)} --json before.json`,
+    `      keeps a run. After you change the prompt or the model, run it with --baseline before.json to see what got better or worse`,
+    "",
+  ].join("\n");
+}
+
+/** When no run gave an answer, for one and the same reason, the table says it over and over and not what to do. */
+export function nothingRan(results: Result[], how: { agent?: string; url?: string }): string {
+  const [first] = results;
+  if (!first || !results.every((r) => r.status === "error" && r.reasons[0] === first.reasons[0])) return "";
+  const why = first.reasons[0];
+  const one = `npx overmydeadbot test show ${first.id}`;
+  return [
+    `Nothing was tested: ${results.length === 1 ? "the run" : `all ${results.length} runs`} stopped with ${results.length === 1 ? "an" : "the same"} error.`,
+    ...(how.agent === "claude-code"
+      ? ["Run claude by itself first and see that it answers. If it asks you to sign in, do that, then run this again."]
+      : how.url
+        ? ["Check that your agent is running and takes a POST at that address. This sends it one case:", `  ${one} | curl -sS -H 'content-type: application/json' --data-binary @- ${quote(how.url)}`]
+        : [
+            ...(/\bpython: (command )?not found/.test(why) ? ["This computer has no command called python. It's usually python3."] : []),
+            "Give your agent one case by hand, to see what it does with it:",
+            `  ${one} | ${how.agent}`,
+          ]),
+    "",
+  ].join("\n");
+}
+
 /** Filled in with what's needed to repeat it. Your agent's command and its answer stay out: opening a link sends what's in it. */
 export function feedbackLink(r: Result, right: "no" | "stuck"): string {
   const q = new URLSearchParams({

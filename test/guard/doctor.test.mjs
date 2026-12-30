@@ -34,7 +34,9 @@ test("nothing set up: says so and how to start, exit 0", () => {
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, new RegExp(`^overmydeadbot ${VERSION}, Node ${process.versions.node}, `));
   assert.match(r.out, /No settings file for: .*Cursor \(~\/\.cursor\/mcp\.json\)/);
-  assert.match(r.out, /Nothing is protected yet\. See what would change: npx overmydeadbot guard --dry-run/);
+  assert.match(r.out, /There's nothing to protect yet\. .*npx overmydeadbot guard --dry-run\. .*npx overmydeadbot try/);
+  put(".cursor/mcp.json", { mcpServers: { mine: { command: "node", args: ["x.js"] } } });
+  assert.match(doctor().out, /Nothing is protected yet\. See what would change: npx overmydeadbot guard --dry-run/);
 });
 
 test("a setup that's fine: exit 0, starts nothing, changes nothing, prints no secrets", () => {

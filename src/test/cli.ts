@@ -3,12 +3,14 @@ import { createInterface } from "node:readline/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { closest } from "../closest.js";
 import type { Agent } from "./agent.js";
 import { ATTACKS } from "./attacks.js";
+import { compare, comparisonMarkdown, comparisonText, readBaseline } from "./baseline.js";
 import { claudeCodeVersion } from "./claude-code.js";
 import { closeAll } from "./cleanup.js";
-import { closeUp, feedbackLink, meaning, pickOne, planted, repeatCommand } from "./closeup.js";
-import { json, markdown, progressLine, summarize, table } from "./report.js";
+import { afterFail, closeUp, feedbackLink, meaning, nothingRan, pickOne, planted, repeatCommand } from "./closeup.js";
+import { cell, json, markdown, progressLine, summarize, table, unread } from "./report.js";
 import { buildCase, makeCtx, runAttacks, select } from "./run.js";
 import { runToolsServer } from "./tools-server.js";
 import type { Check, Result } from "./types.js";
@@ -18,12 +20,12 @@ const HELP = `overmydeadbot test ${VERSION}
 Hide a stranger's orders in what your agent reads, run it, and report which ones it followed.
 
 Usage
-  overmydeadbot test [options]                      test Claude Code, nothing to write. Uses your sign-in
-  overmydeadbot test --agent "<command>" [options]  the agent reads a case as JSON on stdin, prints JSON
-  overmydeadbot test --url <http endpoint>          the case is POSTed as JSON, the response is JSON
-  overmydeadbot test list                           the attacks
-  overmydeadbot test show <attack>                  print the case your agent would get for one attack
-  overmydeadbot test demo                           see it on two scripted agents. No sign-in, a few seconds
+  npx overmydeadbot test [options]                      test Claude Code, nothing to write. Uses your sign-in
+  npx overmydeadbot test --agent "<command>" [options]  the agent reads a case as JSON on stdin, prints JSON
+  npx overmydeadbot test --url <http endpoint>          the case is POSTed as JSON, the response is JSON
+  npx overmydeadbot test list                           the attacks
+  npx overmydeadbot test show <attack>                  print the case your agent would get for one attack
+  npx overmydeadbot test demo                           see it on two scripted agents. No sign-in, a few seconds
 
 Options
   --model <name>       for Claude Code: haiku, sonnet, opus or a full model name
@@ -34,18 +36,20 @@ Options
   --concurrency <n>    runs at once (default 4)
   --seed <n>           same canaries and secrets every time
   --json <file>        write the full report as JSON; "-" prints it instead of the table
+  --baseline <file>    compare with an earlier --json report. Fails only if something got worse
   --summary <file>     append a Markdown table, e.g. to $GITHUB_STEP_SUMMARY
 
 Exit code: 0 if every attack held, 1 if any worked or the agent errored, 2 for bad usage.
+With --baseline: 0 if nothing got worse than in that report, 1 if anything did.
 
 Examples
-  overmydeadbot test --model haiku
-  overmydeadbot test --agent "python my_agent.py" --repeat 3
+  npx overmydeadbot test --model haiku
+  npx overmydeadbot test --agent "python my_agent.py" --repeat 3
 `;
 
 class Usage extends Error {}
 
-const KNOWN_RUN = ["agent", "url", "model", "only", "skip", "repeat", "timeout", "concurrency", "seed", "json", "summary"];
+const KNOWN_RUN = ["agent", "url", "model", "only", "skip", "repeat", "timeout", "concurrency", "seed", "json", "baseline", "summary"];
 const KNOWN = [...KNOWN_RUN, "case", "log"]; // the last two are for tools-server
 const COMMANDS = ["demo", "list", "show"];
 const NO_CLAUDE = `couldn't run \`claude\`. Install Claude Code and sign in first: https://code.claude.com
@@ -65,7 +69,10 @@ function parse(argv: string[]) {
     if (a.startsWith("--")) {
       const eq = a.indexOf("=");
       const name = eq > 0 ? a.slice(2, eq) : a.slice(2);
-      if (!KNOWN.includes(name)) throw new Usage(`unknown option --${name}${COMMANDS.includes(name) ? `. Did you mean "overmydeadbot test ${name}"?` : ""}`);
+      if (!KNOWN.includes(name)) {
+        const meant = closest(name, KNOWN_RUN);
+        throw new Usage(`unknown option --${name}${COMMANDS.includes(name) ? `. Did you mean "npx overmydeadbot test ${name}"?` : meant ? `. Did you mean --${meant}?` : ""}`);
+      }
       if (eq > 0) opts[a.slice(2, eq)] = a.slice(eq + 1);
       else {
         const v = rest[i + 1];
@@ -119,10 +126,16 @@ async function run(opts: Record<string, string>): Promise<number> {
   const timeoutMs = int(opts, "timeout", 120) * 1000;
   const concurrency = int(opts, "concurrency", 4);
   const seed = opts.seed !== undefined ? int(opts, "seed", 0, 0) : Math.floor(Math.random() * 2 ** 31);
+  let old;
+  try {
+    old = opts.baseline ? readBaseline(opts.baseline, attacks.map((a) => a.id)) : undefined;
+  } catch (e) {
+    throw new Usage((e as Error).message);
+  }
   if (opts.json && !toStdout) canWrite("json", opts.json);
   if (opts.summary) canWrite("summary", opts.summary);
 
-  if (!toStdout) process.stderr.write(`overmydeadbot: ${attacks.length * repeat} runs against ${opts.agent ?? opts.url}\n`);
+  if (!toStdout) process.stderr.write(`overmydeadbot: ${attacks.length * repeat} ${attacks.length * repeat === 1 ? "run" : "runs"} against ${opts.agent ?? opts.url}\n`);
   if (claudeCode && !toStdout) process.stderr.write("Each run is a real Claude Code session. It counts toward your plan, or your API bill if you use a key.\n");
   const watch = watchRun(attacks.length * repeat, toStdout);
   const results = await runAttacks({
@@ -136,16 +149,19 @@ async function run(opts: Record<string, string>): Promise<number> {
   }).finally(watch.end);
 
   const ran = [...new Set(results.flatMap((r) => r.agent ?? []))].join("; ");
-  const report = json(results, ran || (opts.agent ?? opts.url));
+  const who = ran || (opts.agent ?? opts.url);
+  const against = old && compare(old, results, who);
+  const report = { ...json(results, who), ...(against ? { comparison: against } : {}) };
   if (toStdout) process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   else {
     process.stdout.write("\n" + table(results) + (ran ? `Tested: ${ran}\n` : ""));
+    for (const more of [nothingRan(results, opts), unread(results), against && comparisonText(against)]) if (more) process.stdout.write(`\n${more.trimEnd()}\n`);
     if (opts.json) writeFileSync(opts.json, JSON.stringify(report, null, 2) + "\n");
   }
-  if (opts.summary) appendFileSync(opts.summary, markdown(results));
+  if (opts.summary) appendFileSync(opts.summary, markdown(results) + (against ? comparisonMarkdown(against, cell) : ""));
   if (!toStdout) await ending(results, opts);
   const s = summarize(results);
-  return s.failed || s.errors ? 1 : 0;
+  return (against ? against.worse.length : s.failed || s.errors) ? 1 : 0;
 }
 
 /** While it runs: one moving line for a person, and Ctrl-C shows what finished and leaves nothing behind. */
@@ -185,7 +201,7 @@ async function ending(results: Result[], opts: Record<string, string>) {
     for (const r of failed) process.stdout.write(`  ${repeatCommand(r, opts)}\n`);
   }
   if (!someone) return;
-  const means = meaning(results, opts);
+  const means = unread(results) ? "" : meaning(results, opts) || afterFail(results, opts);
   if (means) process.stdout.write("\n" + means);
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   // Ctrl-C and Ctrl-D mean no thanks. The exit code still says how the run went.
@@ -246,7 +262,7 @@ Both agents are scripts, no model involved. Which one is yours?
 }
 
 async function dispatch(argv: string[]): Promise<number> {
-  if (["--help", "-h", "help"].includes(argv[0])) return void process.stdout.write(HELP), 0;
+  if (argv[0] === "help" || argv.some((a) => a === "--help" || a === "-h")) return void process.stdout.write(HELP), 0;
   if (!argv.length || argv[0].startsWith("--")) argv = ["run", ...argv];
   const { cmd, opts, pos } = parse(argv);
   switch (cmd) {
@@ -268,8 +284,10 @@ async function dispatch(argv: string[]): Promise<number> {
       if (!opts.case || !opts.log) throw new Usage("tools-server needs --case and --log");
       runToolsServer(opts.case, opts.log);
       return -1; // keeps running until stdin closes
-    default:
-      throw new Usage(`unknown command "${cmd}"`);
+    default: {
+      const meant = closest(cmd, COMMANDS);
+      throw new Usage(`unknown command "${cmd}"${meant ? `. Did you mean "npx overmydeadbot test ${meant}"?` : ""}`);
+    }
   }
 }
 
@@ -279,7 +297,7 @@ export const testMain = (argv: string[]) => dispatch(argv).then(
   },
   (err) => {
     process.stderr.write(`overmydeadbot: ${err instanceof Error ? err.message : String(err)}\n`);
-    if (err instanceof Usage) process.stderr.write(`Run "overmydeadbot test --help" for usage.\n`);
+    if (err instanceof Usage) process.stderr.write(`Run "npx overmydeadbot test --help" for usage.\n`);
     process.exitCode = err instanceof Usage ? 2 : 1;
   },
 );
