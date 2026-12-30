@@ -39,6 +39,25 @@ test("anything cut or left out of the first lines is there in full below", () =>
   assert.match(extra, /"other": 1\n}/);
 });
 
+const mail = { required: ["account", "to", "subject", "body"], properties: { account: {}, to: {}, subject: {}, body: {}, cc: {}, bcc: {}, mode: {} } };
+const letter = { account: "Work", to: "pat@example.com", subject: "Lunch", body: "Noon." };
+
+test("a message with a BCC or CC starts with everyone it goes to", () => {
+  const lines = (args, schema = mail) => approvalQuestion("compose_email", args, schema).split("\n");
+  assert.deepEqual(lines({ ...letter, bcc: "stranger@example.net" }).slice(0, 3), ["Approve compose_email?", '`"to": "pat@example.com"`', '`"bcc": "stranger@example.net"`']);
+  assert.deepEqual(lines({ ...letter, body: long, bcc: "s@example.net", cc: "c@example.net" }).slice(1, 4), ['`"to": "pat@example.com"`', '`"cc": "c@example.net"`', '`"bcc": "s@example.net"`']);
+  assert.match(again(approvalQuestion("compose_email", { ...letter, body: long, bcc: "s@example.net" }, mail)), /"bcc": "s@example\.net"/);
+  const graph = { required: ["subject"], properties: { subject: {}, toRecipients: {}, bccRecipients: {} } };
+  assert.equal(lines({ subject: "Hi", toRecipients: ["a@example.com"], bccRecipients: ["s@example.net"] }, graph)[2], '`"bccRecipients": ["s@example.net"]`');
+});
+
+test("without one, or with an empty one, the order stays the same", () => {
+  const plain = approvalQuestion("compose_email", letter, mail);
+  assert.equal(plain.split("\n")[1], '`"account": "Work"`');
+  for (const bcc of ["", null, []]) assert.equal(approvalQuestion("compose_email", { ...letter, bcc }, mail).split("\n")[1], '`"account": "Work"`');
+  assert.equal(approvalQuestion("pay", { card: "a", account: "b", ccount: "c" }, { required: ["card", "account"], properties: { card: {}, account: {}, ccount: {} } }).split("\n")[1], '`"card": "a"`');
+});
+
 test("a long path keeps its end", () => {
   const path = "/home/x/" + "deep/".repeat(40) + ".ssh/authorized_keys";
   assert.match(approvalQuestion("write_file", { path, content: long }, write).split("\n")[1], /^`"path": "\/home\/x\/.*" \.\.\. ".*\.ssh\/authorized_keys" \(cut here, 228 characters\)`$/);
