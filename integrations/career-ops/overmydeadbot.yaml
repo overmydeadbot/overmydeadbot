@@ -1,0 +1,4 @@
+# Career-Ops: your chat app sees how many applications are in each state, and not where they are.
+# Server: career-ops-plugin-workspace-mcp 0.1.2, which has 4 tools
+tools:
+  allow: [workspace_summary]

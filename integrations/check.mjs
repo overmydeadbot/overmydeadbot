@@ -1,15 +1,15 @@
 // Shared by the checks in this folder: connect to a server straight, and through the guard.
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The published package by default. OVERMYDEADBOT_CLI points at a local build instead.
-export const guard = process.env.OVERMYDEADBOT_CLI
-  ? [process.execPath, process.env.OVERMYDEADBOT_CLI]
-  : ["npx", "-y", "overmydeadbot@0.12.0"];
+export const guardAt = (version) => (process.env.OVERMYDEADBOT_CLI ? [process.execPath, process.env.OVERMYDEADBOT_CLI] : ["npx", "-y", `overmydeadbot@${version}`]);
+export const guard = guardAt("0.12.0");
 // Optional: a command that puts every server in a sandbox, like "sandbox-exec -f box.sb".
 export const box = process.env.SANDBOX ? process.env.SANDBOX.split(" ") : [];
 
@@ -25,11 +25,19 @@ export function rulesFor(url, file = "overmydeadbot.yaml") {
 }
 export const logOf = (path) => readFileSync(path, "utf8").trim().split("\n").map((l) => JSON.parse(l));
 
-export async function connect(command, env = {}) {
+/** `answer` is what the person says to every question, "yes" or "no". Leave it out for an app that can't ask. */
+export async function connect(command, env = {}, { answer, cwd = tmpdir() } = {}) {
   const [cmd, ...args] = [...box, ...command];
-  const client = new Client({ name: "check", version: "1" }, { capabilities: {} });
+  const client = new Client({ name: "check", version: "1" }, { capabilities: answer ? { elicitation: {} } : {} });
+  const asked = [];
+  if (answer)
+    client.setRequestHandler(ElicitRequestSchema, ({ params }) => {
+      asked.push(params.message);
+      const choices = params.requestedSchema?.properties?.answer?.enum ?? [];
+      return { action: "accept", content: { answer: answer === "yes" ? choices.at(-1) : choices[0] } };
+    });
   const stderr = [];
-  const t = new StdioClientTransport({ command: cmd, args, cwd: tmpdir(), env: { ...process.env, ...env }, stderr: "pipe" });
+  const t = new StdioClientTransport({ command: cmd, args, cwd, env: { ...process.env, ...env }, stderr: "pipe" });
   t.stderr?.on("data", (d) => stderr.push(String(d)));
   try {
     await client.connect(t);
@@ -38,6 +46,7 @@ export async function connect(command, env = {}) {
   }
   return {
     client,
+    asked,
     names: async () => (await client.listTools()).tools.map((x) => x.name).sort(),
     call: async (name, args = {}) => {
       try {

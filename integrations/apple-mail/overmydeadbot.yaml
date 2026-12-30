@@ -1,0 +1,10 @@
+# Apple Mail: read and draft freely, ask a person before anything is sent or deleted.
+# Server: mcp-apple-mail 3.3.0
+approve_unless:   # ask first, except when the call can't send
+  compose_email: { mode: [draft, open] }
+  reply_to_email: { mode: [draft, open] }
+  forward_email: { mode: [draft, open] }
+  manage_drafts: { action: [list, create, open] }
+
+approve:
+  - manage_trash   # it can also delete for good, and empty the trash

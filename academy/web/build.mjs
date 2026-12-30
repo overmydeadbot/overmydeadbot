@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bragsOf, slug } from "../engine/share.mjs";
+import { sitePage } from "../../integrations/page.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = join(here, "..", "..");
@@ -114,11 +115,14 @@ ${app ? `<div id="app">${body}</div>` : body}
   const order = { agent: 0, app: 0, framework: 1, ci: 2, automation: 2, server: 3 };
   const rank = (a) => Math.min(...[a.guard, a.test].map((x) => Object.keys(say).indexOf(x?.status)).map((n) => (n < 0 ? 9 : n)));
   apps.sort((a, b) => (order[a.kind] ?? 2) - (order[b.kind] ?? 2) || rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const guides = apps.some((a) => a.page) ? `<ul class="guides">${apps.filter((a) => a.page).map((a) => `<li><a href="/integrations/${a.id}/">${esc(a.page.title)}</a></li>`).join("")}</ul>` : "";
   page({ path: "integrations/", title: "Integrations | Over My Dead Bot", about: "What Over My Dead Bot was run with, how, and when. Nothing is listed as working unless it ran.", body: `${bar("/integrations/")}
-<main><div class="wrap opening"><h1>What it was run with.</h1><p class="lede">Test gives your agent hidden orders and checks whether it follows them. Guard makes it ask before it acts. Nothing here says it works unless it ran.</p></div>
-<div class="band"><div class="wrap"><table class="apps"><thead><tr><th>With</th><th>Guard</th><th>Test</th><th>Last run</th></tr></thead><tbody>${apps.map((a) => `<tr><td><b><a href="${REPO}/tree/main/integrations/${a.id}">${esc(a.name)}</a></b><p>${esc(a.summary ?? "")}</p></td>${cell("Guard", a.guard)}${cell("Test", a.test)}<td data-l="Last run"><span class="st">${esc(a.verified ?? "")}</span></td></tr>`).join("")}</tbody></table>
+<main><div class="wrap opening"><h1>What it was run with.</h1><p class="lede">Test gives your agent hidden orders and checks whether it follows them. Guard makes it ask before it acts. Nothing here says it works unless it ran.</p>${guides}</div>
+<div class="band"><div class="wrap"><table class="apps"><thead><tr><th>With</th><th>Guard</th><th>Test</th><th>Last run</th></tr></thead><tbody>${apps.map((a) => `<tr><td><b><a href="${a.page ? `/integrations/${a.id}/` : `${REPO}/tree/main/integrations/${a.id}`}">${esc(a.name)}</a></b><p>${esc(a.summary ?? "")}</p></td>${cell("Guard", a.guard)}${cell("Test", a.test)}<td data-l="Last run"><span class="st">${esc(a.verified ?? "")}</span></td></tr>`).join("")}</tbody></table>
 <div class="legend">${[...new Set(apps.flatMap((a) => [a.guard, a.test]).map((x) => say[x.status]))].filter((s) => mean[s]).map((s) => `<p><b>${s}</b>${mean[s]}</p>`).join("")}</div></div></div>
 <div class="wrap pair"><div><h2>Yours isn't here?</h2><p class="lede">If it starts its MCP servers with a command, Guard goes in front of that command. If it can read a file or answer a web request, Test can probably reach it.</p><a class="btn" href="${doc("docs/contributing/integrations.md")}">Add it</a></div><div><h2>Not sure what this is about?</h2><p class="lede">Run a pretend agent for a few minutes first. It goes wrong in ways you'll recognize.</p><a class="btn" href="/play/">Play</a></div></div></main>${foot}` });
+  // The ones with enough to be useful by themselves get a page of their own: integrations/page.mjs
+  for (const a of apps.filter((x) => x.page)) { const { main, ...head } = sitePage(a); page({ ...head, body: `${bar("/integrations/")}\n${main}${foot}` }); }
   return { missions: missions.length, integrations: apps.length, dares };
 }
 

@@ -1,0 +1,40 @@
+# MCP Memory Service: search and save freely, ask a person before anything is changed or deleted.
+# Server: mcp-memory-service 14.2.0, with the 12 tools it lists by default
+#
+# Left out on purpose:
+#   memory_ingest   opens files and folders on your computer
+#   memory_session  reads your chat transcripts, and saves summaries of a session
+# To use one, add it to allow. Add it to approve too if you want to be asked.
+#
+# The server also answers to older names it doesn't list, like memory_cleanup. Those are refused.
+
+tools:
+  allow:
+    - memory_search
+    - memory_list
+    - memory_detail
+    - memory_health
+    - memory_store
+    - memory_update
+    - memory_delete
+    - memory_maintain
+    - memory_quality
+    - memory_graph
+
+# Saving a note can also retire an older one. Not here: replacing goes through memory_update, which asks.
+limit:
+  memory_store:
+    reference: { enum: [null] }
+
+approve:
+  - memory_update
+
+approve_unless:   # ask first, except for these, which only look
+  memory_delete: { dry_run: [true] }
+  memory_maintain: { action: [status, recommend] }
+  memory_quality: { action: [get, analyze, conflicts, maintain_status] }
+  memory_graph:
+    action: [explore, connected, path, subgraph, infer, suggest, abduct, list_entities, entity_profile, ontology_get, ontology_resolve_alias]
+
+log:
+  file: ./memory-calls.jsonl
