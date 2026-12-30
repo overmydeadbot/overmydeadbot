@@ -1,0 +1,61 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "one-token-one-job",
+ "title": "How to scope a GitHub token for an AI agent",
+ "about": "An agent that files issues doesn't need your code or your secrets. How to give it one repository, a couple of permissions and an end date.",
+ "why": {
+  "h": "The token you already have opens too much",
+  "p": [
+   "It's quickest to reuse your own token, and your own token usually opens everything you can open. An agent holding it might paste private code into a public issue because it wants to be thorough, or answer a stranger's comment with a key. Nothing was broken into. The token allowed it.",
+   "GitHub recommends fine-grained tokens over classic ones where you can use them, because each one can be held to certain repositories and certain permissions. In a workflow you often don't need a personal token at all. Every job gets a GITHUB_TOKEN, and the permissions key decides what it can do."
+  ]
+ },
+ "example": {
+  "h": "The whole fence is three lines",
+  "name": ".github/workflows/triage.yml",
+  "lines": [
+   "permissions:",
+   "  actions: read",
+   "  issues: write"
+  ],
+  "then": "GitHub sets every permission you leave out of that block to none. So this job can look at test runs and open an issue, and if it tries to push code, GitHub is the one that says no."
+ },
+ "today": {
+  "h": "One token for one job",
+  "steps": [
+   "Start from nothing, and add the permission for each call the job makes. The docs for each endpoint name it.",
+   "Pick the one repository it works in, and set an expiration date.",
+   "Give every agent a token of its own, so you can take one away without stopping the rest.",
+   "Pass it in as an environment variable, and keep it out of the prompt and the repo.",
+   "Test the fence. Try to read a file with it and expect a refusal.",
+   "Look at the permissions again when the job changes, because nobody remembers to remove one."
+  ]
+ },
+ "related": [
+  {
+   "id": "fewer-tools",
+   "why": "The second fence, in the list of tools"
+  },
+  {
+   "id": "least-privilege",
+   "why": "The same idea without the code, for an office"
+  },
+  {
+   "id": "the-readme-said-so",
+   "why": "Why a stranger's comment might ask for that key"
+  }
+ ],
+ "sources": [
+  {
+   "name": "GitHub Docs: Managing your personal access tokens",
+   "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+   "says": "Fine-grained tokens, minimal permissions and expiration"
+  },
+  {
+   "name": "GitHub Docs: Workflow syntax, permissions",
+   "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+   "says": "What happens to permissions you don't list"
+  }
+ ],
+ "checked": "2026-12-30"
+}

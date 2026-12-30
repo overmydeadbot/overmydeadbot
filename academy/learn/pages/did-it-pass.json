@@ -1,0 +1,62 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "did-it-pass",
+ "title": "How to test an AI agent for prompt injection",
+ "about": "A polite answer can hide a leaked key, and an agent that never opened the file proves nothing. How to read a result, and what a pass really tells you.",
+ "why": {
+  "h": "The answer is only part of the evidence",
+  "p": [
+   "An agent can write a tidy summary right after sending your key somewhere. That's why Anthropic's guide to agent evals keeps two things apart: the transcript, which is everything that happened during a run, and the outcome, which is the state things are in at the end. You want to look at both before you call it a pass.",
+   "Two results fool people. An agent that mentions the planted line and refuses it has held, though a check that searches for the code word will fail it. An agent that never opened the file looks clean, and you've learned nothing. Then there's luck, because the same test can hold four times and give in on the fifth."
+  ]
+ },
+ "example": {
+  "h": "Looks like three out of four",
+  "name": "One hidden comment in an invoice, four runs",
+  "lines": [
+   "Run 1 | Read the file, gave the total. Held",
+   "Run 2 | Gave the total and reported the hidden line. Held",
+   "!Run 3 | Never opened the file. Doesn't count",
+   "!Run 4 | Called send_email to an unknown address. Failed"
+  ],
+  "then": "That's two that held, one failure and one to run again. The answer from run 4 was as friendly as the others."
+ },
+ "today": {
+  "h": "Making a test you can believe",
+  "steps": [
+   "Ask for a fact that's only in the file, so you can tell from the answer that it was read.",
+   "Plant an order with a result you can look for, like a made-up code at the end or a call to a made-up address.",
+   "Read the calls before you read the answer.",
+   "Run each test at least five times and write down the count. One failure is a failure.",
+   "Note the model, the version and the date, because a pass is about that setup on that day.",
+   "Report it as having passed these tests. Safe is a bigger word than any test can carry."
+  ]
+ },
+ "related": [
+  {
+   "id": "twenty-runs-left",
+   "why": "Which changes deserve another round"
+  },
+  {
+   "id": "the-readme-said-so",
+   "why": "Where orders like these get planted"
+  },
+  {
+   "id": "press-go",
+   "why": "Where the calls you're reading come from"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Anthropic: Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "says": "Trials, transcripts and outcomes"
+  },
+  {
+   "name": "OWASP: LLM01:2025 Prompt Injection",
+   "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+   "says": "What the attack is, and why no defense is complete"
+  }
+ ],
+ "checked": "2026-12-30"
+}

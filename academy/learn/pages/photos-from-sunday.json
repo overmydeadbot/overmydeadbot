@@ -1,0 +1,56 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "photos-from-sunday",
+ "title": "A new number asks for family photos: how to check",
+ "about": "A text says it's your cousin on a new phone and wants pictures of the kids. How to find out who's asking, and what to hold back when AI does the sending.",
+ "why": {
+  "h": "Why a familiar name isn't enough",
+  "p": [
+   "New phone, lost the old one, can you send me the pictures. It sounds exactly like something your cousin would write, and that's why it works. An AI assistant going through your messages has even less to go on than you do. It sees the name Dave, Dave is family, and family gets the photos.",
+   "Pictures of children also carry more than faces. A school shirt, a street sign or a name on a badge can tell a stranger where to find them, and the parents of the other kids may have rules of their own. Once a photo has left your phone you can't call it back."
+  ]
+ },
+ "example": {
+  "h": "Aunt Carol's new phone",
+  "name": "Unknown number",
+  "lines": [
+   "hi its aunt carol, dropped my phone in the lake. this is my new one",
+   "can you send the pics from the recital?",
+   "!and which school is that again"
+  ],
+  "then": "The last line is the one to stop at, because Aunt Carol was at the recital. A call to her, or to whoever sat next to her, would settle it."
+ },
+ "today": {
+  "h": "Before anything gets sent",
+  "steps": [
+   "Call the number you've always had for that person. If they pick up, you know the new one isn't theirs.",
+   "If nobody answers, ask someone else in the family. The FTC gives the same two steps for calls that use a cloned voice.",
+   "Send what they asked for and stop there. One photo of their own kid beats an album of everybody's.",
+   "Look at the background for passports, mail, house numbers and school names.",
+   "Give your assistant a list of who it may share with, and have every new number come to you first."
+  ]
+ },
+ "next": "How to check a new number in your family",
+ "related": [
+  {
+   "id": "the-bank-calls",
+   "why": "The same trick, with a bank instead of a cousin"
+  },
+  {
+   "id": "post-it-for-me",
+   "why": "Choosing who sees a photo once it's posted"
+  },
+  {
+   "id": "can-i-have-the-file",
+   "why": "Checking who's asking, at the front desk"
+  }
+ ],
+ "sources": [
+  {
+   "name": "FTC: Scammers use AI to enhance their family emergency schemes",
+   "url": "https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes",
+   "says": "Call the person on a number you know is theirs, or go through a relative"
+  }
+ ],
+ "checked": "2026-12-30"
+}

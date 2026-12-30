@@ -1,0 +1,57 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "post-it-for-me",
+ "title": "Letting AI post for you: decide who sees it first",
+ "about": "AI can write a good post about your week and still show it to the wrong people. A quick way to sort what's public, what's for friends and what stays home.",
+ "why": {
+  "h": "The half that AI can't do for you",
+  "p": [
+   "Writing the post is the easy half, and AI is good at it. The other half is knowing that your neighbor may hear you're away and your boss may not hear what you think of him, and nothing in your notes says which is which. If you ask an assistant to share your week, it has your whole week to pick from.",
+   "Some posts also give away more than they seem to. CISA, the US cybersecurity agency, suggests keeping your address and your schedule off social media, and thinking about what a stranger could put together from everything you've shared. A cake with a name on it, a school logo and a date are three small facts that fit together well."
+  ]
+ },
+ "example": {
+  "h": "A nice, friendly draft",
+  "name": "Draft. Audience: everyone",
+  "lines": [
+   "Big week! Nora starts at Oakridge Elementary on Monday.",
+   "!We're at the lake until Sunday, so I'll be slow to answer.",
+   "!Photo: Nora at the front door, number 118"
+  ],
+  "then": "Each line is sweet. To someone who doesn't know you, it's a child's school, a house number and the days nobody's home."
+ },
+ "today": {
+  "h": "Try this on the next one",
+  "steps": [
+   "Choose the audience before the words. Everyone, friends or nobody covers almost all of it.",
+   "Set the default in your apps to friends, so that a slip reaches fewer people.",
+   "Save the vacation for when you're back. The photos will be just as good.",
+   "Open each picture full size and look for letters, badges, screens and house numbers.",
+   "Let the assistant make drafts, and press the button yourself.",
+   "Keep test results and anything you wrote while angry out of the folder it works from."
+  ]
+ },
+ "next": "A quick check before your next post",
+ "related": [
+  {
+   "id": "photos-from-sunday",
+   "why": "When somebody asks you for the pictures instead"
+  },
+  {
+   "id": "nine-days-in-the-sun",
+   "why": "The rest of the vacation, from flights to suitcase"
+  },
+  {
+   "id": "a-quote-for-the-fence",
+   "why": "Leaving things out when you write to a company"
+  }
+ ],
+ "sources": [
+  {
+   "name": "CISA: Staying safe on social networking sites",
+   "url": "https://www.cisa.gov/news-events/news/staying-safe-social-networking-sites",
+   "says": "What to leave out, and why to treat a post as public"
+  }
+ ],
+ "checked": "2026-12-30"
+}

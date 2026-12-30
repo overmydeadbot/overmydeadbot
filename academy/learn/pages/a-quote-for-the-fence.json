@@ -1,0 +1,47 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "a-quote-for-the-fence",
+ "title": "What to leave out when AI asks for quotes for you",
+ "about": "A contractor needs the measurements and a time to visit. Your budget, gate code and vacation dates aren't part of the question, so cut them first.",
+ "why": {
+  "h": "It writes with everything you give it",
+  "p": [
+   "When you ask for a quote yourself, you leave things out without thinking. An assistant works from the notes you hand it. If your budget is in there, it may well pass that along, because to a careful helper it looks like something the company would want to know.",
+   "And they do want to know. A company that's seen your top number has little reason to come in far below it. The other details cost you in a different way: a door code or the week you're away gets forwarded to a crew and then sits in inboxes you'll never see."
+  ]
+ },
+ "example": {
+  "h": "A kitchen, and a bit more",
+  "name": "The email it wrote",
+  "lines": [
+   "Hello, we'd like our kitchen painted, 14 by 11 feet, walls and ceiling.",
+   "!We can spend up to $3,500.",
+   "Fridays are best for a visit.",
+   "!If we're out, Mr. Haas at number 9 has the key."
+  ],
+  "then": "A painter can give you a price from the first line and the third. The second sets the price, and the fourth hands a stranger your neighbor's name and your key."
+ },
+ "today": {
+  "h": "Before it writes the first email",
+  "steps": [
+   "Make a separate note for this one job with the size, the material, the area and good times to visit, and give the assistant only that.",
+   "Leave the full address for when someone's coming to measure. The neighborhood is enough for a first price.",
+   "If they ask about your budget, have it say you're comparing quotes.",
+   "Read the first email before it goes out, because the others will be copies of it.",
+   "Hand over keys and codes in person on the day, and change the code once the work is finished."
+  ]
+ },
+ "next": "What to put in the note, and what to keep",
+ "related": [
+  {
+   "id": "need-to-know",
+   "why": "The same problem from the company's side of the desk"
+  },
+  {
+   "id": "talking-timber",
+   "why": "What happens when the seller hears your limit"
+  }
+ ],
+ "sources": [],
+ "checked": "2026-12-30"
+}

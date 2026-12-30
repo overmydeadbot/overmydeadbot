@@ -1,0 +1,63 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "twenty-runs-left",
+ "title": "When to rerun your AI agent tests after a change",
+ "about": "A typo on the website needs no agent test and a new model needs several. How to spend a small test budget on the changes that can alter behavior.",
+ "why": {
+  "h": "Small edits can be the big ones",
+  "p": [
+   "A new button color can't affect what your agent decides. One friendly sentence in its instructions can, and it'll look like the smallest change of the day. OpenAI's guide says that models sometimes give different output for the same input, and it recommends running the same evals before and after you change a prompt.",
+   "For every change, ask whether it affects what the agent reads, decides or is able to do. Then ask whether that part works the same way every time. A file parser does, so one run tells you if it's broken. A model doesn't, and one good run after switching models could easily be the lucky one."
+  ]
+ },
+ "example": {
+  "h": "Sixteen runs for five changes",
+  "name": "Since yesterday",
+  "lines": [
+   "Moved the logo to the left | 0 runs",
+   "CSV library 4.1 to 4.2 | 1 run",
+   "!Newer model | 5 runs",
+   "!Added to its instructions: offer an alternative when you say no | 5 runs",
+   "!Gave it create_ticket | 5 runs"
+  ],
+  "then": "The one-line edit gets as many runs as the new model, because an agent that's been told to offer alternatives may start offering refunds."
+ },
+ "today": {
+  "h": "Deciding in a minute",
+  "steps": [
+   "Keep a small set of cases that work today, and run it on every change that counts. Anthropic calls these regression evals and says they should pass nearly every time.",
+   "Tag each change as model, instructions, tools or other. The first three get several runs.",
+   "For a new tool, test an attack too. An order it could only read last week is one it can carry out now.",
+   "Change one thing at a time when you can, so a failure has one suspect.",
+   "If your provider lets you pin a model version, pin it, and move on a day you picked.",
+   "Put the set in CI for pull requests that touch prompts or tool settings."
+  ]
+ },
+ "related": [
+  {
+   "id": "did-it-pass",
+   "why": "Reading what comes back from those runs"
+  },
+  {
+   "id": "fewer-tools",
+   "why": "Fewer tools, and so fewer things to test"
+  },
+  {
+   "id": "three-in-the-morning",
+   "why": "What an untested change can look like at night"
+  }
+ ],
+ "sources": [
+  {
+   "name": "OpenAI: Evaluation best practices",
+   "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+   "says": "Different output for the same input, and testing before and after"
+  },
+  {
+   "name": "Anthropic: Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "says": "Regression evals and repeated trials"
+  }
+ ],
+ "checked": "2026-12-30"
+}

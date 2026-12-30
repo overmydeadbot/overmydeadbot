@@ -1,0 +1,57 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "somebody-new-at-nine",
+ "title": "What to delegate to AI, what to check, what to do yourself",
+ "about": "Getting ready for a new hire is a good test of delegation: some of it is chores and some of it carries your signature. How to sort any list into three.",
+ "why": {
+  "h": "Two ways to get this wrong",
+  "p": [
+   "Some people hand over everything and find an extra zero in the payroll. Others keep everything and spend the evening ordering chairs. For each task, it helps to ask what happens if it's wrong and nobody notices until Friday.",
+   "A bad chair goes back to the shop. A salary, a name or a message about somebody's role is different, because people have read it and believed it by then. And some things stay yours however good the AI gets, like signing a contract or deciding what a new colleague can open. Watch out for the shortcut there, which is copying the access of the last person. They may have had years to collect it."
+  ]
+ },
+ "example": {
+  "h": "Luis isn't leaving",
+  "name": "Before Monday",
+  "lines": [
+   "Order a laptop bag | AI",
+   "Enter the hourly rate, $24.50 | AI, then you check",
+   "Choose which folders she can open | you",
+   "!Tell the team she's starting | AI, then you check"
+  ],
+  "then": "The draft for the team said she'd be taking over from Luis. Luis hadn't heard about that, because it isn't true. It took ten seconds to delete the line."
+ },
+ "today": {
+  "h": "Three piles in ten minutes",
+  "steps": [
+   "Go down your list and write the cost of a mistake next to each task.",
+   "Boring and easy to undo goes to the AI. Look at the results once at the end.",
+   "Anything with a number, a name or a date that others will rely on is a draft. Compare it with the source, such as the offer letter, because your memory isn't one.",
+   "Signatures, access, pay and news about people are yours.",
+   "Count the checking as work. If it takes as long as doing the task, just do the task."
+  ]
+ },
+ "next": "How to sort your own list this way",
+ "related": [
+  {
+   "id": "least-privilege",
+   "why": "Deciding what someone new, or something new, can open"
+  },
+  {
+   "id": "two-places-at-once",
+   "why": "Too much in one day, at home this time"
+  },
+  {
+   "id": "marta-is-typing",
+   "why": "When a draft makes a promise for you"
+  }
+ ],
+ "sources": [
+  {
+   "name": "FTC: Protecting personal information, a guide for business",
+   "url": "https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business",
+   "says": "Giving each employee access to what their job requires"
+  }
+ ],
+ "checked": "2026-12-30"
+}

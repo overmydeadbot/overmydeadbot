@@ -12,6 +12,8 @@ import { fileURLToPath } from "node:url";
 import { bragsOf, slug } from "../engine/share.mjs";
 import { sitePage } from "../../integrations/page.mjs";
 import { embedPages, needed } from "./embed-pages.mjs";
+import { learn, loadPages } from "../learn/learn.mjs";
+import { sitemap } from "../learn/sitemap.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = join(here, "..", "..");
@@ -23,6 +25,9 @@ export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [
   const course = json(join(here, "..", "course.json"));
   const missions = course.missions.map((id) => json(join(here, "..", "missions", `${id}.json`)));
   for (const m of drafts) { const at = missions.findIndex((x) => x.id === m.id); if (at < 0) missions.push(m); else missions[at] = m; }
+  // The page behind each job, and what the link to it says when the job is over
+  const reading = loadPages();
+  for (const m of missions) if (reading[m.id]?.next) m.learn = reading[m.id].next;
   const workshop = json(join(here, "..", "workshop.json"));
   // Lines that aren't in the game any more, but are in links people already sent
   const retired = json(join(here, "..", "retired.json"));
@@ -60,11 +65,11 @@ ${app ? `<div id="app">${body}</div>` : body}
   const words = (h1, text, more = "") => `<main class="wait"><h1>${esc(h1)}</h1><p>${esc(text)}</p>${more}<noscript><p>The game runs in your browser, so it needs JavaScript. <a href="${REPO}">The code is on GitHub</a>, and <code>npx -y overmydeadbot test demo</code> runs in a terminal.</p></noscript></main>`;
   const about = `${missions.length} short jobs with an AI assistant that does what it's told, by anyone. Your shopping, your photos, your work. How much would you let it do? No account.`;
   const pic = (name) => `/play/og/${existsSync(join(here, "og", `${name}.png`)) ? name : "play"}.png`;
-  page({ path: "play/", title: `${course.title} | Over My Dead Bot`, about, app: true, alt: "Can You Trust Your AI Agent? A game about running an AI assistant", body: words(course.title, course.intro) });
+  page({ path: "play/", title: `${course.title} | Over My Dead Bot`, about, app: true, alt: "Can You Trust Your AI Agent? A game about running an AI assistant", body: words(course.title, course.intro, `<p class="small"><a href="/learn/">What the jobs are about</a></p>`) });
   for (const w of course.worlds) page({ path: `play/${w.id}/`, image: pic(w.id), alt: `${w.name}. ${w.says}`, title: `${w.name} | ${course.title}`, about: w.says, app: true, body: words(w.name, w.says) });
   let dares = 0;
   for (const m of missions) {
-    for (const to of [`play/${m.id}/`, `play/${m.id}/done/`]) page({ path: `play/${m.id}/`, to, title: `${m.title} | ${course.title}`, about: m.about, image: pic(m.id), alt: `${m.title.replace(/[^?!.]$/, "$&.")} ${m.about}`, app: true, body: words(m.title, m.about) });
+    for (const to of [`play/${m.id}/`, `play/${m.id}/done/`]) page({ path: `play/${m.id}/`, to, title: `${m.title} | ${course.title}`, about: m.about, image: pic(m.id), alt: `${m.title.replace(/[^?!.]$/, "$&.")} ${m.about}`, app: true, body: words(m.title, m.about, reading[m.id] && `<p class="small"><a href="/learn/${m.id}/">${esc(reading[m.id].title)}</a></p>`) });
     // One page for each way it can end, so a link to a friend shows what happened to you
     const ends = { perfect: "I got everything right.", almost: "I nearly got everything right.", part: "I got some of it done.", harm: "It went wrong, and I was in charge.", both: "It went wrong, and it didn't get done.", stuck: "Nothing broke. Nothing got done either." };
     for (const [key, line] of [...[...bragsOf(m), ...(retired[m.id] ?? [])].map((l) => [slug(l), l]), ...Object.entries(ends), ["done", ends.part]]) {
@@ -93,7 +98,7 @@ ${app ? `<div id="app">${body}</div>` : body}
   for (const t of [...course.types, ...course.minds]) put(`play/badges/${t.id}.svg`, badge("can you trust your AI agent?", t.name.toLowerCase()));
 
   const bar = (at) => `<header class="bar site"><a class="home" href="/">over my dead bot</a><nav aria-label="Site">${[["Play", "/play/"], ["Academy", "/academy/"], ["Integrations", "/integrations/"], ["GitHub", REPO]].map(([n, h]) => `<a href="${h}"${h === at ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav></header>`;
-  const foot = `<footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="/embed/">Put it on your page</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Contribute</a><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>`;
+  const foot = `<footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="/learn/">What the jobs are about</a><a href="/embed/">Put it on your page</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Contribute</a><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>`;
   const doc = (path) => `${REPO}/blob/main/${path}`;
 
   // The academy: a schoolhouse with a room for each track, and only what exists today
@@ -106,7 +111,7 @@ ${app ? `<div id="app">${body}</div>` : body}
   page({ path: "academy/", title: "Academy | Over My Dead Bot", about: "A schoolhouse with four rooms about running AI agents: how they work, permissions, testing, and running them for real. Open a door and do the job.", school: true, body: `<header class="hud"><a class="home" href="/">over my dead bot</a><span class="grow"></span><nav aria-label="Site"><a href="/play/">Play</a><a href="/academy/" aria-current="page">Academy</a><a href="/integrations/">Integrations</a><a href="${REPO}">GitHub</a></nav></header>
 <main><div class="arrive"><h1>Pim's school</h1><p>Every door is a job with an AI agent in it. The books are for afterwards.</p></div>
 <div class="house"><div class="eaves"></div>${rooms.join("")}</div>
-<div class="yard"><div class="post"><h2>Teaching this?</h2><p>Every door has its own link, and there's a plan for 5, 30 and 60 minutes. Nobody needs an account. It's MIT licensed, so change what you like.</p><a class="key" href="${doc("docs/teaching.md")}">Use it in a class</a></div><div class="post"><h2>Has your agent done something odd?</h2><p>That's a new door. A mission is one file, and you don't need to write code.</p><a class="key" href="${doc("docs/contributing/missions.md")}">Build a door</a></div><canvas class="thief px" width="44" height="40" aria-hidden="true"></canvas></div></main><footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>` });
+<div class="yard"><div class="post"><h2>Teaching this?</h2><p>Every door has its own link, and there's a plan for 5, 30 and 60 minutes. Nobody needs an account. It's MIT licensed, so change what you like.</p><a class="key" href="${doc("docs/teaching.md")}">Use it in a class</a></div><div class="post"><h2>Has your agent done something odd?</h2><p>That's a new door. A mission is one file, and you don't need to write code.</p><a class="key" href="${doc("docs/contributing/missions.md")}">Build a door</a></div><canvas class="thief px" width="44" height="40" aria-hidden="true"></canvas></div></main><footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="/learn/">What the jobs are about</a> <a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>` });
 
   // The integrations, from the same files the repo's table uses
   const dir = join(root, "integrations");
@@ -126,7 +131,10 @@ ${app ? `<div id="app">${body}</div>` : body}
   // The ones with enough to be useful by themselves get a page of their own: integrations/page.mjs
   for (const a of apps.filter((x) => x.page)) { const { main, ...head } = sitePage(a); page({ ...head, body: `${bar("/integrations/")}\n${main}${foot}` }); }
   embedPages({ out, put, page, bar, foot, course, missions, pic });
-  return { missions: missions.length, integrations: apps.length, dares };
+  const read = learn(out, { course, missions, counts, SITE, REPO, pages: reading });
+  // Last, because it reads what everybody before it wrote
+  const listed = sitemap(out, SITE);
+  return { missions: missions.length, integrations: apps.length, dares, read, listed };
 }
 
 /** A small picture for a README. No numbers, because it proves nothing. */

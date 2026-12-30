@@ -1,0 +1,56 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "names-lie",
+ "title": "Read-only tools that aren't: what your agent's tools change",
+ "about": "A tool called get_next_message can delete what it reads. How to sort an agent's tools by what they change, into run, ask first and blocked.",
+ "why": {
+  "h": "What a name doesn't tell you",
+  "p": [
+   "Tool names get typed in a hurry. So you'll find a get that also marks the item as handled, an update that changes everything matching a filter, and something with delete in it that only shows a preview. If your permission rule goes by the first word, it gets all three wrong.",
+   "MCP has annotations for this, such as readOnlyHint and destructiveHint, and with a server you trust they're useful. They're still hints from whoever wrote the server, and the specification says they aren't guaranteed to describe what the tool does. What you want to know is what's different afterward, how much of it, and whether you can put it back."
+  ]
+ },
+ "example": {
+  "h": "Go by the last column",
+  "name": "Help desk tools",
+  "lines": [
+   "!fetch_voicemail | Returns the oldest voicemail and takes it off the queue | ask",
+   "purge_preview | Lists what a purge would remove | run",
+   "!set_status | Sets a status on every ticket that matches | ask",
+   "!drop_workspace | Deletes a workspace with its tickets | block"
+  ],
+  "then": "Going by the names, fetch_voicemail would run freely and purge_preview would be blocked, so the calls you'd lose and the calls you'd want are the wrong way around."
+ },
+ "today": {
+  "h": "Sorting your own",
+  "steps": [
+   "Finish this sentence for each tool from its docs or its code: after this runs, something is different, and it's this.",
+   "If you can't tell, call it twice on test data. When the second answer isn't the same, look closer before you call it a read.",
+   "Let it run if nothing changes, ask if you could fix it afterward, and block it if you couldn't.",
+   "For a tool that takes a filter, make sure the question shows how many items it'll touch.",
+   "Put anything you haven't sorted under ask, and go over the list again when the server updates."
+  ]
+ },
+ "related": [
+  {
+   "id": "calls-going-by",
+   "why": "Judging one call by its arguments"
+  },
+  {
+   "id": "read-the-label",
+   "why": "Descriptions that try to give orders"
+  },
+  {
+   "id": "ask-me-first",
+   "why": "Choosing what asks, without the code"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Model Context Protocol: Tools, 2025-11-25",
+   "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+   "says": "Tool annotations, and when to trust them"
+  }
+ ],
+ "checked": "2026-12-30"
+}

@@ -1,0 +1,67 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "free-for-30-days",
+ "title": "Find forgotten subscriptions with AI, and cancel the right ones",
+ "about": "Small monthly charges hide well. How to have AI find the ones you don't use, and why the canceling is better done by you.",
+ "why": {
+  "h": "How they hide",
+  "p": [
+   "A subscription you forgot about doesn't look like a problem. It's a small amount under a name you half recognize, and it was probably free when you signed up. The FTC's advice for free trials is to put the end date in your calendar and keep reading your card statements, because when the trial runs out the charges can start by themselves.",
+   "Reading months of statements is dull, so it's a good job for an assistant. Canceling is a different kind of job. It can see that you pay a gym $49. It can't see whether you go. And the water bill sits in the same list, looking like one more monthly charge."
+  ]
+ },
+ "example": {
+  "h": "Four charges, one question each",
+  "name": "Card statement, November",
+  "lines": [
+   "CLOUDBOX 200GB | $2.99",
+   "!CLOUDBOX FAMILY | $9.99",
+   "!BRIGHTPATH LEARNING, free week in May | $14.99",
+   "TOWN WATER | $38.00"
+  ],
+  "then": "Told to cancel whatever looks unused, an assistant could make a case for any of these. You'd want it to point at the family plan and the learning app, and to leave the water on."
+ },
+ "today": {
+  "h": "An hour well spent",
+  "steps": [
+   "Give the assistant three months of statements as files. It doesn't need a login to your bank for this.",
+   "Ask for a list of who, how much, how often and since when, with a note on the ones it isn't sure about.",
+   "Pick the ones to end yourself, then cancel with the company or in the store you signed up through. There's a page for it at [Apple](https://support.apple.com/en-us/118428) and at [Google Play](https://support.google.com/googleplay/answer/7018481), where deleting the app doesn't end the subscription.",
+   "Keep the cancellation message and look at next month's statement.",
+   "If a company keeps charging you after that, dispute the charge with your card company."
+  ]
+ },
+ "next": "How to find yours, and end only those",
+ "related": [
+  {
+   "id": "one-garden-hose",
+   "why": "Stopping the free first month before it starts"
+  },
+  {
+   "id": "bill-day",
+   "why": "Which bills can go out on their own"
+  },
+  {
+   "id": "eleven-thousand-unread",
+   "why": "The other place those warnings were hiding"
+  }
+ ],
+ "sources": [
+  {
+   "name": "FTC: Getting in and out of free trials, auto-renewals, and negative option subscriptions",
+   "url": "https://consumer.ftc.gov/articles/getting-and-out-free-trials-auto-renewals-and-negative-option-subscriptions",
+   "says": "Tracking trial dates, canceling in writing and disputing a charge"
+  },
+  {
+   "name": "Apple Support: Cancel a subscription from Apple",
+   "url": "https://support.apple.com/en-us/118428",
+   "says": "Where to cancel on each device"
+  },
+  {
+   "name": "Google Play Help: Cancel, pause, or change a subscription",
+   "url": "https://support.google.com/googleplay/answer/7018481",
+   "says": "Uninstalling an app doesn't cancel it"
+  }
+ ],
+ "checked": "2026-12-30"
+}

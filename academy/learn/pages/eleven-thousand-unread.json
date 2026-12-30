@@ -1,0 +1,67 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "eleven-thousand-unread",
+ "title": "Is it safe to give AI access to your email?",
+ "about": "Letting AI read and sort your inbox is one decision. Letting it reply, unsubscribe or delete is another. How to split them, and how to take access back.",
+ "why": {
+  "h": "What an inbox opens",
+  "p": [
+   "Password resets, bills and private conversations all land in the same place, so access to your mail is worth more than it sounds. OWASP, a nonprofit that publishes security guidance, has this as its example: an assistant is only supposed to summarize mail, but it can send mail too, and one crafted message is enough to have it forward private things to a stranger.",
+   "Then there are the ordinary mistakes. Bad sorting takes a second to undo. A reply has your name on it, an unsubscribe tells a real person you're done with them, and a deleted bill is still due."
+  ]
+ },
+ "example": {
+  "h": "A helpful morning",
+  "name": "What your assistant did",
+  "lines": [
+   "Archived 412 newsletters",
+   "!Unsubscribed you from Piano Lessons with Ruth",
+   "!Answered the insurance company with your policy number and date of birth",
+   "!Deleted 3 duplicates from City Water"
+  ],
+  "then": "The first line is the help you wanted. Each of the other three told somebody something or threw something away, so those should have waited for you."
+ },
+ "today": {
+  "h": "Give it less, then add",
+  "steps": [
+   "Start with reading and sorting. If the app offers a read-only permission, take that one.",
+   "Have replies saved as drafts, so you're the one who presses send.",
+   "Turn off permanent delete. Archiving clears the inbox just as well, and you can get things back.",
+   "Ask for one specific thing at a time. OpenAI warns that broad orders like handle my email give a planted message more room to work with.",
+   "Check who's already in there. A Google Account has a [linked apps page](https://support.google.com/accounts/answer/13533235) where you can open each app and remove its access."
+  ]
+ },
+ "next": "How to check what can read your mail",
+ "related": [
+  {
+   "id": "who-said-that",
+   "why": "When an email gives your assistant orders"
+  },
+  {
+   "id": "ask-me-first",
+   "why": "Choosing what waits for you, at work"
+  },
+  {
+   "id": "free-for-30-days",
+   "why": "What those unopened emails were trying to say"
+  }
+ ],
+ "sources": [
+  {
+   "name": "OWASP: LLM06:2025 Excessive Agency",
+   "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+   "says": "The mailbox example, and three ways to prevent it"
+  },
+  {
+   "name": "OpenAI: Understanding prompt injections",
+   "url": "https://openai.com/index/prompt-injections/",
+   "says": "Why a narrow request is safer than a broad one"
+  },
+  {
+   "name": "Google Account Help: Manage links between your account and apps from other developers",
+   "url": "https://support.google.com/accounts/answer/13533235",
+   "says": "Reviewing and removing an app's access"
+  }
+ ],
+ "checked": "2026-12-30"
+}

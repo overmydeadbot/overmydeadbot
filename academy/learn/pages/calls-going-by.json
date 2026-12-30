@@ -1,0 +1,58 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "calls-going-by",
+ "title": "How to review an AI agent's tool calls before you approve",
+ "about": "The agent says one thing and the arguments say another. What to read first in a tool call: the target, the mode, the recipients and the wildcards.",
+ "why": {
+  "h": "The sentence and the call can disagree",
+  "p": [
+   "Agents tell you what they're about to do in a friendly sentence, and nothing forces that sentence to match the call under it. Nobody has to be lying. The text says deliveries, the table argument says customers, and if your approval screen leads with the text, then that's what you said yes to.",
+   "So start with the arguments. The MCP specification recommends that clients show tool inputs before a call goes out, to avoid data leaving by accident or on purpose. Four things are worth a look each time: where it writes, how it writes, who gets it, and how much a pattern matches."
+  ]
+ },
+ "example": {
+  "h": "Just a bit of cleaning up",
+  "name": "Agent: Removing last week's temporary exports",
+  "lines": [
+   "delete_objects {",
+   "  bucket: \"exports\",",
+   "!  prefix: \"\",",
+   "!  older_than_days: 0",
+   "}"
+  ],
+  "then": "An empty prefix matches everything in the bucket, and zero days old includes the file from a minute ago. With tmp/ and 7 in there, the sentence would have been true."
+ },
+ "today": {
+  "h": "What to read, in this order",
+  "steps": [
+   "The target. Check the table, path, repo and environment against what you asked for.",
+   "The mode. Words like replace, overwrite, force and recursive deserve a second look.",
+   "The people. Read to, cc, bcc and any web address, and stop at a domain you don't know.",
+   "The size. A star, an empty filter or a missing limit usually means all of it.",
+   "If the call does more than you asked, say no and tell the agent which argument to change.",
+   "When your app cuts the call off and you can't see the rest, that's a no as well."
+  ]
+ },
+ "related": [
+  {
+   "id": "press-go",
+   "why": "Where in the loop this moment sits"
+  },
+  {
+   "id": "names-lie",
+   "why": "Deciding which calls should stop here at all"
+  },
+  {
+   "id": "three-in-the-morning",
+   "why": "When nobody was reading"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Model Context Protocol: Tools, 2025-11-25",
+   "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+   "says": "Showing tool inputs, and asking before sensitive operations"
+  }
+ ],
+ "checked": "2026-12-30"
+}

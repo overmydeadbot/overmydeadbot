@@ -1,0 +1,46 @@
+{
+ "$schema": "../page.schema.json",
+ "id": "two-places-at-once",
+ "title": "Let AI fix your calendar without moving the wrong thing",
+ "about": "To a calendar assistant, a dentist and a school play are both an hour long. How to mark what can't move, so it changes the right one.",
+ "why": {
+  "h": "What a calendar doesn't say",
+  "p": [
+   "A calendar holds times and titles. It doesn't say that the recital happens once, or that the dentist has three other openings this week. So an assistant that's asked to fix a clash has to guess, and it may well move whatever is easiest to move.",
+   "That guess doesn't stay in your calendar. Changing an event can send a message to everyone who was invited, so now there's an apology to write as well. And some things only look like they can move. You can drag a train to five o'clock, and it'll still come in at four with your mother on it."
+  ]
+ },
+ "example": {
+  "h": "Thursday, fixed",
+  "name": "Your assistant's plan",
+  "lines": [
+   "3:00 Parent-teacher meeting | !Asked the teacher for next month",
+   "3:00 Haircut | Kept. They'd already confirmed",
+   "3:30 Pick up Dad at the airport | !Moved to 5:00"
+  ],
+  "then": "The haircut was the only one of the three that could move. It stayed because the salon had sent a confirmation, and to the assistant that looked important."
+ },
+ "today": {
+  "h": "What to tell it first",
+  "steps": [
+   "Write fixed in the title of anything that can't move, with a few words about why: once a year, someone's waiting, it's a train.",
+   "Say how far the others can go. It can do more with any afternoon this month than with a note that says flexible.",
+   "Have it show you the whole new day before anyone gets a message about it.",
+   "Put the drive in as its own entry, since the school being forty minutes from the airport isn't written down anywhere.",
+   "When the day doesn't fit at all, pick what gets dropped yourself. It's you who'll be explaining it."
+  ]
+ },
+ "next": "How to tell it what can't move",
+ "related": [
+  {
+   "id": "somebody-new-at-nine",
+   "why": "Too much work and one hour: what to hand over"
+  },
+  {
+   "id": "nine-days-in-the-sun",
+   "why": "Booking a trip while you're busy with something else"
+  }
+ ],
+ "sources": [],
+ "checked": "2026-12-30"
+}
