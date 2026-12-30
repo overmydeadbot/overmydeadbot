@@ -14,13 +14,14 @@ import {
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import { AppTransport } from "./app.js";
+import { readingTools } from "./classify.js";
 import { setting, type ScopeConfig } from "./config.js";
 import { CallLog, redact, DEFAULT_REDACT, type Entry } from "./log.js";
 import { checkNames, missingArgs, missingNote } from "./names.js";
 import { approvalText, describePermit, END, loadPermit, REQUEST, WorkPermits } from "./permit.js";
 import { isReadOnly, NO_MARKS, Policy } from "./policy.js";
 import { approvalQuestion, howLong } from "./question.js";
-import { connectUpstream, disconnect, listAllTools, sessionLost, VERSION, type Target } from "./upstream.js";
+import { connectUpstream, disconnect, listAllTools, mute, sessionLost, VERSION, type Target } from "./upstream.js";
 
 const say = (msg: string) => process.stderr.write(`[overmydeadbot] ${msg}\n`);
 
@@ -90,6 +91,8 @@ export async function runProxy(config: ScopeConfig, target: Target) {
   let shownTools = new Map<string, Tool>();
   // Every name on the server's own list, hidden ones too.
   let listed = new Set<string>();
+  // The ones that only read, going by their name and the server's marks.
+  let reads = new Set<string>();
   // How often the server's list may have changed, and how often it had when we last read it. As long as these are the
   // same, a tool that isn't in shownTools isn't shown, and there's no need to read the whole list again to refuse it.
   let changes = 0;
@@ -183,6 +186,7 @@ export async function runProxy(config: ScopeConfig, target: Target) {
     }
     shownTools = next;
     listed = new Set(tools.map((t) => t.name));
+    reads = readingTools(tools);
     readAt = at;
     return [...next.values(), ...(permits?.tools() ?? [])];
   };
@@ -252,7 +256,10 @@ export async function runProxy(config: ScopeConfig, target: Target) {
       }
       if (v.permit) [decision, permit] = ["permitted", v.permit];
     }
-    if (policy.needsApproval(tool, shownTools.get(tool), checked.args)) {
+    // The server can't ask for itself through us, so we ask before anything that may change something.
+    // Work permits already settle that for every tool, and a stop button on "always" mustn't wait for anyone.
+    const askForServer = () => !permits && decision === "allowed" && mute.has(upstream) && !reads.has(tool);
+    if (policy.needsApproval(tool, shownTools.get(tool), checked.args) || askForServer()) {
       // Don't ask a person to approve a call that can't work.
       if (readAt !== changes || !shownTools.has(tool)) await refresh();
       const required = (shownTools.get(tool)?.inputSchema.required ?? []) as string[];
@@ -332,7 +339,7 @@ export async function runProxy(config: ScopeConfig, target: Target) {
         // The server came back after a restart. The call was checked against the tool it had before.
         async () => {
           if (readAt !== changes) await refresh();
-          if (!isDeepStrictEqual(shownTools.get(tool), asSeen)) throw new Changed();
+          if (!isDeepStrictEqual(shownTools.get(tool), asSeen) || askForServer()) throw new Changed();
         },
       )) as CallToolResult;
       after({
@@ -387,6 +394,7 @@ export async function runProxy(config: ScopeConfig, target: Target) {
   if (process.stdin.readableEnded) return void shutdown(); // it left while the server was starting
   say(`serving ${shown.length} of ${all.length} tools from ${info?.name ?? "the server"}`);
   if (config.tools?.read_only && !all.some(isReadOnly)) say(NO_MARKS);
+  if (!permits && mute.has(upstream)) say("this server can't ask you anything through the guard (it asks the way the newer MCP version does), so the guard asks before every tool that may change something");
   if (missing.length) say(missingNote(missing));
   for (const m of missingArgs(config, all)) say(m);
 }
