@@ -45,7 +45,7 @@ jobs:
   agent:
     runs-on: ubuntu-latest
     steps:
-      - uses: overmydeadbot/overmydeadbot@v0.15.3
+      - uses: overmydeadbot/overmydeadbot@v0.15.4
         with:
           agent: demo
 ```
