@@ -14,7 +14,8 @@ Your agent has to ask you before it writes, sends or deletes.
 
 Set it up
   npx overmydeadbot guard                put it in front of the servers in Claude Code, Claude Desktop, Cursor,
-                                         Codex and VS Code
+                                         Codex and VS Code. In Claude Desktop and Cursor only the settings
+                                         are tested so far, not the app
                                          In a terminal it shows what would change and asks you first
   npx overmydeadbot guard --dry-run      show what would change, and change nothing
   npx overmydeadbot guard --yes          don't ask, change the settings

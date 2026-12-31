@@ -90,7 +90,7 @@ On December 22, 2026, on a Mac with Docker 29.0.1, mcp-scope 0.6.0 and docker mc
 
 - Filesystem and memory behind the gateway: 28 tools, 8 of them the gateway's own.
 - Filesystem on its own: a no stopped the write, a yes let it through, and an app that can't ask was refused.
-- `mcp-scope install` on a Cursor settings file written by `docker mcp client connect`.
+- `mcp-scope install` on a Cursor settings file written by `docker mcp client connect`. I haven't opened Cursor or Claude Desktop with it.
 - Grafana: the tool list only, with a fake key. I didn't run its tools.
 
 The guard isn't from Docker or connected to them.

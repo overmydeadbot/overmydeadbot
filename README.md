@@ -77,7 +77,9 @@ Then [put your own agent in it](docs/test.md#in-ci).
 npx overmydeadbot guard
 ```
 
-It goes in front of the MCP servers you already have in Claude Code, Claude Desktop, Cursor, Codex and VS Code. Reading runs as before. Everything else asks you first, and every call goes in a log on your computer.
+It goes in front of the MCP servers you already have. Reading runs as before. Everything else asks you first, and every call goes in a log on your computer.
+
+It was tested by hand in Claude Code, Codex and VS Code. It also sets up Claude Desktop and Cursor, but I only tested their settings files. I haven't opened those two apps with it yet. If you use one of them, [tell me if the question shows](https://github.com/overmydeadbot/overmydeadbot/issues/new?template=feedback.yml).
 
 In a terminal it shows what would change and asks before it touches your settings. `guard --dry-run` only shows. `npx overmydeadbot unguard` puts everything back. If something doesn't work, `npx overmydeadbot doctor` looks at your setup, says what's wrong and changes nothing.
 

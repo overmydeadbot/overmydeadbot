@@ -28,7 +28,7 @@ npx overmydeadbot unguard
 
 Tried it? [Tell me what got in the way](https://github.com/overmydeadbot/overmydeadbot/issues/new?template=feedback.yml). It's two questions.
 
-macOS and Linux only for now. These tests were run while it was called mcp-scope, version 0.10.0 or earlier. Tested on a Mac with Claude Code, VS Code (1.151), Copilot's command line (1.0.129), Codex in the terminal (0.179 alpha) and Codex's extension for VS Code (26.1218). On Linux, tested with Codex in the terminal (0.180). Claude Desktop and Cursor use the same settings format as Claude Code. The ChatGPT app shares Codex's settings file, but I haven't tested it.
+macOS and Linux only for now. These tests were run while it was called mcp-scope, version 0.10.0 or earlier. Tested on a Mac with Claude Code, VS Code (1.151), Copilot's command line (1.0.129), Codex in the terminal (0.179 alpha) and Codex's extension for VS Code (26.1218). On Linux, tested with Codex in the terminal (0.180). Claude Desktop and Cursor use the same settings format as Claude Code. I tested what `guard` writes in their settings files, but I haven't opened either app with it yet. The ChatGPT app shares Codex's settings file, but I haven't tested it.
 
 `guard` won't refuse the read in the demo by itself: it lets reads run and asks about the rest. It goes by the tool's name first and the server's own marks second, so `pay_invoice` and `find_and_click` ask even when the server calls them read-only. A name can still mislead, so read the list it writes. The demo also has [a rule that keeps the agent in one folder](../examples/one-folder.yaml), which you add.
 
@@ -77,7 +77,7 @@ It goes by the server's own marks, so it's only as good as they are. A tool with
 npx overmydeadbot guard
 ```
 
-It finds the MCP servers you already have in Claude Code, Claude Desktop, Cursor, Codex and VS Code, and puts a scope in front of each one:
+It finds the MCP servers you already have in Claude Code, Claude Desktop, Cursor, Codex and VS Code, and puts a scope in front of each one. In Claude Desktop and Cursor only the settings are tested so far, not the app:
 
 - **Reading runs as before.** Tools that clearly only read, like `get_issue` or `list_directory`.
 - **Everything else asks you first.** Writes, deletes, sends, and any tool it can't be sure about.
