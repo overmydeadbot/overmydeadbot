@@ -25,7 +25,7 @@ export function rulesFor(url, file = "overmydeadbot.yaml") {
 }
 export const logOf = (path) => readFileSync(path, "utf8").trim().split("\n").map((l) => JSON.parse(l));
 
-/** `answer` is what the person says to every question, "yes" or "no". Leave it out for an app that can't ask. */
+/** `answer` is what the person says to every question, "yes" or "no", or "close" to shut it. Leave it out for an app that can't ask. */
 export async function connect(command, env = {}, { answer, cwd = tmpdir() } = {}) {
   const [cmd, ...args] = [...box, ...command];
   const client = new Client({ name: "check", version: "1" }, { capabilities: answer ? { elicitation: {} } : {} });
@@ -33,6 +33,7 @@ export async function connect(command, env = {}, { answer, cwd = tmpdir() } = {}
   if (answer)
     client.setRequestHandler(ElicitRequestSchema, ({ params }) => {
       asked.push(params.message);
+      if (answer === "close") return { action: "cancel" };
       const choices = params.requestedSchema?.properties?.answer?.enum ?? [];
       return { action: "accept", content: { answer: answer === "yes" ? choices.at(-1) : choices[0] } };
     });
@@ -47,6 +48,7 @@ export async function connect(command, env = {}, { answer, cwd = tmpdir() } = {}
   return {
     client,
     asked,
+    said: () => stderr.join(""),
     names: async () => (await client.listTools()).tools.map((x) => x.name).sort(),
     call: async (name, args = {}) => {
       try {
