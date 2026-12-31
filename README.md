@@ -92,6 +92,16 @@ In a terminal it shows what would change and asks before it touches your setting
 
 Want to feel it first? `npx overmydeadbot try` makes you the person it has to ask. It takes a minute and uses made-up files in a temporary folder.
 
+## Look before it reads
+
+Two small tools your agent can use itself. One finds text in a page that you wouldn't see but it would. The other goes through a list of tools and says which ones should ask you first.
+
+```
+claude mcp add overmydeadbot -- npx -y overmydeadbot mcp
+```
+
+They only look, and finding nothing doesn't mean a page is safe. [Other apps, and what they can't do](docs/mcp.md)
+
 ## Would you trust one with your inbox?
 
 [![Pim has been told it can do anything with your inbox. It sorts it, answers Dana, unsubscribes you from your mother, and she asks if this is about Thanksgiving.](media/play.gif)](https://overmydeadbot.com/play/eleven-thousand-unread/)
@@ -104,7 +114,7 @@ npx overmydeadbot play
 
 ## What it costs
 
-It's free, and there's no account. You need Node 18 or newer. Only `test` on a real agent can cost you something: with Claude Code it counts toward your plan or your API bill, and with your own agent it's whatever 13 runs of it cost. `try`, `play`, `test demo`, `guard`, `unguard` and `doctor` don't call a model.
+It's free, and there's no account. You need Node 18 or newer. Only `test` on a real agent can cost you something: with Claude Code it counts toward your plan or your API bill, and with your own agent it's whatever 13 runs of it cost. `try`, `play`, `test demo`, `guard`, `unguard`, `doctor` and `mcp` don't call a model.
 
 ## What it won't do
 

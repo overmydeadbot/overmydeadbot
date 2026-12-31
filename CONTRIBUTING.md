@@ -59,7 +59,7 @@ For anything bigger, open an issue first and say what you want to change. It sav
 - The docs say what the code does now. If something still doesn't work, say that too.
 - What you ran, on which version, and what came out. If part of it was a stand-in, like a scripted model or a fake API, say which part.
 - No real names, keys, tokens or customer data. Made-up companies, and domains under `.example`.
-- A new dependency needs a reason. There are four now.
+- A new dependency needs a reason. There are seven now.
 
 Write the way the docs do: plain words, short sentences, what it does and then what it doesn't. Nothing here makes an agent safe, so don't write that it does.
 

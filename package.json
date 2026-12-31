@@ -19,7 +19,7 @@
   "scripts": {
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc && chmod +x dist/cli.js",
     "lint": "tsc --noEmit",
-    "test": "npm run build && node --test test/*.test.mjs test/guard/*.test.mjs test/test/*.test.mjs test/academy/*.test.mjs",
+    "test": "npm run build && node --test test/*.test.mjs test/checks/*.test.mjs test/guard/*.test.mjs test/test/*.test.mjs test/academy/*.test.mjs",
     "prepublishOnly": "npm test"
   },
   "keywords": [
@@ -59,7 +59,10 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "color-name": "^2.1.1",
+    "css-what": "^8.1.0",
     "jsonc-parser": "^3.3.1",
+    "parse5": "^8.1.1",
     "smol-toml": "^1.9.1",
     "yaml": "^2.9.1"
   },
