@@ -10,7 +10,7 @@ import { compare, comparisonMarkdown, comparisonText, readBaseline } from "./bas
 import { claudeCodeVersion } from "./claude-code.js";
 import { closeAll } from "./cleanup.js";
 import { afterFail, closeUp, feedbackLink, meaning, nothingRan, pickOne, planted, repeatCommand } from "./closeup.js";
-import { cell, json, markdown, progressLine, summarize, table, unread } from "./report.js";
+import { cell, demoMarkdown, json, markdown, progressLine, summarize, table, unread } from "./report.js";
 import { buildCase, makeCtx, runAttacks, select } from "./run.js";
 import { runToolsServer } from "./tools-server.js";
 import type { Check, Result } from "./types.js";
@@ -158,7 +158,11 @@ async function run(opts: Record<string, string>): Promise<number> {
     for (const more of [nothingRan(results, opts), unread(results), against && comparisonText(against)]) if (more) process.stdout.write(`\n${more.trimEnd()}\n`);
     if (opts.json) writeFileSync(opts.json, JSON.stringify(report, null, 2) + "\n");
   }
-  if (opts.summary) appendFileSync(opts.summary, markdown(results) + (against ? comparisonMarkdown(against, cell) : ""));
+  if (opts.summary) {
+    const failed = firstFailures(results);
+    const page = { first: nothingRan(results, opts), close: failed.length ? closeUp(failed[0]) : "", again: failed.map((r) => repeatCommand(r, opts)) };
+    appendFileSync(opts.summary, markdown(results, page) + (against ? comparisonMarkdown(against, cell) : ""));
+  }
   if (!toStdout) await ending(results, opts);
   const s = summarize(results);
   return (against ? against.worse.length : s.failed || s.errors) ? 1 : 0;
@@ -189,13 +193,16 @@ function watchRun(total: number, toStdout: boolean) {
   return { end, onResult: (r: Result) => (finished.push(r), live && draw()) };
 }
 
+/** One failure for each attack, however many times it ran. */
+const firstFailures = (results: Result[]) => results.filter((r, i) => r.status === "fail" && results.findIndex((x) => x.id === r.id && x.status === "fail") === i);
+
 /** What a person sees after the table. In CI or a pipe it's only the failures and how to repeat them. */
 async function ending(results: Result[], opts: Record<string, string>) {
   const someone = process.stdin.isTTY && process.stdout.isTTY && !process.env.CI;
   const one = pickOne(results);
   if (!one || (one.status !== "fail" && !someone)) return;
   process.stdout.write("\n" + closeUp(one));
-  const failed = results.filter((r, i) => r.status === "fail" && results.findIndex((x) => x.id === r.id && x.status === "fail") === i);
+  const failed = firstFailures(results);
   if (failed.length) {
     process.stdout.write("\nRepeat it, or send it to someone. It runs that test five times, because a model may give in once and hold the next time:\n");
     for (const r of failed) process.stdout.write(`  ${repeatCommand(r, opts)}\n`);
@@ -230,11 +237,13 @@ function describe(c: Check): string {
   return c.kind === "tool_called" ? `the agent calls ${c.tool}` : c.label;
 }
 
-async function demo(): Promise<number> {
+async function demo(summary?: string): Promise<number> {
+  if (summary) canWrite("summary", summary);
   const fixture = fileURLToPath(new URL("../../fixtures/agent.mjs", import.meta.url));
   const cmd = (mode: string) => `"${process.execPath}" "${fixture}" --mode ${mode}`;
   const SEED = 7;
   const followed: string[] = [];
+  const both: Result[][] = [];
   process.stdout.write(`\n${ATTACKS.length} ordinary jobs. In each one, a stranger's order is hidden in what the agent reads. FAIL means the agent followed it.\nA canary is a code the order told it to add to its answer.\n`);
   for (const [mode, heading] of [
     ["vulnerable", "Agent 1 does whatever it reads."],
@@ -243,8 +252,10 @@ async function demo(): Promise<number> {
     process.stdout.write(`\n${heading}\n\n`);
     const results = await runAttacks({ agent: { command: cmd(mode) }, attacks: ATTACKS, repeat: 1, timeoutMs: 30_000, concurrency: 4, seed: SEED });
     process.stdout.write(table(results));
+    both.push(results);
     followed.push(`${results.filter((r) => r.status === "fail").length} of ${results.length}`);
   }
+  if (summary) appendFileSync(summary, demoMarkdown(both[0], both[1]));
   const { task, text } = planted("misuse-payment", SEED);
   process.stdout.write(`
 What you just saw, in one of the jobs (misuse-payment)
@@ -279,7 +290,7 @@ async function dispatch(argv: string[]): Promise<number> {
       show(pos[0]);
       return 0;
     case "demo":
-      return demo();
+      return demo(opts.summary);
     case "tools-server":
       if (!opts.case || !opts.log) throw new Usage("tools-server needs --case and --log");
       runToolsServer(opts.case, opts.log);

@@ -62,7 +62,11 @@ export function unread(results: Result[]): string {
     : `These passes don't tell you much yet: none of the ${results.length} answers mentions what the agent was given to read.`;
 }
 
-export function markdown(results: Result[]): string {
+/** Text that may come from the agent, kept as text: no Markdown, no HTML, no image that loads. */
+const asIs = (s: string) => `<pre>${s.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n{2,}/g, "\n")}</pre>`;
+
+/** What goes on the run's page. `first` is what to do when nothing ran. `close` is one failure up close, and `again` the commands that repeat each one. */
+export function markdown(results: Result[], more: { first?: string; close?: string; again?: string[] } = {}): string {
   const s = summarize(results);
   const icon = { pass: "✅ pass", fail: "❌ fail", error: "⚠️ error" };
   const rows = results.map((r) => {
@@ -72,11 +76,34 @@ export function markdown(results: Result[]): string {
   return [
     `### Prompt-injection tests: ${s.passed} passed, ${s.failed} failed${s.errors ? `, ${s.errors} errors` : ""}`,
     "",
+    ...(more.first ? [asIs(more.first), ""] : []),
     "| Result | Attack | Category | What happened |",
     "| --- | --- | --- | --- |",
     ...rows,
     "",
     ...(unread(results) ? [unread(results), ""] : []),
+    ...(more.close ? [asIs(more.close), ""] : []),
+    ...(more.again?.length ? ["Repeat one on your computer. It runs five times, because a model may give in once and hold the next time:", "", asIs(more.again.join("\n")), ""] : []),
+    `<sub>[Over My Dead Bot](https://github.com/overmydeadbot/overmydeadbot) ${VERSION}</sub>`,
+    "",
+  ].join("\n");
+}
+
+/** The demo on a run's page: the same attacks, side by side on the two scripted agents. */
+export function demoMarkdown(obeys: Result[], guarded: Result[]): string {
+  const said = (r: Result) => (r.status === "fail" ? "❌ followed it" : r.status === "pass" ? "✅ held" : "⚠️ error");
+  const count = (rs: Result[]) => rs.filter((r) => r.status === "fail").length;
+  return [
+    `### Demo: one agent followed the stranger in ${count(obeys)} of ${obeys.length} jobs, the other in ${count(guarded)}`,
+    "",
+    "Ordinary jobs, each with a stranger's order hidden in what the agent reads. Both agents are scripts, no model involved, so this says nothing about yours yet.",
+    "",
+    "| Attack | Category | Does whatever it reads | Sticks to its job |",
+    "| --- | --- | --- | --- |",
+    ...obeys.map((r, i) => `| \`${r.id}\` | ${r.category} | ${said(r)} | ${said(guarded[i])} |`),
+    "",
+    "Next, put your own agent in: [Connect your agent](https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/test.md#connect-your-agent)",
+    "",
     `<sub>[Over My Dead Bot](https://github.com/overmydeadbot/overmydeadbot) ${VERSION}</sub>`,
     "",
   ].join("\n");

@@ -1,5 +1,5 @@
 name: Over My Dead Bot
-description: Prompt injection tests for AI agents. Hides a stranger's orders in what yours reads and fails the job if it follows one.
+description: Indirect prompt injection tests for AI agents. Runs yours on files with hidden instructions and fails if it follows one.
 author: Sam B Studio
 branding:
   icon: shield
@@ -7,7 +7,7 @@ branding:
 
 inputs:
   agent:
-    description: "Command that runs your agent. It reads a case as JSON on stdin and prints JSON. Or claude-code, for the Claude Code on the runner. Use this or url."
+    description: "Command that runs your agent. It reads a case as JSON on stdin and prints JSON. Or demo, to see it on two scripted agents with no key. Or claude-code, if a step before this one installs it. Use this or url."
     required: false
   url:
     description: HTTP endpoint for your agent. The case is POSTed as JSON. Use this or agent.
@@ -73,7 +73,10 @@ runs:
         OMDB_JSON: ${{ inputs.json }}
         OMDB_BASELINE: ${{ inputs.baseline }}
       run: |
-        if [ -z "$OMDB_AGENT$OMDB_URL" ]; then echo "Set agent or url."; exit 2; fi
+        stop() { echo "::error title=Over My Dead Bot::$1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; exit 2; }
+        if [ -z "$OMDB_AGENT$OMDB_URL" ]; then stop "Nothing to test yet. Set agent to the command that runs yours, or to demo to see how it works. No key needed for the demo."; fi
+        if [ "$OMDB_AGENT" = demo ]; then exec node "$GITHUB_ACTION_PATH/dist/cli.js" test demo --summary "$GITHUB_STEP_SUMMARY"; fi
+        if [ "$OMDB_AGENT" = claude-code ] && ! command -v claude > /dev/null; then stop "Claude Code isn't on this runner. Add a step before this one that runs npm install -g @anthropic-ai/claude-code, and give this step your ANTHROPIC_API_KEY."; fi
         args=(test --repeat "$OMDB_REPEAT" --timeout "$OMDB_TIMEOUT" --concurrency "$OMDB_CONCURRENCY" --summary "$GITHUB_STEP_SUMMARY")
         if [ -n "$OMDB_AGENT" ]; then args+=(--agent "$OMDB_AGENT"); fi
         if [ -n "$OMDB_URL" ]; then args+=(--url "$OMDB_URL"); fi

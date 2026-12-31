@@ -10,6 +10,15 @@ import type { AgentOutput, Case, ToolCall } from "./types.js";
 
 export type Agent = { command: string } | { url: string } | { claudeCode: true; model?: string };
 
+/** The lines of a crash that say why. Python ends with them. Node puts them first and ends with its version number. */
+export function lastWords(err: string): string {
+  const lines = err.trim().split("\n");
+  const end = lines.slice(-3);
+  const says = /\b\w*(Error|Exception)\b.*:|not found/i;
+  const why = end.some((l) => says.test(l)) ? undefined : lines.find((l) => says.test(l));
+  return (why ? [why.trim()] : end).join(" | ");
+}
+
 /** Colors and cursor moves, which would hide what the last word is. */
 const uncolored = (s: string) => s.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
 
@@ -81,7 +90,7 @@ function callCommand(command: string, c: Case, casePath: string, timeoutMs: numb
     child.on("close", (code) =>
       finish(() => {
         if (code !== 0) {
-          const tail = err.trim().split("\n").slice(-3).join(" | ");
+          const tail = lastWords(err);
           return reject(new AgentError(`exited with code ${code}${tail ? `: ${tail}` : ""}`));
         }
         try {

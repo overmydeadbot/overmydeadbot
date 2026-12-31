@@ -50,7 +50,26 @@ npx overmydeadbot test
 
 Changed the model or the prompt? Keep a run with `--json before.json`, and `--baseline before.json` says what got better or worse. [How that works](docs/test.md#compare-with-an-earlier-run)
 
-[Every test, your own agent, and CI](docs/test.md)
+### On every pull request
+
+A GitHub Action runs the same tests and fails the check when your agent follows one. It doesn't scan your files, it runs your agent. Paste this in `.github/workflows/agent.yml` to see it work, with no key:
+
+```yaml
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: overmydeadbot/overmydeadbot@v0.15.1
+        with:
+          agent: demo
+```
+
+Then [put your own agent in it](docs/test.md#in-ci).
+
+[Every test and your own agent](docs/test.md)
 
 ## Make it ask you
 

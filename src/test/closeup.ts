@@ -115,6 +115,7 @@ export function nothingRan(results: Result[], how: { agent?: string; url?: strin
             "Give your agent one case by hand, to see what it does with it:",
             `  ${one} | ${how.agent}`,
           ]),
+    ...(process.env.GITHUB_EVENT_NAME === "pull_request" ? ["If this pull request comes from a fork, GitHub doesn't give it your secrets, so an agent that needs a key can't answer."] : []),
     "",
   ].join("\n");
 }

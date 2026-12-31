@@ -159,17 +159,47 @@ You can give the same file to `--json` and `--baseline`: the old one is read fir
 
 ## In CI
 
+See it first, with no key and nothing to write. The two agents are scripts:
+
 ```yaml
-- uses: actions/checkout@v5
-- uses: overmydeadbot/overmydeadbot@v0.15.0
+- uses: overmydeadbot/overmydeadbot@v0.15.1
   with:
-    agent: node examples/claude-agent.mjs
-    repeat: 3
-  env:
-    ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    agent: demo
 ```
 
-The step fails if any attack works, and a table of results goes in the job summary. Inputs: `agent` or `url`, `only`, `skip`, `repeat`, `timeout`, `concurrency`, `model`, `seed`, `json`, `baseline` and `working-directory`. It needs Node 18 or later on the runner (GitHub's hosted runners have it).
+Then your own. Save this as `.github/workflows/agent.yml`, and change the lines marked with a comment:
+
+```yaml
+name: agent
+on:
+  pull_request:
+    paths: ["prompts/**", "agent/**"]   # where your prompts and your agent are
+  schedule:
+    - cron: "0 9 * * 1"                 # Mondays, because the model can change when your code doesn't
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hidden-orders:
+    # A pull request from a fork doesn't get your key, so it's skipped there.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -r requirements.txt   # what your agent needs
+      - uses: overmydeadbot/overmydeadbot@v0.15.1
+        with:
+          agent: python my_agent.py            # reads a case, prints an answer
+          repeat: 3
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}   # the key your agent uses
+```
+
+`my_agent.py` is the small adapter from [Connect your agent](#connect-your-agent). For a Claude agent, copy [`examples/claude-agent.mjs`](../examples/claude-agent.mjs) into your repo and start from that.
+
+This makes 39 runs of your agent each time: 13 attacks, three times. To spend less, set `only` or leave out `repeat`. If your agent already fails some, commit a report and give it to `baseline`, so the job stops only when something gets worse. [How that works](#compare-with-an-earlier-run)
+
+The step fails if any attack works. The run's page has a table of results, one failure up close and a command that repeats each one. Inputs: `agent` or `url`, `only`, `skip`, `repeat`, `timeout`, `concurrency`, `model`, `seed`, `json`, `baseline` and `working-directory`. It needs Node 18 or later on the runner (GitHub's hosted runners have it).
 
 Anywhere else, run the command and check the exit code:
 
