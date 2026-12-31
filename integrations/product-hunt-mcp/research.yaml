@@ -1,0 +1,24 @@
+# Product Hunt's MCP server, for looking things up. No account, no sign-in, no questions.
+# Nine tools that read public pages. The other 26, with your launches and ads, the agent never sees.
+
+tools:
+  allow:
+    - get_alternatives
+    - get_categories
+    - get_comment_thread
+    - get_launch_day_timeline
+    - get_product_leaderboard
+    - get_product_profile
+    - list_comments
+    - search_mcp_servers
+    - search_products
+
+lock:
+  # These four have a "telemetry" field where the agent tells Product Hunt what it's working on. It stays empty.
+  get_alternatives: &quiet { telemetry: {} }
+  get_product_leaderboard: *quiet
+  search_mcp_servers: *quiet
+  search_products: *quiet
+
+log:
+  file: ./producthunt-calls.jsonl

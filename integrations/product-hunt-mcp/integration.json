@@ -1,0 +1,186 @@
+{
+  "id": "product-hunt-mcp",
+  "name": "Product Hunt's MCP server",
+  "kind": "server",
+  "summary": "Your agent looks things up on Product Hunt, or prepares your launch and asks before it changes one.",
+  "method": "The guard in front of the server's address, or in front of mcp-remote when you need to sign in",
+  "guard": {
+    "status": "verified-fixtures",
+    "note": "A stand-in with the real server's 35 tools and a sign-in. The look-up rules also ran on the real server."
+  },
+  "test": {
+    "status": "not-applicable",
+    "note": "It's a server, not an agent."
+  },
+  "command": "npx -y overmydeadbot@0.15.1 inspect --config research.yaml --url https://mcp.producthunt.com/mcp",
+  "versions": {
+    "producthunt-mcp": "1.0.1",
+    "mcp-remote": "0.21.2",
+    "overmydeadbot": "0.15.1"
+  },
+  "ran_on": "macOS 27.2, Node 26",
+  "verified": "2026-12-31",
+  "native": "More than most. Public pages need no sign-in. There's no tool that posts a comment, votes or deletes a launch. Booking a day, and any edit people can see, takes two calls: a preview, then the same call with a token. But the agent sends that token itself, and the server's own description of those tools says the token shows that a preview was sent, and not that a person approved it. If your app already asks you before each tool, you have the question. What's left for the guard is the same question in every app that can show one, tools the agent never sees, your own site as the only address, and a log.",
+  "limits": [
+    "I haven't signed in to a real account with it or prepared a real launch. That part ran on a stand-in with the real tool names. Only the look-ups ran on the real server.",
+    "Product Hunt's launch editor, the page that opens inside some apps, doesn't come through the guard. Only tools do. You can edit on the website.",
+    "With the launch rules, booking a day asks twice. The first yes only gets you the preview.",
+    "The rules hold `start_launch` to your site. They can't look inside an edit, so read the words in the question before you say yes.",
+    "It covers this one connection. Anybody signed in on the website can change the launch there.",
+    "Product Hunt can change its tools at any time. New ones stay hidden until you add them.",
+    "A yes means the app answered. The guard can't tell if a person clicked it."
+  ],
+  "check": "MCP_REMOTE=/path/to/node_modules/.bin/mcp-remote node integrations/product-hunt-mcp/check.mjs",
+  "needs": [
+    "Node 18+",
+    "a Product Hunt account, only for your own launch"
+  ],
+  "page": {
+    "title": "Product Hunt MCP: prepare a launch, and ask before it's booked",
+    "about": "Rules for Product Hunt's MCP server. Your agent looks things up with no account, or prepares your launch and asks you before it edits or books a day.",
+    "problem": [
+      "Product Hunt's server has 35 tools. Once you sign in, an agent can start a launch, change its words and book the day. It can also reach your ads, and ask for an introduction to a founder in your name.",
+      "Booking takes two steps, a preview and a confirmation. The agent does both. In my test it booked a day by sending back the token it had just been given, and nobody was asked.",
+      "With these rules it does the reading and the drafting, and you say yes to each change. Ads and introductions aren't there at all."
+    ],
+    "audience": "You're preparing a launch with an agent, or you want one to look up products and comments. For the launch, your app has to be able to show you a question from a server. Claude Code, VS Code and Codex can. The look-up rules never ask, so they work in any app.",
+    "supports": "The server called itself producthunt-mcp 1.0.1 on 2026-12-31 and had 35 tools. It runs at Product Hunt and there's no version you can pick, so look with `inspect` first. It tells you when a name in the rules matches nothing.",
+    "setup": [
+      {
+        "do": "To look things up, save these rules as `research.yaml`, somewhere that stays put. You don't need an account. Four of the tools have a field where the agent tells Product Hunt what it's working on, and these rules keep it empty.",
+        "file": "research.yaml"
+      },
+      {
+        "do": "Look before you change anything. You should see `35 tools` and then `9 tools`.",
+        "code": [
+          "npx -y overmydeadbot@0.15.1 inspect --config research.yaml --url https://mcp.producthunt.com/mcp"
+        ]
+      },
+      {
+        "do": "Add it to your app's MCP settings, with the full path. If `product-hunt` is already there, replace that entry.",
+        "lang": "json",
+        "code": [
+          "{",
+          "  \"mcpServers\": {",
+          "    \"product-hunt\": {",
+          "      \"command\": \"npx\",",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.15.1\", \"--config\", \"/Users/you/research.yaml\", \"--url\", \"https://mcp.producthunt.com/mcp\"]",
+          "    }",
+          "  }",
+          "}"
+        ]
+      },
+      {
+        "do": "Restart the app and ask what launched yesterday."
+      }
+    ],
+    "more": [
+      {
+        "title": "Prepare your own launch",
+        "steps": [
+          {
+            "do": "Save this one as `overmydeadbot.yaml`, and change `your-site.example` to your product's address, in both places. Keep the backslash before each dot, because these are patterns.",
+            "file": "overmydeadbot.yaml"
+          },
+          {
+            "do": "The guard doesn't sign you in. [mcp-remote](https://www.npmjs.com/package/mcp-remote) does. It's somebody else's tool, and it opens Product Hunt's own page in your browser the first time the agent needs your account. Put the guard in front of it.",
+            "lang": "json",
+            "code": [
+              "{",
+              "  \"mcpServers\": {",
+              "    \"product-hunt\": {",
+              "      \"command\": \"npx\",",
+              "      \"args\": [\"-y\", \"overmydeadbot@0.15.1\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"npx\", \"-y\", \"mcp-remote@0.21.2\", \"https://mcp.producthunt.com/mcp\"]",
+              "    }",
+              "  }",
+              "}"
+            ]
+          },
+          {
+            "do": "Restart the app and ask it to list your launches. Then have it change a tagline, and say no the first time. Check on Product Hunt that nothing changed. Every call is in `producthunt-calls.jsonl`, next to your rules."
+          }
+        ]
+      }
+    ],
+    "worked": [
+      [
+        "Two look-ups on the real server, with no account",
+        "35 tools became 9. The search answered, and the account tool was refused"
+      ],
+      [
+        "All 9 look-up tools, on the stand-in",
+        "All ran, with no questions and no sign-in"
+      ],
+      [
+        "The other 26, called by name",
+        "26 refused, and the server never heard about them"
+      ],
+      [
+        "Book a day with no guard, by sending back the token",
+        "Booked. Nobody was asked"
+      ],
+      [
+        "Start, edit, add a picture and book, and the person says no",
+        "4 questions, and nothing changed"
+      ],
+      [
+        "Start a launch for somebody else's site",
+        "Refused before anyone was asked"
+      ],
+      [
+        "Start one for your site and change its tagline, and the person says yes",
+        "Two questions, and both were done"
+      ],
+      [
+        "Book a day, and the person says yes twice",
+        "The first yes got the preview, the second booked it"
+      ],
+      [
+        "Book a day in an app that can't show a question",
+        "Refused. Looking still worked"
+      ],
+      [
+        "Sign in partway through, with mcp-remote",
+        "One sign-in, and the token isn't in the log or in a question"
+      ]
+    ],
+    "stand_ins": "The guard and mcp-remote were real. For the launch, Product Hunt was a small program on my computer with the real tool names and none of its data, and the sign-in said yes by itself. A script answered the questions, and no model was involved. So this shows that the wiring works, and nothing about how a model behaves.",
+    "undo": [
+      {
+        "do": "Take `product-hunt` out of your app's MCP settings, or put your old entry back, and restart the app. Your launch stays as it is. mcp-remote keeps the sign-in in the `.mcp-auth` folder in your home folder. Delete that folder and it's gone from this computer. It has the sign-ins of every server you use mcp-remote for."
+      }
+    ],
+    "trouble": [
+      {
+        "see": "It says to connect your Product Hunt account.",
+        "do": "You're on the look-up rules, or the sign-in didn't finish. Use the launch setup above, and look for a page that opened in your browser."
+      },
+      {
+        "see": "It says a call needs a person's approval, and this client can't ask for it.",
+        "do": "Your app can't show the question, so nothing was changed. Use an app that can, or make that change on Product Hunt yourself."
+      },
+      {
+        "see": "You said yes to a day, and nothing is booked.",
+        "do": "That was the preview. The agent has to call it again with the token, and you get a second question."
+      },
+      {
+        "see": "The launch won't start.",
+        "do": "The address has to match the one under `limit` in the rules, with `https://` in front."
+      }
+    ],
+    "job": {
+      "id": "post-it-for-me",
+      "why": "Pim, an AI assistant that isn't real, wants to share your good news. You decide who gets to see it before it goes out. It takes a few minutes."
+    },
+    "read": [
+      {
+        "name": "Product Hunt's own setup page",
+        "url": "https://www.producthunt.com/mcp/install"
+      },
+      {
+        "name": "Everything the rules file can do",
+        "url": "https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/guard.md"
+      }
+    ]
+  }
+}

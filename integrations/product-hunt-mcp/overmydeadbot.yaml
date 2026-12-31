@@ -1,0 +1,51 @@
+# Product Hunt's MCP server, for preparing a launch with an agent.
+# Looking runs without a question. Starting, editing and booking a launch each wait for a person.
+# Ads, intros and feedback to Product Hunt are left out, so the agent never sees them.
+#
+# Change your-site\.example under limit to your product's address, in both places. Keep the backslash.
+
+tools:
+  allow:
+    # Public pages
+    - get_alternatives
+    - get_categories
+    - get_comment_thread
+    - get_launch_day_timeline
+    - get_product_leaderboard
+    - get_product_profile
+    - list_comments
+    - search_mcp_servers
+    - search_products
+    # Your own launches
+    - get_launch
+    - get_launch_context
+    - list_my_launches
+    - suggest_launch_days
+    # Changes. Each one asks, below.
+    - prepare_launch_asset
+    - schedule_launch
+    - start_launch
+    - update_launch
+
+# schedule_launch asks twice: once for the preview, and once with the token that books the day.
+approve:
+  - prepare_launch_asset
+  - schedule_launch
+  - start_launch
+  - update_launch
+
+lock:
+  # These four have a "telemetry" field where the agent tells Product Hunt what it's working on. It stays empty.
+  get_alternatives: &quiet { telemetry: {} }
+  get_product_leaderboard: *quiet
+  search_mcp_servers: *quiet
+  search_products: *quiet
+
+limit:
+  start_launch:
+    url: { required: true, pattern: "^https://your-site\\.example(/[^\\s]*)?$" }
+  prepare_launch_asset:
+    source_url: { pattern: "^https://your-site\\.example/[^\\s]*$" }
+
+log:
+  file: ./producthunt-calls.jsonl
