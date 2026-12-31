@@ -1,0 +1,12 @@
+# OpenCode asks you before a tool. These rules decide what the call may have in it, whoever says yes.
+# The names are from the small file server I tested with. `npx -y overmydeadbot@0.15.0 inspect -- <your server>` shows yours.
+
+tools:
+  allow: [read_file, write_file]   # the server also has delete_file. It isn't here, so the agent never sees it
+
+limit:
+  write_file:
+    path: { pattern: '^drafts/[A-Za-z0-9_-]+\.txt$', required: true }   # only text files in drafts
+
+log:
+  file: ./calls.jsonl   # next to this file

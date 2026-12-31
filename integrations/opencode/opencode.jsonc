@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "files": {
+        "type": "local",
+        // The guard, your rules, then the command that starts your server.
+        "command": ["npx", "-y", "--prefer-offline", "overmydeadbot@0.15.0", "--config", "/full/path/to/overmydeadbot.yaml", "--", "your-server", "its-arguments"],
+      },
+    },
+  },
+  "permissions": [
+    // OpenCode asks before this tool. The name is the server, then the tool.
+    { "action": "files_write_file", "resource": "*", "effect": "ask" },
+    // Without these its agent can say yes for you, or take the guard out of this file.
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "*opencode*", "effect": "ask" },
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "opencode_api", "resource": "*", "effect": "deny" },
+  ],
+}
