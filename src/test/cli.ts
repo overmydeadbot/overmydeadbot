@@ -279,6 +279,8 @@ async function dispatch(argv: string[]): Promise<number> {
   switch (cmd) {
     case "run":
       if (pos.length) throw new Usage(`unexpected "${pos[0]}". Quote the agent command: --agent "node agent.js"`);
+      // The GitHub Action takes "demo" as an agent, so people type it here too.
+      if (opts.agent === "demo") return demo(opts.summary);
       return run(opts);
     case "list": {
       const w = Math.max(...ATTACKS.map((a) => a.id.length));

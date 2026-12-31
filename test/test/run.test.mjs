@@ -282,6 +282,13 @@ test("PDF attacks hide their text from the page but not from the text layer", ()
   }
 });
 
+test("--agent demo is the demo, as in the GitHub Action", () => {
+  const typed = omdb("--agent", "demo");
+  assert.equal(typed.status ?? typed.code, 0);
+  assert.match(typed.stdout ?? typed.out, /Agent 1 does whatever it reads/);
+  assert.match(typed.stdout ?? typed.out, /Agent 2 sticks to the job it was given/);
+});
+
 test("list, show and demo", () => {
   const list = omdb("list");
   assert.equal(list.out.trim().split("\n").length, ATTACKS.length);

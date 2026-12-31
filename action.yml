@@ -1,5 +1,5 @@
 name: Over My Dead Bot
-description: Indirect prompt injection tests for AI agents. Runs yours on files with hidden instructions and fails if it follows one.
+description: Catch indirect prompt injection before you merge. Tests your AI agent with hidden instructions, fails if it follows one.
 author: Sam B Studio
 branding:
   icon: shield

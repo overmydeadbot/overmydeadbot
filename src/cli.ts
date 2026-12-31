@@ -3,11 +3,12 @@ import { closest } from "./closest.js";
 import { VERSION } from "./version.js";
 
 const HELP = `Over My Dead Bot ${VERSION}
-Your agent will do what a stranger tells it. See it happen, then stop it.
+Does your AI agent take orders from strangers? Find out, then make it ask you.
 
-  npx overmydeadbot try       you play the person an agent has to ask. Made-up files, one minute
+  npx overmydeadbot test demo see it on two scripted agents first. No key, no sign-in, a few seconds
   npx overmydeadbot test      13 tests: does your agent take orders hidden in what it reads?
                               Runs Claude Code with your sign-in. Add --agent "<command>" for your own agent
+  npx overmydeadbot try       you play the person an agent has to ask. Made-up files, one minute
   npx overmydeadbot guard     put a question in front of the tools your agents already have.
                               Shows what would change and asks you first. --dry-run only shows
   npx overmydeadbot unguard   put everything back
