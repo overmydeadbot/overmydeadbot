@@ -41,7 +41,9 @@ else { appendFileSync(${JSON.stringify(join(home, "pids"))}, process.pid + "\\n"
     assert.match(err, /stopped with 1 of 5 done/);
     assert.match(out, /PASS +md-comment/);
     assert.deepEqual(readdirSync(tmp), []);
-    await new Promise((ok) => setTimeout(ok, 100));
+    // They're killed at once, but a busy computer takes a moment to clear them away
+    const alive = (pid) => { try { return process.kill(pid, 0); } catch { return false; } };
+    for (let i = 0; i < 60 && (await pids()).some(alive); i++) await new Promise((ok) => setTimeout(ok, 50));
     for (const pid of await pids()) assert.throws(() => process.kill(pid, 0), { code: "ESRCH" });
     rmSync(home, { recursive: true, force: true });
   });
