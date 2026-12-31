@@ -1,6 +1,6 @@
 {
   "name": "overmydeadbot",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "mcpName": "io.github.overmydeadbot/overmydeadbot",
   "description": "Does your AI agent take orders from strangers? Test it for prompt injection, and make it ask you before it acts. Claude Code, MCP and your own agent.",
   "type": "module",
@@ -42,6 +42,8 @@
     "red-team",
     "regression-testing",
     "testing",
+    "github-action",
+    "badge",
     "security"
   ],
   "author": "Sam B Studio (https://sambstudio.com)",

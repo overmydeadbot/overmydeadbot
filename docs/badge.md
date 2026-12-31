@@ -84,6 +84,8 @@ Your agent spends the test job reading orders from strangers. So it shouldn't be
 
 What isn't sent: which test failed, your agent's answers, your prompt, your command and your keys. A short hash of the command is sent, so the report can say that the setup changed. It isn't shown.
 
+[What we keep, and for how long](privacy.md#what-a-public-test-report-keeps)
+
 Your run on GitHub is public if your repo is. The table there does say which test failed.
 
 ## What each badge means

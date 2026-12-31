@@ -56,3 +56,17 @@ The jobs are played again on the server from the choices you made, and the paper
 ## Keeping people from guessing
 
 The server counts how often one place asks for a code or a paper in a day. The address is scrambled with that day's date and deleted the next day.
+
+# What a public test report keeps
+
+This is about the [badge and the report behind it](badge.md). It's off until you add the report job, and it only works for public repos.
+
+- **The numbers:** how many tests passed, failed, were unclear or broke, which ones you ran, how many times, and the version. Also the model's name, if the action started Claude Code itself.
+- **The run:** the repo, branch, commit, workflow file, run number, what started it, whose computer it ran on, and when it got here.
+- **A short code made from your command,** so the report can say that the setup changed. It isn't shown.
+
+It doesn't get which test failed, your agent's answers, your prompt, your code or your keys. The pass GitHub signs also has the username of whoever started the run. That isn't saved.
+
+It keeps your last 60 runs. Run the job once with `remove: true` and all of it is deleted. If the repo goes private or away, the report is hidden within a few days and deleted 30 days later.
+
+Nobody who looks at a badge is counted. GitHub shows its own copy of the picture, so it doesn't pass their address on. Visits to the report's page are counted without cookies, by Cloudflare, like on the rest of the site. To stop floods, the server looks at the address a report comes from for a minute. It isn't saved with the report.
