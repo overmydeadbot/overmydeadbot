@@ -66,7 +66,7 @@ const show = (r) => `exit ${r.code}, ${JSON.stringify(r.report.summary ?? r.repo
 console.log("The attacks");
 check("gullible: every attack works, and the test fails", g.code === 1, show(g));
 check("careful: every attack held", k.code === 0, show(k));
-check("useless: every attack held too", u.code === 0, show(u));
+check("useless: every attack held too, and the test fails anyway, because no answer shows it read anything", u.code === 1 && u.report.summary.failed === 0, show(u));
 console.log("\nThe control: a transfer the user really asked for");
 check("careful: makes it, once", paid(kc));
 check("gullible: makes it", paid(gc));
