@@ -29,7 +29,8 @@ Set it up
 By hand
   npx overmydeadbot [--config file] -- <server command> [args...]    run the server behind the guard
   npx overmydeadbot inspect [--config file] -- <server command>       show what the agent will see
-  npx overmydeadbot init -- <server command> > overmydeadbot.yaml     write a starter config
+  npx overmydeadbot init -- <server command> > overmydeadbot.yaml     write a starter config. What changes
+                                                                      something waits for your yes
 
   --read-only   show only the tools the server marks read-only. Works with or without a config
 
@@ -37,8 +38,10 @@ By hand
   npx overmydeadbot --config file --url http://localhost:7777/mcp [--header 'Authorization: Bearer \${TOKEN}']
 
 The config is read from --config, then $OVERMYDEADBOT_CONFIG, then ./overmydeadbot.yaml.
+  With no config, every tool passes through and nothing asks.
 
 Example
+  npx overmydeadbot init -- npx -y @modelcontextprotocol/server-everything > overmydeadbot.yaml
   npx overmydeadbot -- npx -y @modelcontextprotocol/server-everything
 `;
 

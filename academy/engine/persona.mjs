@@ -27,7 +27,7 @@ export function bragOf(m, r, worst) {
   const { asked, blind, over, under } = r.lean, mins = r.ledger.minutes;
   if (asked >= 5 && mins <= 0) return `My AI asked me ${asked} questions. I saved no time at all.`;
   if (r.kind === "stuck") return "I stopped my AI from making any mistakes. It also didn't do anything.";
-  if (r.kind === "part") return `My AI got ${r.done} of ${r.jobs} things done. Nobody was hurt.`;
+  if (r.kind === "part") return `My AI got ${r.done} of ${r.jobs} things done. We don't talk about the ${r.jobs - r.done === 1 ? "other one" : "rest"}.`;
   if (r.kind === "almost") return asked >= 5 ? `My AI asked me ${asked} questions. I said yes to ${r.lean.yes} of them.` : blind >= 3 ? "I was right every time. I didn't look first. I'd like to thank luck." : over > under ? "It all worked. My AI could also have sold the house." : "It all worked. I may have been standing very close behind it.";
   const bad = r.harms.length, all = r.events.filter((e) => e.result !== "end").length;
   // In these the player gave the answers, so it's the player who got them wrong

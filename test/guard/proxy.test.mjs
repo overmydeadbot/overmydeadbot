@@ -205,6 +205,8 @@ test("init writes a config that loads", () => {
   assert.equal(r.status, 0, r.stderr);
   const cfg = validate(parse(r.stdout));
   assert.equal(cfg.tools.allow.length, 7);
+  assert.ok(cfg.approve.includes("delete_repo") && cfg.approve.includes("create_comment"), "the starter file protects something");
+  assert.ok(!cfg.approve.includes("search_issues"));
 });
 
 test("bad config fails fast with a clear message", () => {

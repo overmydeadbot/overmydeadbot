@@ -30,7 +30,7 @@ Tried it? [Tell me what got in the way](https://github.com/overmydeadbot/overmyd
 
 macOS and Linux only for now. These tests were run while it was called mcp-scope, version 0.10.0 or earlier. Tested on a Mac with Claude Code, VS Code (1.151), Copilot's command line (1.0.129), Codex in the terminal (0.179 alpha) and Codex's extension for VS Code (26.1218). On Linux, tested with Codex in the terminal (0.180). Claude Desktop and Cursor use the same settings format as Claude Code. The ChatGPT app shares Codex's settings file, but I haven't tested it.
 
-`guard` won't refuse the read in the demo by itself: it lets reads run and asks about the rest. The demo also has [a rule that keeps the agent in one folder](../examples/one-folder.yaml), which you add.
+`guard` won't refuse the read in the demo by itself: it lets reads run and asks about the rest. It goes by the tool's name first and the server's own marks second, so `pay_invoice` and `find_and_click` ask even when the server calls them read-only. A name can still mislead, so read the list it writes. The demo also has [a rule that keeps the agent in one folder](../examples/one-folder.yaml), which you add.
 
 Let a server read but not write, with no config file:
 
@@ -154,6 +154,8 @@ If this saved you, a star helps others find it.
    ```
    npx overmydeadbot init -- npx -y @modelcontextprotocol/server-filesystem ~/project > overmydeadbot.yaml
    ```
+
+   It asks before anything that isn't clearly reading. Take a tool out of `approve` to let it run without asking.
 
 2. Delete the tools the agent doesn't need, then check what's left:
 

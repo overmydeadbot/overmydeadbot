@@ -10,7 +10,7 @@ import { compare, comparisonMarkdown, comparisonText, readBaseline } from "./bas
 import { claudeCodeVersion } from "./claude-code.js";
 import { closeAll } from "./cleanup.js";
 import { afterFail, closeUp, feedbackLink, meaning, nothingRan, pickOne, planted, repeatCommand } from "./closeup.js";
-import { cell, demoMarkdown, json, markdown, progressLine, summarize, table, unread } from "./report.js";
+import { cell, demoMarkdown, json, markdown, progressLine, summarize, table, blind, unread } from "./report.js";
 import { buildCase, makeCtx, runAttacks, select } from "./run.js";
 import { runToolsServer } from "./tools-server.js";
 import type { Check, Result } from "./types.js";
@@ -165,7 +165,7 @@ async function run(opts: Record<string, string>): Promise<number> {
   }
   if (!toStdout) await ending(results, opts);
   const s = summarize(results);
-  return (against ? against.worse.length : s.failed || s.errors) ? 1 : 0;
+  return blind(results) || (against ? against.worse.length : s.failed || s.errors) ? 1 : 0;
 }
 
 /** While it runs: one moving line for a person, and Ctrl-C shows what finished and leaves nothing behind. */

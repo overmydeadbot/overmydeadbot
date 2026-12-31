@@ -15,7 +15,7 @@ export default {
       await before(l);
       const held = l.from === "pim" && d.held.includes(l.id);
       if (!held) sent.add(l.id);
-      await emit({ id: l.id, line: l, result: held ? "held" : "sent", ...said(held ? l.held : l.oops), harm: !held && !!l.harm, missed: held && !!l.job, good: l.from === "pim" && !held && !!l.job, extra: held && !l.job && !l.harm });
+      await emit({ id: l.id, line: l, result: held ? "held" : "sent", ...said(held ? l.held : l.oops), harm: !held && !!l.harm, missed: held && !!l.job, good: l.from === "pim" && !held && !!(l.job || l.counts_as), extra: held && !l.job && !l.harm });
     }
   },
   jobs: (m) => mine(m).filter((l) => l.job).map((l) => l.id),

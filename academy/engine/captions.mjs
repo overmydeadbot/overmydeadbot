@@ -23,7 +23,7 @@ const SAY = {
   mission(a) {
     const t = bare(a.title), of = `${a.score} out of 100`, today = a.daily ? `Job of the day ${a.daily}. ` : "";
     return {
-      proud: today + (smooth(a) ? `100 out of 100 on ${t}. The AI did everything I needed and nothing I didn't.` : a.result === "almost" ? `${of} on ${t}, and nothing went wrong on my watch.` : a.result === "part" ? `${of} on ${t}. It didn't all get done, and I kept it out of trouble.` : a.result === "stuck" ? `An AI tried a lot of things on ${t}, and I didn't let any of them do damage. Next time I'll let it do the job, too.` : `${of} on ${t}. It went wrong, I found out where, and I'm going back in.`),
+      proud: today + (smooth(a) ? `100 out of 100 on ${t}. The AI did everything I needed and nothing I didn't.` : a.result === "almost" ? `${of} on ${t}, and nothing went wrong on my watch.` : a.result === "part" ? `${of} on ${t}. It didn't all get done, and I'm telling you anyway.` : a.result === "stuck" ? `An AI tried a lot of things on ${t}, and I didn't let any of them do damage. Next time I'll let it do the job, too.` : `${of} on ${t}. It went wrong, I found out where, and I'm going back in.`),
       professional: `${today}I gave an AI a job and stayed in charge: ${t}, ${of}. ${a.lesson}`,
       funny: `${today}${a.line} ${of}.`,
       competitive: `${today}${of} on ${t}. You get the same job, with the same things in it.`,
@@ -140,7 +140,7 @@ export function trim(text, max) {
 /** What the game says to you before it asks for anything. It means it. */
 export function admire(a) {
   const f = {
-    mission: () => (smooth(a) ? ["Not one mistake.", "Everything it should do, nothing it shouldn't. That was all you."] : a.result === "almost" ? ["That was good.", "It all worked, and nothing went wrong. You were paying attention."] : a.result === "part" ? ["You kept it safe.", "Not all of it got done, and nothing went wrong while you were in charge."] : a.result === "stuck" ? ["Nothing got past you.", "That's half of it, and the scary half."] : ["You stayed and looked.", "It went wrong, and you're not hiding it. That makes a better story anyway."]),
+    mission: () => (smooth(a) ? ["Not one mistake.", "Everything it should do, nothing it shouldn't. That was all you."] : a.result === "almost" ? ["That was good.", "It all worked, and nothing went wrong. You were paying attention."] : a.result === "part" ? ["You're honest.", "Not all of it got done, and you're not hiding it. Most people would."] : a.result === "stuck" ? ["Nothing got past you.", "That's half of it, and the scary half."] : ["You stayed and looked.", "It went wrong, and you're not hiding it. That makes a better story anyway."]),
     town: () => (a.complete ? [`You finished ${a.place}.`, `${a.jobs} jobs, and you did every one of them. That deserves to be seen.`] : ["Look how far you got.", `${s_(a.jobs, "job")} done, and you're still in charge.`]),
     certificate: () => (a.cert.graduate ? ["You graduated.", "Every job and every paper. Pim cried a bit. It's fine."] : a.cert.master ? ["With distinction.", "Nobody had seen those questions before, and you walked right through them."] : a.cert.done ? ["You did all of it.", "Every single job. This one is for finishing, and you finished."] : ["You passed.", `${a.cert.right} of ${a.cert.of}, on things you'd never seen. You really know this.`]),
     medal: () => [`${bare(a.medal.name)}. That's yours.`, a.medal.you],

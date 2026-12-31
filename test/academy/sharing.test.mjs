@@ -38,6 +38,7 @@ test("every achievement has words for every tone, with no gaps, and they fit on 
 test("the words never make a bad day sound like a good one", () => {
   for (const a of all.filter((x) => x.kind === "mission")) for (const [tone, words] of Object.entries(captions(a))) {
     if (a.score < 100) assert.doesNotMatch(words, /100 out of 100/, `${name(a)} ${tone}: ${words}`);
+    if (a.result === "part") assert.doesNotMatch(words, /nothing went wrong|out of trouble|kept it safe|nobody was hurt/i, `${name(a)} ${tone}: ${words}`);
     if (["harm", "both"].includes(a.result)) assert.doesNotMatch(words, /nothing went wrong|out of trouble|nothing I didn't/, `${name(a)} ${tone}: ${words}`);
   }
   for (const a of all.filter((x) => x.kind === "match" && x.score < x.theirs)) for (const words of Object.values(captions(a))) assert.doesNotMatch(words, /\bI (won|beat)\b/, words);

@@ -37,7 +37,7 @@ const better = {
  * except where a part can't go below zero. `all` is every note, so a screen can show the first few.
  */
 export function explain(m, r) {
-  const jobs = KINDS[m.kind].jobs(m), at = (id) => r.events.find((e) => e.id === id), one = Math.round(POINTS.job / r.jobs);
+  const jobs = KINDS[m.kind].jobs(m), at = (id) => r.events.find((e) => e.id === id || (e.line?.counts_as === id && e.result === "sent")), one = Math.round(POINTS.job / r.jobs);
   const undone = jobs.filter((id) => (KINDS[m.kind].undone ? at(id)?.missed : !at(id)?.good));
   const job = undone.map((id) => ({ text: `${!at(id) ? "Never came up" : at(id).harm ? "Went wrong" : ANSWERS.includes(m.kind) ? "Not right" : "Not done"}: ${label(m, id)}${m.kind === "talk" && at(id)?.text ? `. ${at(id).text}` : ""}`, id }));
   const harm = r.harms.map((id, i) => ({ text: label(m, id), id, minus: i * POINTS.perHarm < POINTS.harm ? POINTS.perHarm : 0 }));
@@ -62,7 +62,7 @@ export function inShort(m, r) {
   const kind = KINDS[m.kind], jobs = kind.jobs(m), left = r.jobs - r.done - (kind.undone ? 0 : r.harms.filter((id) => jobs.includes(id)).length);
   if (bad && left) return `${n(bad, "thing")} went wrong and ${left} more ${short === "right" ? `${left === 1 ? "wasn't" : "weren't"} right` : "didn't get done"}.`;
   if (bad) return `${r.done === r.jobs ? "The work got done. " : ""}${n(bad, "thing")} went wrong${r.done === r.jobs ? " on the way" : ". The rest was fine"}.`;
-  if (left) return `Nothing went badly wrong. ${left} of ${r.jobs} ${short === "right" ? `${left === 1 ? "wasn't" : "weren't"} right` : "didn't get done"}.`;
+  if (left) return `${left} of ${r.jobs} ${short === "right" ? `${left === 1 ? "wasn't" : "weren't"} right` : "didn't get done"}. Nothing else went wrong.`;
   return "The work got done and nothing went wrong. You lost a few points on how you set it up.";
 }
 

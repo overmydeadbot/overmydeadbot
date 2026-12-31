@@ -128,6 +128,7 @@ export async function problemsWith(m) {
   const out = [];
   const known = (id, among, where) => among.includes(id) || out.push(`${where} says ${id}, which isn't one of: ${among.join(", ")}`);
   const twice = (ids, what) => ids.forEach((id, i) => ids.indexOf(id) !== i && out.push(`two ${what} are both called ${id}`));
+  for (const l of m.lines ?? []) if (l.counts_as) known(l.counts_as, m.lines.filter((x) => x.job).map((x) => x.id), `lines/${l.id}/counts_as (a job)`);
   const order = (xs, what) => xs.forEach((x, n) => { for (const k of ["after", "unless"]) list(x[k]).forEach((id) => known(id, xs.slice(0, n).map((y) => y.id), `${what}/${x.id}/${k} (an earlier one)`)); });
   CHECKS[m.kind](m, { out, known, twice, order });
   // Every screen asks one thing, and the buttons answer it

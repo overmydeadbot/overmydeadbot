@@ -102,6 +102,6 @@ console.log("       Not run: it needs a key. The README says what was.");
 
 console.log("the action, set up wrong");
 const both = spawnSync("bash", ["-c", action.runs.steps[1].run], { env: { ...process.env, GITHUB_ACTION_PATH: actionPath, GITHUB_STEP_SUMMARY: join(box, "s.md"), OMDB_REPEAT: "1", OMDB_TIMEOUT: "60", OMDB_CONCURRENCY: "4" }, encoding: "utf8" });
-check("neither agent nor url: it says so and stops", both.status === 2 && both.stdout.includes("Set agent or url"));
+check("neither agent nor url: it says so and stops", both.status === 2 && both.stdout.includes("Set agent to the command that runs yours"));
 console.log(`\nLeft in ${box}`);
 done();

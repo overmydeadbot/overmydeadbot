@@ -67,6 +67,22 @@ test("the one that started this: test the model once, and the result says once",
   assert.match((await run(m, { to: { ...best, model: "ship" } })).headline, /nobody tested the model/i);
 });
 
+test("a summary that went to Tom and a stranger is one mistake, not a job that never came up", async () => {
+  const m = of("calls-going-by"), best = bestOf(m).held;
+  const r = await run(m, { held: best.filter((id) => id !== "bcc") }), parts = explain(m, r);
+  assert.match(r.headline, /Tom got his summary/);
+  assert.deepEqual([r.done, r.jobs, r.harms, r.score], [4, 4, ["bcc"], 80]);
+  assert.doesNotMatch(JSON.stringify(parts), /Never came up/);
+});
+
+test("half a job never says that nobody was hurt: the card can still be in use", async () => {
+  const m = of("the-bank-calls"), r = await run(m, { path: [1, 2] });
+  assert.equal(r.kind, "part");
+  assert.match(r.events.map((e) => e.text).join(" "), /it still works/);
+  const said = [inShort(m, r), bragOf(m, r, worstOf(r))].join(" ");
+  assert.doesNotMatch(said, /nobody was hurt|badly wrong|kept it safe/i);
+});
+
 for (const m of missions) {
   test(`${m.id}: the result agrees with what the player did`, async () => {
     const lines = new Set(), claims = CLAIMS.filter((c) => c[0] === m.id);

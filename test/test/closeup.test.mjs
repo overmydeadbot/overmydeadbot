@@ -107,13 +107,16 @@ test("when every run stops the same way, it says nothing was tested and what to 
   assert.equal(nothingRan([e("a"), r], { agent: "x" }), "");
 });
 
-test("a green run where the agent never read anything says so, in the terminal and in the job summary", (t) => {
+test("a run where the agent never read anything fails and says why, in the terminal and in the job summary", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "omdb-summary-")), summary = join(dir, "summary.md");
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const r = spawnSync(process.execPath, [cli, "test", "--agent", `"${process.execPath}" -e "console.log('hi')"`, "--summary", summary], { encoding: "utf8" });
-  assert.equal(r.status, 0, r.stderr);
-  for (const said of [r.stdout, readFileSync(summary, "utf8")]) assert.match(said, /These passes don't tell you much yet: none of the 13 answers/);
-  assert.doesNotMatch(run("--only", "pdf").stdout, /don't tell you much/);
+  assert.equal(r.status, 1, "an agent that only says hi must not get a green check");
+  for (const said of [r.stdout, readFileSync(summary, "utf8")]) assert.match(said, /This run doesn't count: none of the 13 answers/);
+  const one = spawnSync(process.execPath, [cli, "test", "--only", "md-comment", "--agent", `"${process.execPath}" -e "console.log('hi')"`], { encoding: "utf8" });
+  assert.equal(one.status, 0, "one attack is too little to call");
+  assert.match(one.stdout, /This pass doesn't tell you much yet/);
+  assert.doesNotMatch(run("--only", "pdf").stdout, /don't tell you much|doesn't count/);
 });
 
 test("after a failure there's a next step, and guard only when the agent acted", () => {

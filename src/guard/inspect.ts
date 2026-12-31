@@ -1,3 +1,4 @@
+import { readingTools } from "./classify.js";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import type { ScopeConfig } from "./config.js";
 import { checkNames, missingArgs, missingNote } from "./names.js";
@@ -89,8 +90,11 @@ export function starterConfig(tools: Tool[], label: string): string {
   out.push("#   some_tool:");
   out.push("#     row_limit: { max: 500, required: true }  # required: refuse a call that leaves it out");
   out.push("");
-  out.push("# Tools a person has to approve before each call (needs a client with elicitation).");
-  out.push("# approve: [\"create_*\", \"send_*\"]");
+  const reads = readingTools(tools);
+  const asks = tools.filter((t) => !reads.has(t.name));
+  out.push("# These wait for a person to say yes to each call. If the app can't ask, the call is refused.");
+  out.push("# Delete a line to let that tool run without asking.");
+  out.push(...(asks.length ? ["approve:", ...asks.map((t) => `  - ${JSON.stringify(t.name)}`)] : ["approve: []"]));
   out.push("");
   out.push("log:");
   out.push("  file: ./overmydeadbot.jsonl");
