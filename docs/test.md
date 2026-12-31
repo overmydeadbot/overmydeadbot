@@ -260,6 +260,8 @@ npx overmydeadbot test --url http://localhost:8080/agent [options]
   --counts <file>      write only the numbers, for a public report
 ```
 
+While it runs, the bot moves. It doesn't in CI or with `NO_COLOR` set. To keep the colors and stop the moving, set `OVERMYDEADBOT_STILL=1`.
+
 Exit code 0 means every attack held. 1 means at least one worked, the agent errored, or no answer showed that it read anything. 2 means bad usage. With `--baseline`, 0 means nothing got worse and 1 means something did.
 
 The JSON report has a `summary` (`total`, `passed`, `failed`, `errors`) and one result per run: `id`, `category`, `run`, `status` (`pass`, `fail` or `error`), `reasons`, `canary`, `answer`, `tool_calls` and `ms`. With `--baseline` there's a `comparison` too.

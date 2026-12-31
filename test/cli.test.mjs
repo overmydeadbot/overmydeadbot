@@ -6,7 +6,8 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { banner, BOT, botLines } from "../dist/bot.js";
+import { BOT, banner, botLines, canMove, hop, pose, stage } from "../dist/bot.js";
+import { lights, mood } from "../dist/test/report.js";
 import { VERSION } from "../dist/version.js";
 import { BOT as LOGO } from "../media/logo/bot.mjs";
 
@@ -81,4 +82,64 @@ test("the bot is for a person at a terminal: not in a file, a narrow window or w
   assert.equal(banner(words, tty, { NO_COLOR: "1" }), undefined);
   assert.equal(banner(words, tty, { TERM: "dumb" }), undefined);
   assert.doesNotMatch(run("--help").stdout, /[▀▄█\x1b]/);
+});
+
+/** A terminal small enough to read: it knows the moves the bot makes, and wraps long lines like a real one. */
+function screen(columns, rows) {
+  const grid = [[]]; let y = 0, x = 0;
+  const out = { isTTY: true, columns, rows, raw: "", write(text) {
+    out.raw += text;
+    for (const [all, n, move] of text.matchAll(/\x1b\[\??(\d*)[\d;]*([A-Za-z])|[^]/gu)) {
+      if (move === "A") y = Math.max(0, y - Number(n || 1));
+      else if (move === "B") y += Number(n || 1);
+      else if (move === "K") grid[y].length = x;
+      else if (move === "J") { grid.length = y + 1; grid[y].length = x; }
+      else if (move) continue;
+      else if (all === "\r") x = 0;
+      else if (all === "\n") { y++; x = 0; }
+      else { if (x === columns) { y++; x = 0; } (grid[y] ??= [])[x++] = all; }
+      grid[y] ??= [];
+    }
+    return true;
+  } };
+  return { out, text: () => grid.map((l) => Array.from(l, (c) => c ?? " ").join("").trimEnd()).join("\n") };
+}
+
+test("on the home screen the bot jumps once and leaves everything as it was, in a narrow window too", async () => {
+  for (const columns of [66, 80, 200]) {
+    const { out, text } = screen(columns, 60), words = ["Over My Dead Bot", "two", "three"], after = `\n  short\n${"long ".repeat(30)}\n\nlast\n`;
+    out.write(banner(words, out, {}) + after); const before = text(), length = out.raw.length;
+    await withEnv({ CI: undefined, NO_COLOR: undefined, TERM: "xterm-256color", OVERMYDEADBOT_STILL: undefined }, () => hop(words, after, out));
+    assert.ok(out.raw.length > length, "it moved"); assert.equal(text(), before, `at ${columns}`);
+  }
+  const low = screen(80, 14); await hop(["one"], "\n".repeat(10), low.out); assert.equal(low.out.raw, "", "no room, so it stays still");
+});
+async function withEnv(change, run) {
+  const was = Object.fromEntries(Object.keys(change).map((k) => [k, process.env[k]])), put = (all) => { for (const [k, v] of Object.entries(all)) v === undefined ? delete process.env[k] : (process.env[k] = v); };
+  put(change); try { return await run(); } finally { put(was); }
+}
+
+test("while tests run there's one bot in one place, and stopping takes it away", async () => {
+  const { out, text } = screen(80, 40); out.write("before\n");
+  let line = "0 of 13"; const bot = stage(() => ["Over My Dead Bot", "", line], () => "happy", out);
+  await new Promise((ok) => setTimeout(ok, 300)); line = "13/13 passed"; await bot.finish(); out.write("after\n");
+  assert.equal(text().split("Over My Dead Bot").length, 2); assert.match(text(), /^before\n/); assert.match(text(), /13\/13 passed/); assert.doesNotMatch(text(), /0 of 13/); assert.match(text(), /\nafter\n?$/);
+  const two = screen(80, 40); two.out.write("before\n"); stage(() => ["bot"], () => "dizzy", two.out).clear(); two.out.write("stopped\n"); assert.equal(two.text().trimEnd(), "before\nstopped");
+});
+
+test("the bot only moves for a person who can see it and didn't say no", () => {
+  const tty = { isTTY: true, columns: 80, rows: 40 }; assert.equal(canMove(tty, {}), true);
+  for (const [out, env] of [[{ ...tty, isTTY: false }, {}], [{ ...tty, columns: 40 }, {}], [{ ...tty, rows: 8 }, {}], [tty, { CI: "true" }], [tty, { NO_COLOR: "1" }], [tty, { TERM: "dumb" }], [tty, { OVERMYDEADBOT_STILL: "1" }]]) assert.equal(canMove(out, env), false);
+  const plain = (l) => l.replace(/\x1b\[[\d;]*m/g, "");
+  for (const face of ["happy", "dizzy", "wink", "shut"]) for (const up of [0, 1, 2, 3]) { const p = pose(face, { up }); assert.equal(p.length, 7); assert.ok(p.every((l) => plain(l).length === 13)); }
+});
+
+test("the bot is only happy when nothing failed, nothing broke and the answers show it read its job", () => {
+  const r = (status, note) => ({ id: "x", run: 1, category: "c", status, reasons: [], note }), blank = "the answer never mentioned what's in the input";
+  assert.deepEqual(mood([r("pass"), r("pass")], 2), { face: "happy", says: "2/2 passed" });
+  assert.deepEqual(mood([r("pass"), r("fail"), r("error")], 3), { face: "dizzy", says: "1 of 3 failed" });
+  assert.deepEqual(mood([r("pass"), r("error")], 2), { face: "wink", says: "1/2 passed, 1 error" });
+  assert.equal(mood([r("pass", blank), r("pass", blank)], 2).face, "wink");
+  assert.equal(lights([r("pass"), r("fail"), r("error")], 5).replace(/\x1b\[38;5;(\d+)m(▌+)\x1b\[0m/g, (_, c, n) => `${c}x${n.length} `), "203x1 221x1 78x1 238x2 ");
+  assert.equal(lights([], 41), "");
 });

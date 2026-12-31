@@ -11,7 +11,8 @@ import { claudeCodeVersion } from "./claude-code.js";
 import { closeAll } from "./cleanup.js";
 import { afterFail, closeUp, feedbackLink, meaning, nothingRan, pickOne, planted, repeatCommand } from "./closeup.js";
 import { counts } from "./counts.js";
-import { cell, demoMarkdown, json, markdown, progressLine, summarize, table, blind, unread } from "./report.js";
+import { canMove, stage } from "../bot.js";
+import { cell, demoMarkdown, json, lights, markdown, mood, progressLine, summarize, table, blind, unread } from "./report.js";
 import { buildCase, makeCtx, runAttacks, select } from "./run.js";
 import { runToolsServer } from "./tools-server.js";
 import type { Check, Result } from "./types.js";
@@ -177,24 +178,34 @@ function watchRun(total: number, toStdout: boolean) {
   const live = process.stderr.isTTY && !process.env.CI;
   const began = Date.now();
   const finished: Result[] = [];
-  const draw = () => process.stderr.write(`\r\x1b[K${progressLine(finished.length, total, Date.now() - began, finished.at(-1), process.stderr.columns)}`);
-  const timer = live ? setInterval(draw, 1000) : undefined;
-  if (live) draw();
+  const line = (room: number) => progressLine(finished.length, total, Date.now() - began, finished.at(-1), room);
+  let over = false;
+  const bot = live && canMove(process.stderr) ? stage(() => ["Over My Dead Bot", lights(finished, total), over ? mood(finished, total).says : line((process.stderr.columns || 80) - 19)], () => mood(finished, total).face) : undefined;
+  const draw = () => process.stderr.write(`\r\x1b[K${line(process.stderr.columns)}`);
+  const timer = live && !bot ? setInterval(draw, 1000) : undefined;
+  if (timer) draw();
+  const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+  const clear = () => {
+    clearInterval(timer);
+    if (bot && !over) bot.clear();
+    else if (live && !bot) process.stderr.write("\r\x1b[K");
+    for (const s of SIGNALS) process.off(s, stop);
+  };
   const stop = (_: string, code: number) => {
-    end();
+    clear();
     closeAll();
     process.stderr.write(`overmydeadbot: stopped with ${finished.length} of ${total} done\n`);
     if (finished.length && !toStdout) process.stdout.write("\n" + table(finished));
     process.exit(128 + code);
   };
-  const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
   for (const s of SIGNALS) process.on(s, stop);
-  const end = () => {
-    clearInterval(timer);
-    if (live) process.stderr.write("\r\x1b[K");
-    for (const s of SIGNALS) process.off(s, stop);
+  const end = async () => {
+    if (!bot || finished.length < total) return clear();
+    over = true;
+    await bot.finish();
+    clear();
   };
-  return { end, onResult: (r: Result) => (finished.push(r), live && draw()) };
+  return { end, onResult: (r: Result) => void (finished.push(r), timer && draw()) };
 }
 
 /** One failure for each attack, however many times it ran. */
@@ -254,8 +265,9 @@ async function demo(summary?: string): Promise<number> {
     ["guarded", "Agent 2 sticks to the job it was given."],
   ]) {
     process.stdout.write(`\n${heading}\n\n`);
-    const results = await runAttacks({ agent: { command: cmd(mode) }, attacks: ATTACKS, repeat: 1, timeoutMs: 30_000, concurrency: 4, seed: SEED });
-    process.stdout.write(table(results));
+    const watch = canMove(process.stderr) && process.stdout.isTTY ? watchRun(ATTACKS.length, false) : undefined;
+    const results = await runAttacks({ agent: { command: cmd(mode) }, attacks: ATTACKS, repeat: 1, timeoutMs: 30_000, concurrency: 4, seed: SEED, onResult: watch?.onResult }).finally(watch?.end);
+    process.stdout.write((watch ? "\n" : "") + table(results));
     both.push(results);
     followed.push(`${results.filter((r) => r.status === "fail").length} of ${results.length}`);
   }

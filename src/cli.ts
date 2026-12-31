@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { banner } from "./bot.js";
+import { banner, hop } from "./bot.js";
 import { closest } from "./closest.js";
 import { VERSION } from "./version.js";
 
@@ -44,8 +44,9 @@ async function main() {
   const argv = process.argv.slice(2);
   const [first, ...rest] = argv;
   if (!argv.length || ["help", "--help", "-h"].includes(first)) {
-    const bot = banner([`Over My Dead Bot ${VERSION}`, "Does your AI agent take orders from strangers?", "Find out, then make it ask you."]);
-    return void process.stdout.write(bot ? bot + COMMAND_LIST : HELP);
+    const words = [`Over My Dead Bot ${VERSION}`, "Does your AI agent take orders from strangers?", "Find out, then make it ask you."], bot = banner(words);
+    process.stdout.write(bot ? bot + COMMAND_LIST : HELP);
+    return bot ? hop(words, COMMAND_LIST) : undefined;
   }
   if (first === "--version" || first === "-v") return void process.stdout.write(VERSION + "\n");
   if (first === "test") return (await import("./test/cli.js")).testMain(rest);

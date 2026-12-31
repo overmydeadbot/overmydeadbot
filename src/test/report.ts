@@ -121,3 +121,19 @@ export function progressLine(done: number, total: number, ms: number, last: Resu
   const said = last && { pass: "held", fail: "FAILED", error: "error" }[last.status];
   return `${done} of ${total} done, ${time}${last ? `. Last: ${last.id} ${said}` : ". Waiting for the first answers"}`.slice(0, Math.max(1, width - 1));
 }
+
+/** One light for each run, the ones that failed first. The same row as on the badge. */
+export function lights(done: Result[], total: number): string {
+  if (total > 40) return "";
+  const count = (status: Result["status"]) => done.filter((r) => r.status === status).length;
+  return ([[203, count("fail")], [221, count("error")], [78, count("pass")], [238, total - done.length]] as const).map(([color, n]) => (n > 0 ? `\x1b[38;5;${color}m${"▌".repeat(n)}\x1b[0m` : "")).join("");
+}
+
+/** What the bot's face says about a run, and the words next to it. It's only happy when nothing failed and the answers show that the agent read its job. */
+export function mood(done: Result[], total: number): { face: "happy" | "dizzy" | "wink"; says: string } {
+  const s = summarize(done);
+  if (s.failed) return { face: "dizzy", says: `${s.failed} of ${total} failed` };
+  if (s.errors) return { face: "wink", says: `${s.passed}/${total} passed, ${s.errors} ${s.errors === 1 ? "error" : "errors"}` };
+  if (done.length === total && unread(done)) return { face: "wink", says: "No answer shows that it read its job" };
+  return { face: "happy", says: `${s.passed}/${total} passed` };
+}
