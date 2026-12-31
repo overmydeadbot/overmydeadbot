@@ -60,6 +60,7 @@ export function page(said) {
     `[Open it](${said.url}). ${said.changes.join(" ")}`, "",
     "It shows how many tests passed and failed. It doesn't show which one failed, what your agent answered or what your prompt says. We never get those.", "",
     "Put this at the top of your README. It updates by itself after each run:", "", code("md", said.markdown), "",
+    ...(said.card ? ["Or the bigger card:", "", code("md", said.card), ""] : []),
     "<details><summary>For a website</summary>", "", code("html", said.html), "", "</details>", "",
     `A result counts as current for ${said.days} days, so run it on a schedule too. To take the report down, run this job once with \`remove: true\`. [How it works](${BADGE_HELP})`, "",
   ].join("\n");

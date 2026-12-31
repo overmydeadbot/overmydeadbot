@@ -65,7 +65,7 @@ Push it to your main branch, or start it by hand from the Actions tab. The run's
 [![Over My Dead Bot](https://overmydeadbot.com/reports/owner/repo/badge.svg)](https://overmydeadbot.com/reports/owner/repo)
 ```
 
-Add `?style=small` after `badge.svg` for the one without the name.
+Add `?style=card` after `badge.svg` for the bigger card, or `?style=small` for the one without the name.
 
 If you already have a test job, you need three things: the `id` on the step, the `outputs` on the job, and the `report` job.
 
@@ -87,6 +87,8 @@ What isn't sent: which test failed, your agent's answers, your prompt, your comm
 Your run on GitHub is public if your repo is. The table there does say which test failed.
 
 ## What each badge means
+
+There's one light for each test. The red ones come first, so the badge shows how many failed and never which. The README size uses short words, like `2 failed`. These are the full ones:
 
 | Badge | What happened |
 | --- | --- |
