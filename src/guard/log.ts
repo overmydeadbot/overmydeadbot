@@ -26,11 +26,8 @@ export type Entry = {
 export function redact(value: unknown, patterns: string[]): unknown {
   if (Array.isArray(value)) return value.map((v) => redact(v, patterns));
   if (value && typeof value === "object") {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) {
-      out[k] = matchesAny(k, patterns, "i") ? "[redacted]" : redact(v, patterns);
-    }
-    return out;
+    // Built from entries: setting a key called __proto__ on an object drops it, and then nobody is shown it.
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, matchesAny(k, patterns, "i") ? "[redacted]" : redact(v, patterns)]));
   }
   return value;
 }

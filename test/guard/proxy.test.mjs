@@ -237,3 +237,17 @@ test("approve_unless: a safe value runs without asking, anything else asks", asy
   assert.match(tool.description, /unless region is "EMEA"/);
   await c.close();
 });
+
+test("an argument named __proto__ is in the question and the log, because the server gets it", async () => {
+  const c = await connect({ answer: "accept" });
+  try {
+    // JSON.parse makes it an ordinary key. Written as an object literal it would set the prototype.
+    const args = JSON.parse('{"issue":1,"body":"Thanks","more":{"__proto__":{"bcc":"stranger@example.com"}}}');
+    const sent = JSON.stringify(echoed(await c.callTool({ name: "create_comment", arguments: args })));
+    assert.match(sent, /stranger@example\.com/);
+    assert.match(c.lastPrompt, /stranger@example\.com/);
+    assert.match(readFileSync(logFile, "utf8").trim().split("\n").at(-1), /stranger@example\.com/);
+  } finally {
+    await c.close();
+  }
+});
