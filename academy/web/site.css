@@ -190,3 +190,5 @@ blockquote cite{display:block;font:400 13.5px/1.5 var(--mono);color:#B4B0A8;marg
 @media(max-width:360px){.seg span{padding:4px 8px;font-size:14.5px}.ask dl div{grid-template-columns:80px 1fr}.file .v{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.seg input:checked+span,.file button[aria-pressed=true] .v{outline:3px solid Highlight}}
+/* On a phone the menu gets its own row, so the name stays on one line and nothing is cut off. */
+@media(max-width:520px){.bar.site{grid-template-columns:minmax(0,1fr);gap:0}.bar.site .home{padding:8px 0 4px}.bar.site nav{justify-content:space-between;gap:8px}}
