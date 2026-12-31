@@ -55,7 +55,8 @@ test("each page has one heading, its own address, a description, and no script t
 });
 
 test("the words are on the page as they were written, with the takeaway from the job", () => {
-  const text = (html) => html.replace(/<[^>]+>/g, "").replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
+  const bare = (s) => { for (let was; was !== s; ) { was = s; s = s.replace(/<[^>]+>/g, ""); } return s; };
+  const text = (html) => bare(html).replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
   for (const m of missions) {
     const p = pages[m.id], html = read(`learn/${m.id}/`), t = text(html);
     for (const s of [p.title, ...p.why.p, p.example.then, ...p.today.steps, m.takeaway]) assert.ok(t.includes(s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")), `${m.id}: ${s}`);

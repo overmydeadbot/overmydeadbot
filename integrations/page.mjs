@@ -109,7 +109,7 @@ export function readme(e, dir = HERE) {
   for (const m of p.more ?? []) { add(`## ${m.title}`); list(m.steps); }
   add("## What happened when I ran it");
   add(`${ran(e)}. ${e.ran_on}. ${e.verified}.`);
-  add("| | |", "| --- | --- |", ...p.worked.map((r) => `| ${r.map((c) => c.replace(/\|/g, "\\|")).join(" | ")} |`));
+  add("| | |", "| --- | --- |", ...p.worked.map((r) => `| ${r.map((c) => c.replace(/[\\|]/g, "\\$&")).join(" | ")} |`));
   add(p.stand_ins);
   add(`Run it yourself. ${CHECK}`);
   add("```", e.check, "```");

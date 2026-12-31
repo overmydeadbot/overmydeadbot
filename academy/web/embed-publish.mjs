@@ -1,9 +1,10 @@
 // The page where you get the code: pick, look, copy. The preview runs the same code you copy, only from this address.
 import { starts, weekly, weekNo } from "../engine/weekly.mjs";
 import { frameCode, letterCode, SITE, SIZES } from "./embed-code.mjs";
+import things from "./things.mjs"; // written by embed-pages.mjs
 import { copy } from "./ui.mjs";
 
-const $ = (id) => document.getElementById(id), things = JSON.parse($("things").textContent), jobs = things.filter((x) => x.world);
+const $ = (id) => document.getElementById(id), jobs = things.filter((x) => x.world);
 const picked = (name) => document.querySelector(`[name=${name}]:checked`).value;
 const day = (t) => new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 

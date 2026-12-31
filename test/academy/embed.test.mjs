@@ -83,7 +83,7 @@ test("the code people copy", () => {
 });
 
 test("a listener only takes a number, from the game, for the right frame", () => {
-  const src = listenCode().replace(/<\/?script>/g, ""), game = {}, other = {};
+  const src = listenCode().replace(/<\/?script>/gi, ""), game = {}, other = {};
   const a = { contentWindow: game, style: {} }, b = { contentWindow: other, style: {} };
   let hear;
   new Function("addEventListener", "document", src)((_, f) => (hear = f), { querySelectorAll: () => [a, b] });

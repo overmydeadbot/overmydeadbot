@@ -10,20 +10,20 @@ import { music, play } from "./sound.mjs";
 import { img, Stage } from "./stage.mjs";
 import { button, choice, h } from "./ui.mjs";
 
-export const REPO = "https://github.com/overmydeadbot/overmydeadbot", SITE = "https://overmydeadbot.com", KEY = "omdb.play";
+export const REPO = "https://github.com/overmydeadbot/overmydeadbot", SITE = "https://overmydeadbot.com";
 const app = document.getElementById("app");
 /** On somebody else's page (embed.mjs): one job, no town around it, and the address never changes. */
 export const FRAME = document.documentElement.hasAttribute("data-embed");
 // A save of its own for each job there, because that copy only knows one job and would throw the others away
-const SAVED = FRAME ? `omdb.embed.${missions[0].id}` : KEY;
+const KEY = FRAME ? `omdb.embed.${missions[0].id}` : "omdb.play";
 const asked = matchMedia("(prefers-reduced-motion:reduce)");
 export const today = () => new Date().toLocaleDateString("en-CA");
 
 // ---- progress
 const store = {
-  get: () => { try { return localStorage.getItem(SAVED); } catch { return null; } },
-  set: (p) => { try { localStorage.setItem(SAVED, JSON.stringify(p)); } catch { /* private window: it just won't be remembered */ } },
-  clear: () => { try { localStorage.removeItem(SAVED); } catch { /* same */ } },
+  get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
+  set: (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private window: it just won't be remembered */ } },
+  clear: () => { try { localStorage.removeItem(KEY); } catch { /* same */ } },
 };
 export let progress = restore(store.get(), missions);
 if (FRAME) progress.sound = false; // every visit starts quiet there, whatever it was last time

@@ -87,6 +87,7 @@ ${[...files.keys(), ...(job ? [`web/jobs/${job}.mjs`] : [])].map((f) => `<link r
   const things = [...moving.map((m) => ({ ...m, picture: pic(m.picture) })), ...missions.map((m) => ({ id: m.id, title: m.title, about: m.about, play: `/play/${m.id}/`, picture: pic(m.id), world: m.world, ...(m.draw ? { draw: m.draw } : {}), ...(m.mix ? { mix: m.mix } : {}) }))];
   for (const t of things) if (t.id !== "random") put(`embed/oembed/${t.id}.json`, oembedFile(t));
   for (const f of ["embed-publish.mjs", "embed-code.mjs"]) put(`embed/web/${f}`, read(`web/${f}`));
+  put("embed/web/things.mjs", `export default ${JSON.stringify(things)};\n`);
   put("embed/web/publish.css", read("web/embed-publish.css"));
   const option = (m) => `<option value="${m.id}">${esc(m.title)}</option>`, radio = (name, id, label, on, says) => `<label><input type="radio" name="${name}" value="${id}"${on ? " checked" : ""}><span><b>${label}</b>${says ? ` ${says}` : ""}</span></label>`;
   const first = things[0], letter = letterCode(first), area = (id, label, text, rows) => `<div class="code"><label for="${id}">${label}</label><textarea id="${id}" rows="${rows}" readonly spellcheck="false">${esc(text)}</textarea><button class="btn full" type="button" data-copy="${id}">Copy</button></div>`;
@@ -113,7 +114,6 @@ ${area("html", "As HTML", letter.html, 6)}${area("text", "As plain text", letter
 <div><h3>It's quiet</h3><p>Sound is off until a reader turns it on, every time. You can play it with only a keyboard, it follows the reader's setting for less motion, and it fits from 320 pixels wide.</p></div></div>
 <p>It needs JavaScript and a browser from the last few years. If your site only allows frames from a list, add overmydeadbot.com to it. If your editor takes parts of the code out, the game should still start as long as scripts are allowed.</p></div></div>
 <noscript><div class="wrap"><p>Picking a job here needs JavaScript. The code above works without it, and you can swap weekly for the name of any job.</p></div></noscript></main>
-<script type="application/json" id="things">${JSON.stringify(things).replaceAll("<", "\\u003c")}</script>
 <link rel="stylesheet" href="/embed/web/publish.css"><script type="module" src="/embed/web/embed-publish.mjs"></script>${foot}` });
 }
 

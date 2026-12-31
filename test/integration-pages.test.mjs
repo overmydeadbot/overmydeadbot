@@ -14,7 +14,8 @@ const site = mkdtempSync(join(tmpdir(), "omdb-pages-"));
 build(site);
 test.after(() => rmSync(site, { recursive: true, force: true }));
 const html = (id) => readFileSync(join(site, "integrations", id, "index.html"), "utf8");
-const plain = (s) => s.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const bare = (s) => { for (let was; was !== s; ) { was = s; s = s.replace(/<[^>]+>/g, ""); } return s; };
+const plain = (s) => bare(s).replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 test("a page is optional, and a mistake in one names the file and the field", () => {
   const wrong = (change, entry = {}) => problems({ ...good, ...entry, page: { ...good.page, ...change } }, good.id).join("\n");
