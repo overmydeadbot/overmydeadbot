@@ -1,6 +1,6 @@
 // The game's little picture: Pim, sixteen by sixteen, so it survives being a browser tab.
 //   node media/logo/make.mjs      writes every size next to this file. No packages needed.
-// Over My Dead Bot itself has no logo. It's the name, in plain type. icon.svg is only for tabs and profile pictures, where a name won't fit.
+// This is the game. Over My Dead Bot's own logo is bot.mjs, next to this file. icon.svg is the website's tab.
 import { writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 const here = new URL(".", import.meta.url).pathname.replaceAll("%20", " ");

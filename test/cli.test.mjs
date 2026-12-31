@@ -6,7 +6,9 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { banner, BOT, botLines } from "../dist/bot.js";
 import { VERSION } from "../dist/version.js";
+import { BOT as LOGO } from "../media/logo/bot.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cli = join(here, "..", "dist", "cli.js");
@@ -65,4 +67,18 @@ test("the version in package.json is the one the registry file and the tests kno
   assert.equal(read("server.json").version, VERSION);
   assert.equal(read("server.json").packages[0].version, VERSION);
   assert.equal(read("server.json").name, read("package.json").mcpName);
+});
+
+test("the bot is for a person at a terminal: not in a file, a narrow window or without color", () => {
+  const tty = { isTTY: true, columns: 80 }, words = ["one", "two", "three"], plain = (s) => s.replace(/\x1b\[[\d;]*m/g, "");
+  assert.deepEqual(BOT, LOGO, "the terminal and the logo have the same drawing");
+  assert.ok(botLines().every((l) => plain(l).length === BOT[0].length));
+  const shown = banner(words, tty, {});
+  for (const w of words) assert.ok(shown.includes(w));
+  assert.ok(shown.split("\n").every((l) => plain(l).length <= 80));
+  assert.equal(banner(words, { isTTY: false }, {}), undefined);
+  assert.equal(banner(words, { isTTY: true, columns: 20 }, {}), undefined);
+  assert.equal(banner(words, tty, { NO_COLOR: "1" }), undefined);
+  assert.equal(banner(words, tty, { TERM: "dumb" }), undefined);
+  assert.doesNotMatch(run("--help").stdout, /[▀▄█\x1b]/);
 });

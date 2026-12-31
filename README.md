@@ -1,4 +1,4 @@
-<a href="https://overmydeadbot.com"><img src="media/hero.png" alt="Does your AI agent take orders from strangers? A raccoon holds out a letter to Pim, a small robot shaped like a shed." width="100%"></a>
+<a href="https://overmydeadbot.com"><img src="media/hero.png" alt="Does your AI agent take orders from strangers? A small yellow robot with X eyes and its tongue out." width="100%"></a>
 
 # Over My Dead Bot
 

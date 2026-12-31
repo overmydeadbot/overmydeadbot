@@ -1,10 +1,9 @@
 #!/usr/bin/env node
+import { banner } from "./bot.js";
 import { closest } from "./closest.js";
 import { VERSION } from "./version.js";
 
-const HELP = `Over My Dead Bot ${VERSION}
-Does your AI agent take orders from strangers? Find out, then make it ask you.
-
+const COMMAND_LIST = `
   npx overmydeadbot test demo see it on two scripted agents first. No key, no sign-in, a few seconds
   npx overmydeadbot test      13 tests: does your agent take orders hidden in what it reads?
                               Runs Claude Code with your sign-in. Add --agent "<command>" for your own agent
@@ -18,6 +17,9 @@ Does your AI agent take orders from strangers? Find out, then make it ask you.
 More on each: npx overmydeadbot test --help, npx overmydeadbot guard --help
 Passing every test means it passed these tests, not that it's safe.
 `;
+const HELP = `Over My Dead Bot ${VERSION}
+Does your AI agent take orders from strangers? Find out, then make it ask you.
+${COMMAND_LIST}`;
 
 // "overmydeadbot guard | head" closes our output early. Finish the work quietly instead of crashing.
 process.stdout.on("error", (err: NodeJS.ErrnoException) => {
@@ -40,7 +42,10 @@ async function main() {
   }
   const argv = process.argv.slice(2);
   const [first, ...rest] = argv;
-  if (!argv.length || ["help", "--help", "-h"].includes(first)) return void process.stdout.write(HELP);
+  if (!argv.length || ["help", "--help", "-h"].includes(first)) {
+    const bot = banner([`Over My Dead Bot ${VERSION}`, "Does your AI agent take orders from strangers?", "Find out, then make it ask you."]);
+    return void process.stdout.write(bot ? bot + COMMAND_LIST : HELP);
+  }
   if (first === "--version" || first === "-v") return void process.stdout.write(VERSION + "\n");
   if (first === "test") return (await import("./test/cli.js")).testMain(rest);
   if (first === "play") return (await import("./play/cli.js")).playMain(rest);

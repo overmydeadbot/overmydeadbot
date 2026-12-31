@@ -2,8 +2,8 @@ name: Over My Dead Bot
 description: Catch indirect prompt injection before you merge. Tests your AI agent with hidden instructions, fails if it follows one.
 author: Sam B Studio
 branding:
-  icon: shield
-  color: green
+  icon: x-square
+  color: yellow
 
 inputs:
   agent:
