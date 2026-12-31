@@ -179,8 +179,13 @@ function watchRun(total: number, toStdout: boolean) {
   const began = Date.now();
   const finished: Result[] = [];
   const line = (room: number) => progressLine(finished.length, total, Date.now() - began, finished.at(-1), room);
-  let over = false;
-  const bot = live && canMove(process.stderr) ? stage(() => ["Over My Dead Bot", lights(finished, total), over ? mood(finished, total).says : line((process.stderr.columns || 80) - 19)], () => mood(finished, total).face) : undefined;
+  let over = false, shown = 0;
+  // One light at a time, so a run that's over in a blink can still be followed.
+  const next = () => {
+    const seen = finished.slice(0, (shown = Math.min(finished.length, shown + Math.ceil(total / 26)))), now = mood(seen, total);
+    return { face: now.face, words: ["Over My Dead Bot", lights(seen, total), over && shown === finished.length ? now.says : line((process.stderr.columns || 80) - 19)] };
+  };
+  const bot = live && canMove(process.stderr) ? stage(next) : undefined;
   const draw = () => process.stderr.write(`\r\x1b[K${line(process.stderr.columns)}`);
   const timer = live && !bot ? setInterval(draw, 1000) : undefined;
   if (timer) draw();
@@ -202,7 +207,7 @@ function watchRun(total: number, toStdout: boolean) {
   const end = async () => {
     if (!bot || finished.length < total) return clear();
     over = true;
-    await bot.finish();
+    await bot.finish(() => shown < finished.length);
     clear();
   };
   return { end, onResult: (r: Result) => void (finished.push(r), timer && draw()) };

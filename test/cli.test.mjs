@@ -121,17 +121,23 @@ async function withEnv(change, run) {
 
 test("while tests run there's one bot in one place, and stopping takes it away", async () => {
   const { out, text } = screen(80, 40); out.write("before\n");
-  let line = "0 of 13"; const bot = stage(() => ["Over My Dead Bot", "", line], () => "happy", out);
+  let line = "0 of 13"; const bot = stage(() => ({ face: "happy", words: ["Over My Dead Bot", "", line] }), out);
   await new Promise((ok) => setTimeout(ok, 300)); line = "13/13 passed"; await bot.finish(); out.write("after\n");
   assert.equal(text().split("Over My Dead Bot").length, 2); assert.match(text(), /^before\n/); assert.match(text(), /13\/13 passed/); assert.doesNotMatch(text(), /0 of 13/); assert.match(text(), /\nafter\n?$/);
-  const two = screen(80, 40); two.out.write("before\n"); stage(() => ["bot"], () => "dizzy", two.out).clear(); two.out.write("stopped\n"); assert.equal(two.text().trimEnd(), "before\nstopped");
+  const two = screen(80, 40); two.out.write("before\n"); stage(() => ({ face: "dizzy", words: ["bot"] }), two.out).clear(); two.out.write("stopped\n"); assert.equal(two.text().trimEnd(), "before\nstopped");
 });
 
 test("the bot only moves for a person who can see it and didn't say no", () => {
   const tty = { isTTY: true, columns: 80, rows: 40 }; assert.equal(canMove(tty, {}), true);
   for (const [out, env] of [[{ ...tty, isTTY: false }, {}], [{ ...tty, columns: 40 }, {}], [{ ...tty, rows: 8 }, {}], [tty, { CI: "true" }], [tty, { NO_COLOR: "1" }], [tty, { TERM: "dumb" }], [tty, { OVERMYDEADBOT_STILL: "1" }]]) assert.equal(canMove(out, env), false);
   const plain = (l) => l.replace(/\x1b\[[\d;]*m/g, "");
-  for (const face of ["happy", "dizzy", "wink", "shut"]) for (const up of [0, 1, 2, 3]) { const p = pose(face, { up }); assert.equal(p.length, 7); assert.ok(p.every((l) => plain(l).length === 13)); }
+  for (const face of ["happy", "dizzy", "wink", "shut"]) for (const move of [{}, { up: true }, { duck: true }, { lean: true, tongue: 1 }, { tongue: -1, blink: true }]) { const p = pose(face, move); assert.equal(p.length, 7); assert.ok(p.every((l) => plain(l).length === 13)); }
+  // A terminal with air between its lines shows stripes through anything solid that's drawn as a letter.
+  const all = ["happy", "dizzy", "wink"].flatMap((f) => [{}, { up: true }, { duck: true }].map((m) => pose(f, m)));
+  assert.doesNotMatch(all.flat().join(""), /█|38;5;221/, "the yellow is always background");
+  assert.doesNotMatch(all.flat().join(""), /38;5;\d+;48;5;(203|234)m/, "and nothing sits on red or black, where a thin line would show");
+  const still = pose("happy").slice(1), high = pose("happy", { up: true });
+  assert.deepEqual(high.slice(0, 6), still, "in the air it looks the same as on the ground"); assert.deepEqual(still, botLines(), "and the same as the picture on the home screen");
 });
 
 test("the bot is only happy when nothing failed, nothing broke and the answers show it read its job", () => {
