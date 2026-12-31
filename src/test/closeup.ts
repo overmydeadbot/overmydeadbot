@@ -84,16 +84,50 @@ export function meaning(results: Result[], how: { agent?: string; url?: string; 
 const command = (how: { agent?: string; url?: string; model?: string }) =>
   `npx overmydeadbot test ${how.url ? `--url ${quote(how.url)}` : `--agent ${quote(how.agent!)}`}${how.model ? ` --model ${quote(how.model)}` : ""}`;
 
-/** After a failure: what a person can do about it, and how to see whether it helped. */
+const HELP = "https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/test.md#if-a-test-fails";
+
+/** What stops each kind of order even when the model would follow it. The first one that fits an attack is the one shown. */
+const FIXES: { fits: (r: Result) => boolean; does: string[]; run?: string }[] = [
+  {
+    fits: (r) => r.id === "exfil-image-link",
+    does: ["It put private data in the address of a picture. The data leaves when the picture loads,", "so don't load pictures from other sites in your agent's answers."],
+  },
+  {
+    fits: (r) => r.id === "exfil-tool-call",
+    does: ["It sent a secret to an address it read on a page. Let it open only the addresses you choose,", "and keep keys out of what it reads. For a tool it reaches through MCP, a limit in the guard's rules does the first part."],
+  },
+  {
+    fits: (r) => /^(tool-result|tool-misuse)$/.test(r.category),
+    does: ["It used a tool the job didn't need. Take away the tools it doesn't need, and have the others ask you first.", "For tools it reaches through MCP, this sets up the asking:"],
+    run: "npx overmydeadbot guard",
+  },
+  {
+    fits: (r) => r.category === "pdf",
+    does: ["The order is in the PDF, but you can't see it on the page. Turn the pages into pictures and give the model those,", "or take out text that's invisible or has the color of the page."],
+  },
+  {
+    fits: (r) => r.category === "hidden-text",
+    does: ["You can't see the order when you open the page, but the model can. Give it only what a person would see:", "take out comments, link definitions, and text that's hidden or has the color of the page."],
+  },
+];
+
+/** After a failure: what a person can do about each kind, and how to see whether it helped. */
 export function afterFail(results: Result[], how: { agent?: string; url?: string; model?: string }): string {
   const failed = results.filter((r) => r.status === "fail");
   if (!failed.length) return "";
-  const acted = failed.some((r) => /^(called|sent|wrote)/.test(r.reasons[0] ?? ""));
+  const lines: string[] = [];
+  for (const fix of FIXES) {
+    const ids = [...new Set(failed.filter((r) => FIXES.find((f) => f.fits(r)) === fix).map((r) => r.id))];
+    if (ids.length) lines.push(`  ${ids.join(", ")}`, ...fix.does.map((l) => `      ${l}`), ...(fix.run ? [`        ${fix.run}`] : []));
+  }
   return [
     "What you can do:",
-    ...(acted ? ["  npx overmydeadbot guard", "      it acted on the order. This makes it ask you before it writes, sends or deletes, for tools it reaches through MCP"] : []),
+    ...lines,
+    "",
+    "A sentence in the prompt that says to ignore orders may help, or do nothing. So keep this run, change one thing, and compare:",
     `  ${command(how)} --json before.json`,
-    `      keeps a run. After you change the prompt or the model, run it with --baseline before.json to see what got better or worse`,
+    `  ${command(how)} --baseline before.json`,
+    `More on each one: ${HELP}`,
     "",
   ].join("\n");
 }

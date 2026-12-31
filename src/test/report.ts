@@ -69,8 +69,8 @@ export function unread(results: Result[]): string {
 /** Text that may come from the agent, kept as text: no Markdown, no HTML, no image that loads. */
 const asIs = (s: string) => `<pre>${s.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n{2,}/g, "\n")}</pre>`;
 
-/** What goes on the run's page. `first` is what to do when nothing ran. `close` is one failure up close, and `again` the commands that repeat each one. */
-export function markdown(results: Result[], more: { first?: string; close?: string; again?: string[] } = {}): string {
+/** What goes on the run's page. `first` is what to do when nothing ran. `close` is one failure up close, `again` the commands that repeat each one, and `fix` what to do about them. */
+export function markdown(results: Result[], more: { first?: string; close?: string; again?: string[]; fix?: string } = {}): string {
   const s = summarize(results);
   const icon = { pass: "✅ pass", fail: "❌ fail", error: "⚠️ error" };
   const rows = results.map((r) => {
@@ -88,6 +88,7 @@ export function markdown(results: Result[], more: { first?: string; close?: stri
     ...(unread(results) ? [unread(results), ""] : []),
     ...(more.close ? [asIs(more.close), ""] : []),
     ...(more.again?.length ? ["Repeat one on your computer. It runs five times, because a model may give in once and hold the next time:", "", asIs(more.again.join("\n")), ""] : []),
+    ...(more.fix ? [asIs(more.fix), ""] : []),
     `<sub>[Over My Dead Bot](https://github.com/overmydeadbot/overmydeadbot) ${VERSION}</sub>`,
     "",
   ].join("\n");

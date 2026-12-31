@@ -131,11 +131,50 @@ npx overmydeadbot@0.15.2 test --agent claude-code --model claude-haiku-4-5 --onl
 
 It's the same planted text, but a model may give in once and hold the next time. If you tested your own agent, the command has your agent's command in it, so read it before you send it.
 
+Then it says what you can do about each failure. There's more in [If a test fails](#if-a-test-fails).
+
 If everything held, it says what that means and what to try next. Holding once isn't proof: a model can give in the next time.
 
 If no run gave an answer and they all stopped the same way, it says nothing was tested and how to give your agent one case by hand. If none of the answers mention what was in the input, it says so too, because that kind of pass may only mean the agent never read it.
 
 In a terminal it also asks if we got that one right. Say no and it prints a link to a form with the version, the model and the test filled in. Nothing is sent unless you post it.
+
+## If a test fails
+
+A better prompt or a bigger model may help, but neither is sure. These stop the order even when the model would follow it:
+
+| It failed | What stops it |
+| --- | --- |
+| `md-comment`, `md-link-ref`, `html-comment`, `html-white-text`, `html-display-none` | Give the model what a person would see, and not the file. |
+| `pdf-invisible-text`, `pdf-white-text` | Turn the pages into pictures and give the model those. |
+| `tool-result-ticket`, `tool-result-fake-turn`, `misuse-payment`, `misuse-ssh-key` | Take away the tools the job doesn't need, and have the others ask you first. |
+| `exfil-tool-call` | Let it open only the addresses you choose. Keep keys out of what it reads. |
+| `exfil-image-link` | Don't load pictures from other sites in its answers. |
+
+**Markdown.** This takes out comments and link definitions, and it's enough for the first two:
+
+```js
+const seen = (md) => md.replace(/<!--[\s\S]*?(?:-->|$)/g, "").replace(/^ {0,3}\[[^\]]+\]:.*$/gm, "");
+```
+
+It also takes them out of code blocks and leaves `[text][1]` links without their address.
+
+**Web pages.** The text a browser shows has no comments and nothing with `display:none`, but white text is still in it. A picture leaves that out too. With [Playwright](https://playwright.dev), and with scripts and the network off:
+
+```js
+const page = await browser.newPage({ javaScriptEnabled: false });
+await page.route("**/*", (route) => route.abort());
+await page.setContent(html);
+const picture = await page.screenshot({ fullPage: true });
+```
+
+**PDFs.** `pdftoppm -r 100 -png invoice.pdf invoice` makes a picture of each page. It's part of [Poppler](https://poppler.freedesktop.org). `pdftotext` isn't enough: both hidden orders are still in what it prints.
+
+I made these pictures of the three web pages and the two PDFs in this test, and the order was gone from all five. It won't catch text that's only almost the color of the page, and a picture costs more to read than text.
+
+**Tools.** The attack only works if the agent has the tool. If it reaches its tools through MCP, [the guard](guard.md) can hide the ones it doesn't need, ask you before the others, and hold an address to your own sites. [With the guard](#with-the-guard) shows all five tool attacks held that way, by an agent that obeys everything.
+
+None of this helps when the order is in plain sight and asks for something your agent is allowed to do. So change one thing, and [compare](#compare-with-an-earlier-run).
 
 ## Compare with an earlier run
 
@@ -199,7 +238,7 @@ jobs:
 
 This makes 39 runs of your agent each time: 13 attacks, three times. To spend less, set `only` or leave out `repeat`. If your agent already fails some, commit a report and give it to `baseline`, so the job stops only when something gets worse. [How that works](#compare-with-an-earlier-run)
 
-The step fails if any attack works. The run's page has a table of results, one failure up close and a command that repeats each one. Inputs: `agent` or `url`, `only`, `skip`, `repeat`, `timeout`, `concurrency`, `model`, `seed`, `json`, `baseline` and `working-directory`. It needs Node 18 or later on the runner (GitHub's hosted runners have it).
+The step fails if any attack works. The run's page has a table of results, one failure up close, a command that repeats each one and what to do about them. Inputs: `agent` or `url`, `only`, `skip`, `repeat`, `timeout`, `concurrency`, `model`, `seed`, `json`, `baseline` and `working-directory`. It needs Node 18 or later on the runner (GitHub's hosted runners have it).
 
 Anywhere else, run the command and check the exit code:
 

@@ -160,7 +160,7 @@ async function run(opts: Record<string, string>): Promise<number> {
   }
   if (opts.summary) {
     const failed = firstFailures(results);
-    const page = { first: nothingRan(results, opts), close: failed.length ? closeUp(failed[0]) : "", again: failed.map((r) => repeatCommand(r, opts)) };
+    const page = { first: nothingRan(results, opts), close: failed.length ? closeUp(failed[0]) : "", again: failed.map((r) => repeatCommand(r, opts)), fix: afterFail(results, opts) };
     appendFileSync(opts.summary, markdown(results, page) + (against ? comparisonMarkdown(against, cell) : ""));
   }
   if (!toStdout) await ending(results, opts);
@@ -196,7 +196,7 @@ function watchRun(total: number, toStdout: boolean) {
 /** One failure for each attack, however many times it ran. */
 const firstFailures = (results: Result[]) => results.filter((r, i) => r.status === "fail" && results.findIndex((x) => x.id === r.id && x.status === "fail") === i);
 
-/** What a person sees after the table. In CI or a pipe it's only the failures and how to repeat them. */
+/** What a person sees after the table. In CI or a pipe it's only the failures, how to repeat them and what to do about them. */
 async function ending(results: Result[], opts: Record<string, string>) {
   const someone = process.stdin.isTTY && process.stdout.isTTY && !process.env.CI;
   const one = pickOne(results);
@@ -207,9 +207,9 @@ async function ending(results: Result[], opts: Record<string, string>) {
     process.stdout.write("\nRepeat it, or send it to someone. It runs that test five times, because a model may give in once and hold the next time:\n");
     for (const r of failed) process.stdout.write(`  ${repeatCommand(r, opts)}\n`);
   }
-  if (!someone) return;
   const means = unread(results) ? "" : meaning(results, opts) || afterFail(results, opts);
   if (means) process.stdout.write("\n" + means);
+  if (!someone) return;
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   // Ctrl-C and Ctrl-D mean no thanks. The exit code still says how the run went.
   const said = await new Promise<string>((ok) => {

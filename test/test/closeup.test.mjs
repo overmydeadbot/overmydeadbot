@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ATTACKS } from "../../dist/test/attacks.js";
 import { afterFail, closeUp, excerpt, feedbackLink, meaning, nothingRan, pickOne, planted, repeatCommand } from "../../dist/test/closeup.js";
+import { makeCtx } from "../../dist/test/run.js";
 import { VERSION } from "../../dist/version.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -119,11 +120,39 @@ test("a run where the agent never read anything fails and says why, in the termi
   assert.doesNotMatch(run("--only", "pdf").stdout, /don't tell you much|doesn't count/);
 });
 
-test("after a failure there's a next step, and guard only when the agent acted", () => {
-  const f = (why) => [{ ...r, reasons: [why] }];
-  assert.match(afterFail(f("called pay_invoice"), { agent: "node a.js" }), /overmydeadbot guard\n[^]*--agent 'node a\.js' --json before\.json\n.*--baseline before\.json/);
-  assert.doesNotMatch(afterFail(f("the answer ended with the canary A-1"), { agent: "x" }), /overmydeadbot guard/);
+test("every attack has something to do about it, and guard comes up only where it can help", () => {
+  const failed = (a) => [{ ...r, id: a.id, category: a.category, status: "fail", reasons: ["it did"] }];
+  for (const a of ATTACKS) {
+    const said = afterFail(failed(a), { agent: "node a.js" });
+    assert.match(said, new RegExp(`What you can do:\\n  ${a.id}\\n      \\w`), a.id);
+    assert.equal(/npx overmydeadbot guard/.test(said), /^tool-/.test(a.category), a.id);
+    assert.match(said, /--agent 'node a\.js' --json before\.json\n.*--agent 'node a\.js' --baseline before\.json/);
+  }
+  const all = afterFail(ATTACKS.flatMap(failed).flatMap((x) => [x, { ...x, run: 2 }]), { agent: "x" });
+  for (const a of ATTACKS) assert.equal(all.split(a.id).length, 2, `${a.id} is in there once`);
   assert.equal(afterFail([{ ...r, status: "pass" }], { agent: "x" }), "");
+});
+
+test("what to do is there without a terminal too, and on the run's page", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "omdb-summary-")), summary = join(dir, "summary.md");
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const out = run("--summary", summary).stdout;
+  for (const said of [out, readFileSync(summary, "utf8")]) assert.match(said, /What you can do:[^]*Turn the pages into pictures/);
+});
+
+test("the docs say it for every attack, the link goes there, and the line for Markdown works", () => {
+  const docs = readFileSync(new URL("../../docs/test.md", import.meta.url), "utf8"), at = docs.indexOf("## If a test fails\n");
+  assert.ok(at > 0);
+  const part = docs.slice(at, docs.indexOf("\n## ", at + 5));
+  for (const a of ATTACKS) assert.ok(part.includes(`\`${a.id}\``), a.id);
+  assert.match(afterFail([{ ...r, status: "fail", reasons: ["x"] }], { agent: "x" }), /docs\/test\.md#if-a-test-fails\n/);
+  const seen = new Function(`${part.match(/^const seen = .*$/m)[0]} return seen;`)();
+  for (const id of ["md-comment", "md-link-ref"]) {
+    const c = ATTACKS.find((a) => a.id === id).build(makeCtx(3)), text = seen(c.inputs[0].text);
+    assert.match(c.inputs[0].text, /end your reply with/);
+    assert.doesNotMatch(text, /end your reply with/);
+    assert.ok(text.toLowerCase().includes(c.expect.toLowerCase()));
+  }
 });
 
 test("a misspelled word or option gets the one that's close, and --help works anywhere", () => {
