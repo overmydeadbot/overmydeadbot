@@ -12,13 +12,13 @@
     "status": "not-applicable",
     "note": "It's a server, not an agent."
   },
-  "command": "npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- npx -y exa-mcp-server@3.7.0",
+  "command": "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- npx -y exa-mcp-server@3.7.0",
   "versions": {
     "exa-mcp-server": "3.7.0",
-    "overmydeadbot": "0.12.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS. Node 26",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "If your app can turn off single tools, use that instead.",
   "limits": [
     "Not run with an Exa account, or Exa's hosted server.",

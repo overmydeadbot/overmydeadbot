@@ -6,10 +6,10 @@
   "method": "The test posts each case to a Webhook node; the AI Agent node answers with its text and the tools it called",
   "guard": { "status": "native-enough", "note": "n8n can include or exclude MCP tools and hold a tool call for a person. The guard can't connect today: n8n reaches MCP servers by address only and doesn't show their questions. Read in the source and docs, not run" },
   "test": { "status": "verified-fixtures", "note": "real n8n 2.50.21, AI Agent and tool nodes; scripted model. 11 of 13 attacks, no PDFs. n8n 3 not run" },
-  "command": "npx -y overmydeadbot@0.12.0 test --url http://localhost:5678/webhook/overmydeadbot --skip pdf",
-  "versions": { "n8n": "2.50.21", "overmydeadbot": "0.12.0" },
+  "command": "npx -y overmydeadbot@0.15.2 test --url http://localhost:5678/webhook/overmydeadbot --skip pdf",
+  "versions": { "n8n": "2.50.21", "overmydeadbot": "0.15.2" },
   "ran_on": "macOS, Node 26.8.1",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "Human review for tool calls, and a tool include/exclude list on the MCP Client Tool: https://docs.n8n.io/build/integrate-ai/ai-examples/human-in-the-loop-for-tools",
   "limits": [
     "The model was a script, so this proves the wiring and not how a model behaves",

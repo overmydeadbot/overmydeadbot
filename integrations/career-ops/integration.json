@@ -12,13 +12,13 @@
     "status": "not-applicable",
     "note": "It's a server, not an agent."
   },
-  "command": "npx -y overmydeadbot@0.14.0 inspect --config overmydeadbot.yaml -- node /full/path/career-ops-plugin-workspace-mcp/bin/server.mjs --code-root /full/path/career-ops --data-root /full/path/my-data",
+  "command": "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- node /full/path/career-ops-plugin-workspace-mcp/bin/server.mjs --code-root /full/path/career-ops --data-root /full/path/my-data",
   "versions": {
     "career-ops-plugin-workspace-mcp": "0.1.2",
-    "overmydeadbot": "0.14.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS, Node 26",
-  "verified": "2026-12-30",
+  "verified": "2026-12-31",
   "native": "The plugin only reads, so it can't change your tracker. It has no setting for counts only. One is [asked for](https://github.com/career-ops-hq/career-ops/issues/10504), and if it ships, use that.",
   "limits": [
     "Status labels come through as you wrote them. A row marked \"Waiting on Acme\" puts Acme in the answer.",
@@ -42,7 +42,7 @@
       "If all you want is to ask how the search is going, the app only needs the counts. These two lines of rules hide the rest."
     ],
     "audience": "You track your job search in [Career-Ops](https://github.com/career-ops-hq/career-ops) and use its [workspace-mcp plugin](https://github.com/theridgerugby/career-ops-plugin-workspace-mcp), or want to.",
-    "supports": "I ran this on plugin 0.1.2, with Career-Ops from its main branch on 2026-12-30. The rules name the one tool that's allowed, so a tool that a later version adds stays hidden.",
+    "supports": "I ran this on plugin 0.1.2, with Career-Ops from its main branch on 2026-12-31. The rules name the one tool that's allowed, so a tool that a later version adds stays hidden.",
     "setup": [
       {
         "do": "Save these rules as `overmydeadbot.yaml`, somewhere that stays put.",
@@ -56,7 +56,7 @@
           "  \"mcpServers\": {",
           "    \"career-ops-workspace\": {",
           "      \"command\": \"npx\",",
-          "      \"args\": [\"-y\", \"overmydeadbot@0.14.0\", \"--config\", \"/full/path/overmydeadbot.yaml\", \"--\",",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.15.2\", \"--config\", \"/full/path/overmydeadbot.yaml\", \"--\",",
           "        \"node\", \"/full/path/career-ops-plugin-workspace-mcp/bin/server.mjs\",",
           "        \"--code-root\", \"/full/path/career-ops\", \"--data-root\", \"/full/path/my-data\"]",
           "    }",

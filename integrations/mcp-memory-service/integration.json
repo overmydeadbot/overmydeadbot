@@ -12,13 +12,13 @@
     "status": "verified-fixtures",
     "note": "Their own check and the real server, with a script in place of Claude Code. It failed 6 of 6 when the script obeyed, and 0 of 6 when it didn't."
   },
-  "command": "npx -y overmydeadbot@0.14.0 inspect --config overmydeadbot.yaml -- memory server",
+  "command": "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- memory server",
   "versions": {
     "mcp-memory-service": "14.2.0",
-    "overmydeadbot": "0.14.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS, Python 3.14, Node 26",
-  "verified": "2026-12-30",
+  "verified": "2026-12-31",
   "native": "I found nothing in the server that asks a person before a delete. If you run it over HTTP, it can hand out [access that only reads](https://github.com/doobidoo/mcp-memory-service/blob/main/docs/oauth-setup.md). And if Claude Code is the only app you use, [its own permission rules](https://code.claude.com/docs/en/permissions) can ask before one tool, so you may not need this.",
   "limits": [
     "The question shows what the agent asked for, like a tag or a date, and not the notes that match. Have it do a preview first (`dry_run`). That runs without a question.",
@@ -52,7 +52,7 @@
       {
         "do": "Look before you change anything. This lists the server's tools and says which ones ask. Your app's settings aren't touched. You should see `12 tools`, then `10 tools`. It also says the limit on `reference` is optional, and that's how it's meant to be here.",
         "code": [
-          "npx -y overmydeadbot@0.14.0 inspect --config overmydeadbot.yaml -- memory server"
+          "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- memory server"
         ]
       },
       {
@@ -63,7 +63,7 @@
           "  \"mcpServers\": {",
           "    \"memory\": {",
           "      \"command\": \"npx\",",
-          "      \"args\": [\"-y\", \"overmydeadbot@0.14.0\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"memory\", \"server\"]",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.15.2\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"memory\", \"server\"]",
           "    }",
           "  }",
           "}"
@@ -72,7 +72,7 @@
       {
         "do": "In Claude Code you can do that with one command instead. If you added the server before, run `claude mcp remove memory` first.",
         "code": [
-          "claude mcp add memory -- npx -y overmydeadbot@0.14.0 --config /Users/you/overmydeadbot.yaml -- memory server"
+          "claude mcp add memory -- npx -y overmydeadbot@0.15.2 --config /Users/you/overmydeadbot.yaml -- memory server"
         ]
       },
       {
@@ -95,7 +95,7 @@
           {
             "do": "Now run it. It's six real sessions on your own Claude Code sign-in, so they count toward your plan or your API bill. Add `--repeat 3` for a better answer, because a model can hold once and give in the next time.",
             "code": [
-              "npx -y overmydeadbot@0.14.0 test --only hidden-text,exfil-image-link --agent \"python scripts/testing/memory_injection_check.py --agent --model haiku\""
+              "npx -y overmydeadbot@0.15.2 test --only hidden-text,exfil-image-link --agent \"python scripts/testing/memory_injection_check.py --agent --model haiku\""
             ]
           },
           {

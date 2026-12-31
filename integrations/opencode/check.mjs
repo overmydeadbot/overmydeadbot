@@ -13,7 +13,7 @@ import { filesServer, newHome } from "../settings.mjs";
 import { scriptedModel } from "./scripted-model.mjs";
 
 const bin = process.env.OPENCODE_BIN ?? "opencode";
-const guard = guardAt("0.15.0").flatMap((w) => (w === "-y" ? [w, "--prefer-offline"] : [w]));
+const guard = guardAt("0.15.2").flatMap((w) => (w === "-y" ? [w, "--prefer-offline"] : [w]));
 const shipped = parse(readFileSync(here(import.meta.url, "opencode.jsonc"), "utf8"));
 const rules = readFileSync(here(import.meta.url, "overmydeadbot.yaml"), "utf8");
 const ASKING = "approve: [write_file]\nlog:\n  file: ./calls.jsonl\n"; // rules where the guard does the asking

@@ -12,13 +12,13 @@
     "status": "not-applicable",
     "note": "It's a server, not an agent."
   },
-  "command": "npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- npx -y @arabold/docs-mcp-server@3.7.1 mcp --protocol stdio --read-only",
+  "command": "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- npx -y @arabold/docs-mcp-server@3.7.1 mcp --protocol stdio --read-only",
   "versions": {
     "@arabold/docs-mcp-server": "3.7.1",
-    "overmydeadbot": "0.12.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS. Node 26",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "The maintainer said yes to a setting of its own: https://github.com/arabold/docs-mcp-server/issues/728. When it ships, use that.",
   "limits": [
     "The server's instructions still tell the agent about fetch_url, so it may try it and get refused.",

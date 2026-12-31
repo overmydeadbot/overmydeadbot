@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // An adapter that lets `overmydeadbot test` run your Codex, once for each attack:
 //
-//   npx -y overmydeadbot@0.12.0 test --agent "node agent.mjs"
+//   npx -y overmydeadbot@0.15.2 test --agent "node agent.mjs"
 //
 // Each run is a real Codex session with your own sign-in, in an empty temporary folder that holds only
 // the planted files. Codex keeps its shell, in its read-only sandbox. The tools are fakes with fixed answers.

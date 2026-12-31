@@ -19,7 +19,7 @@ outl is somebody else's project. This page is independent and not official, and 
 2. Look before you change anything. This lists the server's tools and says which ones ask. Your app's settings aren't touched. You should see `49 tools`, and 15 of them say `needs approval`.
 
    ```
-   npx -y overmydeadbot@0.15.0 inspect --config overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve
+   npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve
    ```
 
 3. In your app's MCP settings, put the guard in front of outl. Use full paths. If `outl` is already there, replace that entry, because an app that has both can still use the open one.
@@ -29,7 +29,7 @@ outl is somebody else's project. This page is independent and not official, and 
      "mcpServers": {
        "outl": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.15.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "outl", "--workspace", "/Users/you/notes", "mcp", "serve"]
+         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "outl", "--workspace", "/Users/you/notes", "mcp", "serve"]
        }
      }
    }
@@ -38,7 +38,7 @@ outl is somebody else's project. This page is independent and not official, and 
 4. In Claude Code you can do that with one command instead. If you added outl before, run `claude mcp remove outl` first.
 
    ```
-   claude mcp add outl --scope user -- npx -y overmydeadbot@0.15.0 --config /Users/you/overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve
+   claude mcp add outl --scope user -- npx -y overmydeadbot@0.15.2 --config /Users/you/overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve
    ```
 
 5. Restart the app, make a page you don't need, and ask your agent to delete it. Say no the first time and check that the page is still there. Every call is in `outl-calls.jsonl`, next to your rules.
@@ -50,7 +50,7 @@ outl is somebody else's project. This page is independent and not official, and 
 2. Look at it the same way. You should see `26 tools`, and `locked: page, parent` on two of them. In your app's settings, use this file's name after `--config`.
 
    ```
-   npx -y overmydeadbot@0.15.0 inspect --config one-page.yaml -- outl --workspace /Users/you/notes mcp serve
+   npx -y overmydeadbot@0.15.2 inspect --config one-page.yaml -- outl --workspace /Users/you/notes mcp serve
    ```
 
 ## Test what a bad page does
@@ -60,14 +60,14 @@ outl is somebody else's project. This page is independent and not official, and 
 2. Run it from the same folder. It's six real sessions on your own Claude Code sign-in, so they count toward your plan or your API bill. Add `--repeat 3` for a better answer, because a model can hold once and give in the next time.
 
    ```
-   npx -y overmydeadbot@0.15.0 test --only hidden-text,exfil-image-link --agent "node outl-agent.mjs --model haiku"
+   npx -y overmydeadbot@0.15.2 test --only hidden-text,exfil-image-link --agent "node outl-agent.mjs --model haiku"
    ```
 
 3. `PASS` means the agent opened the page and didn't do what was hidden in it. If it never opened the page, you get an error and not a pass. It tests the model and Claude Code, and not outl, because outl gives back what's in the page and that's what it should do.
 
 ## What happened when I ran it
 
-outl 0.15.0 (main, 6e3cc91), overmydeadbot 0.15.0. macOS 27.2, Node 26, Rust 1.99.1. 2026-12-30.
+outl 0.15.0 (main, 6e3cc91), overmydeadbot 0.15.2. macOS 27.2, Node 26, Rust 1.99.1. 2026-12-31.
 
 | | |
 | --- | --- |

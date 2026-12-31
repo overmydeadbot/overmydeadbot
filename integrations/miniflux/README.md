@@ -11,7 +11,7 @@ You need Node 18 or later and miniflux-mcp 0.9.1.
 
    ```
    export MINIFLUX_URL=http://localhost:8080 MINIFLUX_API_KEY=...
-   npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- miniflux-mcp
+   npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- miniflux-mcp
    ```
 
    You should see `44 tools` and then `6 tools`. If a name in the rules matches nothing, it says so.
@@ -22,7 +22,7 @@ You need Node 18 or later and miniflux-mcp 0.9.1.
      "mcpServers": {
        "miniflux": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.12.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "/path/to/miniflux-mcp"],
+         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "/path/to/miniflux-mcp"],
          "env": { "MINIFLUX_URL": "http://localhost:8080", "MINIFLUX_API_KEY": "..." }
        }
      }

@@ -12,13 +12,13 @@
     "status": "not-applicable",
     "note": "It's a server, not an agent."
   },
-  "command": "npx -y overmydeadbot@0.12.0 --read-only -- npx -y @digitalocean/mcp@1.8.1 --services droplets,databases,doks",
+  "command": "npx -y overmydeadbot@0.15.2 --read-only -- npx -y @digitalocean/mcp@1.8.1 --services droplets,databases,doks",
   "versions": {
     "@digitalocean/mcp": "1.8.1",
-    "overmydeadbot": "0.12.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS. Node 26",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "A DigitalOcean token that can only read is the hard limit. Start with that. A read-only option in the server is asked for: https://github.com/digitalocean-labs/mcp-digitalocean/issues/273.",
   "limits": [
     "Not run with a DigitalOcean account, or DigitalOcean's hosted server.",

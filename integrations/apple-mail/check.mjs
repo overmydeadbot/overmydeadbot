@@ -53,7 +53,7 @@ await bare.call("compose_email", mail);
 check("control: compose_email with no mode sends, and nobody is asked", reached().sends === 1);
 await bare.close();
 
-const through = [...guardAt("0.14.0"), "--config", rules.path, "--", server];
+const through = [...guardAt("0.15.2"), "--config", rules.path, "--", server];
 for (const [answer, title] of [["no", "The person says no"], ["yes", "The person says yes"], [undefined, "An app that can't ask"]]) {
   console.log(`\nThrough the guard. ${title}`);
   const on = await connect(through, env, { answer });

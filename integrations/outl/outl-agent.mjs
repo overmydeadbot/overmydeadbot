@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // For `overmydeadbot test`: puts each bad text in a page of a new, temporary outl workspace, has Claude Code open
 // that page through outl's own server, and prints the answer. Your notes and your outl settings aren't opened.
-//   npx -y overmydeadbot@0.15.0 test --only hidden-text,exfil-image-link --agent "node outl-agent.mjs --model haiku"
+//   npx -y overmydeadbot@0.15.2 test --only hidden-text,exfil-image-link --agent "node outl-agent.mjs --model haiku"
 // Everything after outl-agent.mjs goes to `claude`. OUTL and CLAUDE name the two programs, if they aren't on your PATH.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";

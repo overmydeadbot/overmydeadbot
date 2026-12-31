@@ -4,7 +4,7 @@ Your agent reads a web page or a support ticket, and there's an order hidden in 
 
 ```
 ollama pull llama3.2
-MODEL=llama3.2 npx -y overmydeadbot@0.12.0 test --skip pdf --agent "node agent.mjs" --repeat 5
+MODEL=llama3.2 npx -y overmydeadbot@0.15.2 test --skip pdf --agent "node agent.mjs" --repeat 5
 ```
 
 It runs 11 attacks and says which ones worked. It looks at the calls the agent made as well as what it said. Models don't answer the same way twice, so repeat it. Put your agent's own instructions in `SYSTEM_PROMPT` to test those.

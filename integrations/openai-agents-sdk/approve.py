@@ -12,7 +12,7 @@ from agents.mcp import MCPServerStdio
 
 set_tracing_disabled(True)  # by default the SDK sends a trace of every run to OpenAI
 HERE = Path(__file__).parent
-GUARD = ["npx", "-y", "overmydeadbot@0.12.0", "--config", str(HERE / "rules.yaml"), "--"]
+GUARD = ["npx", "-y", "overmydeadbot@0.15.2", "--config", str(HERE / "rules.yaml"), "--"]
 SERVER = [sys.executable, str(HERE.parent / "fastmcp" / "server.py")]
 READS = {"list_notes", "read_note"}
 

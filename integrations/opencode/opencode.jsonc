@@ -5,7 +5,7 @@
       "files": {
         "type": "local",
         // The guard, your rules, then the command that starts your server.
-        "command": ["npx", "-y", "--prefer-offline", "overmydeadbot@0.15.0", "--config", "/full/path/to/overmydeadbot.yaml", "--", "your-server", "its-arguments"],
+        "command": ["npx", "-y", "--prefer-offline", "overmydeadbot@0.15.2", "--config", "/full/path/to/overmydeadbot.yaml", "--", "your-server", "its-arguments"],
       },
     },
   },

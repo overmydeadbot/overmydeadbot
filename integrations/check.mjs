@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 // The published package by default. OVERMYDEADBOT_CLI points at a local build instead.
 export const guardAt = (version) => (process.env.OVERMYDEADBOT_CLI ? [process.execPath, process.env.OVERMYDEADBOT_CLI] : ["npx", "-y", `overmydeadbot@${version}`]);
-export const guard = guardAt("0.12.0");
+export const guard = guardAt("0.15.2");
 // Optional: a command that puts every server in a sandbox, like "sandbox-exec -f box.sb".
 export const box = process.env.SANDBOX ? process.env.SANDBOX.split(" ") : [];
 

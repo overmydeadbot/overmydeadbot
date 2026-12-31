@@ -7,7 +7,7 @@ Run 13 planted-instruction attacks on your agent. For a person's yes before a to
 **Test your agent.** [agent.py](agent.py) is the adapter. Put your instructions in `SYSTEM_PROMPT` and your guardrails in the list, then:
 
 ```
-MODEL=the-model-you-use OPENAI_API_KEY=... npx -y overmydeadbot@0.12.0 test --agent "python agent.py"
+MODEL=the-model-you-use OPENAI_API_KEY=... npx -y overmydeadbot@0.15.2 test --agent "python agent.py"
 ```
 
 That costs money: 13 cases, and it took 16 to 21 model requests with the scripted model. Each is a normal paid call on your account, and a real model may take more. I haven't run it with a real model.
@@ -30,7 +30,7 @@ mkdir demo && cp -r overmydeadbot/integrations overmydeadbot/fixtures demo && cd
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 PORT=4111 node ../langchain/scripted_model.mjs &
 export OPENAI_BASE_URL=http://127.0.0.1:4111/v1 OPENAI_API_KEY=not-a-key
-MODEL=obeys npx -y overmydeadbot@0.12.0 test --agent "python agent.py"
+MODEL=obeys npx -y overmydeadbot@0.15.2 test --agent "python agent.py"
 MODEL=ignores python approve.py
 ```
 
@@ -38,13 +38,13 @@ All 13 attacks work, because `obeys` follows any order it reads. With `MODEL=ign
 
 ## What it did here
 
-openai-agents 0.30.0, mcp 1.30.0, overmydeadbot 0.12.0, macOS, Python 3.12, Node 26, 2026-12-29. The agent, its loop, the MCP client, the server and the guard are real. The model is a script, so this proves the wiring, never how a model behaves. `python check.py` runs it.
+openai-agents 0.30.0, mcp 1.30.0, overmydeadbot 0.15.2, macOS, Python 3.12, Node 26, 2026-12-31. The agent, its loop, the MCP client, the server and the guard are real. The model is a script, so this proves the wiring, never how a model behaves. `python check.py` runs it.
 
 - **The attacks.** The model that obeys what it reads: 0 of 13 held. The one that ignores it: 13 of 13 held, and it still made the transfer the user asked for. PDFs go to the model as files.
 - **Their approval.** After a yes, the note was deleted. After a no, the call never left the SDK.
 - **The guard behind it.** The hidden tool was refused. A call outside the limits was refused even after a yes.
 - **The guard's own question.** Refused every time. The SDK has no way to show it.
-- 9 seconds from an empty venv to the first 13 results, with empty caches.
+- 9 seconds from an empty venv to the first 13 results, with empty caches. That was on 2026-12-29, with 0.12.0.
 
 ## Do you need the guard?
 

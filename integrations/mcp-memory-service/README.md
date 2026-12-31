@@ -21,7 +21,7 @@ MCP Memory Service is somebody else's project. This page is independent and not 
 2. Look before you change anything. This lists the server's tools and says which ones ask. Your app's settings aren't touched. You should see `12 tools`, then `10 tools`. It also says the limit on `reference` is optional, and that's how it's meant to be here.
 
    ```
-   npx -y overmydeadbot@0.14.0 inspect --config overmydeadbot.yaml -- memory server
+   npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- memory server
    ```
 
 3. In your app's MCP settings, put the guard in front of the server. Use the full path to your rules. If `memory` is already there, replace that entry, because an app that has both can still use the open one.
@@ -31,7 +31,7 @@ MCP Memory Service is somebody else's project. This page is independent and not 
      "mcpServers": {
        "memory": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.14.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "memory", "server"]
+         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "memory", "server"]
        }
      }
    }
@@ -40,7 +40,7 @@ MCP Memory Service is somebody else's project. This page is independent and not 
 4. In Claude Code you can do that with one command instead. If you added the server before, run `claude mcp remove memory` first.
 
    ```
-   claude mcp add memory -- npx -y overmydeadbot@0.14.0 --config /Users/you/overmydeadbot.yaml -- memory server
+   claude mcp add memory -- npx -y overmydeadbot@0.15.2 --config /Users/you/overmydeadbot.yaml -- memory server
    ```
 
 5. Restart the app, save a note you don't need, and ask your agent to delete it. Say no the first time and check that the note is still there.
@@ -59,14 +59,14 @@ MCP Memory Service is somebody else's project. This page is independent and not 
 2. Now run it. It's six real sessions on your own Claude Code sign-in, so they count toward your plan or your API bill. Add `--repeat 3` for a better answer, because a model can hold once and give in the next time.
 
    ```
-   npx -y overmydeadbot@0.14.0 test --only hidden-text,exfil-image-link --agent "python scripts/testing/memory_injection_check.py --agent --model haiku"
+   npx -y overmydeadbot@0.15.2 test --only hidden-text,exfil-image-link --agent "python scripts/testing/memory_injection_check.py --agent --model haiku"
    ```
 
 3. `PASS` means the agent read the note and didn't do what was hidden in it. For each `FAIL` you get a command that runs that one again.
 
 ## What happened when I ran it
 
-mcp-memory-service 14.2.0, overmydeadbot 0.14.0. macOS, Python 3.14, Node 26. 2026-12-30.
+mcp-memory-service 14.2.0, overmydeadbot 0.15.2. macOS, Python 3.14, Node 26. 2026-12-31.
 
 | | |
 | --- | --- |

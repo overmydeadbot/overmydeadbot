@@ -3,7 +3,7 @@
 [@digitalocean/mcp](https://github.com/digitalocean-labs/mcp-digitalocean) 1.8.1 has 494 tools and marks each one as reading or changing something. One flag keeps the 237 that read:
 
 ```
-npx -y overmydeadbot@0.12.0 --read-only -- npx -y @digitalocean/mcp@1.8.1 --services droplets,databases,doks
+npx -y overmydeadbot@0.15.2 --read-only -- npx -y @digitalocean/mcp@1.8.1 --services droplets,databases,doks
 ```
 
 Some of those reads hand over a login: a kubeconfig, a database user, Docker credentials that can include write access. [overmydeadbot.yaml](overmydeadbot.yaml) takes those six out too.
@@ -16,13 +16,13 @@ Some of those reads hand over a login: a kubeconfig, a database user, Docker cre
 
    ```
    export DIGITALOCEAN_API_TOKEN=...
-   npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- npx -y @digitalocean/mcp@1.8.1 --services droplets,databases,doks
+   npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- npx -y @digitalocean/mcp@1.8.1 --services droplets,databases,doks
    ```
 
 2. In your app's MCP settings, the command is `npx` and the arguments are:
 
    ```json
-   ["-y", "overmydeadbot@0.12.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "@digitalocean/mcp@1.8.1", "--services", "droplets,databases,doks"]
+   ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "@digitalocean/mcp@1.8.1", "--services", "droplets,databases,doks"]
    ```
 
 To undo it, put your old entry back.

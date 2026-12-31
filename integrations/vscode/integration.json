@@ -12,12 +12,12 @@
     "status": "unsupported",
     "note": "There's no adapter that runs the app yet."
   },
-  "command": "npx -y overmydeadbot@0.12.0 guard --app vscode",
+  "command": "npx -y overmydeadbot@0.15.2 guard --app vscode",
   "versions": {
-    "overmydeadbot": "0.12.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS 27.2, Node 26.8. The app wasn't opened",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "It has its own approval for each tool, and you can turn single tools off. If that's all you need, use it. https://code.visualstudio.com/docs/copilot/agents/agent-tools",
   "limits": [
     "VS Code 1.151 and Copilot's command line 1.0.129 were last tested by hand under the old name, mcp-scope.",

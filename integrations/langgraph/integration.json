@@ -7,9 +7,9 @@
   "guard": { "status": "verified-local", "note": "real graph, server and saved run, tool calls written by hand" },
   "test": { "status": "verified-fixtures", "note": "scripted model, real LangGraph loop, all 13 attacks" },
   "command": "python guard.py delete shed",
-  "versions": { "langgraph": "1.3.6", "langchain": "1.7.1", "fastmcp": "4.2.12", "langgraph-checkpoint-sqlite": "3.2.0", "langchain-openai": "1.8.11", "overmydeadbot": "0.12.0" },
+  "versions": { "langgraph": "1.3.6", "langchain": "1.7.1", "fastmcp": "4.2.12", "langgraph-checkpoint-sqlite": "3.2.0", "langchain-openai": "1.8.11", "overmydeadbot": "0.15.2" },
   "ran_on": "macOS, Node 26, Python 3.12",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "LangGraph's own interrupt() already pauses and saves a run. If you own the graph and know which calls are risky, that's enough: https://docs.langchain.com/oss/python/langgraph/interrupts",
   "limits": [
     "MCPAdapter alone can't show the guard's question, so calls that need a yes are refused",

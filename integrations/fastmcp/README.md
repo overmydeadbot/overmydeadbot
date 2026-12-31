@@ -13,7 +13,7 @@ async def ask_person(message, response_type, params, context):
     return {"answer": choices[picked]}       # the choice, not only an accept
 
 Client(
-    StdioTransport("npx", ["-y", "overmydeadbot@0.12.0", "--config", "/full/path/rules.yaml", "--", "python", "/full/path/server.py"], cwd="/"),
+    StdioTransport("npx", ["-y", "overmydeadbot@0.15.2", "--config", "/full/path/rules.yaml", "--", "python", "/full/path/server.py"], cwd="/"),
     elicitation_handler=ask_person,
     mode="legacy",
 )
@@ -36,7 +36,7 @@ It reads a note, gets refused when it calls a hidden tool, then asks you before 
 
 ## What it did here
 
-FastMCP 4.2.12 (MCP SDK 2.4.1), overmydeadbot 0.12.0, macOS, Python 3.12, Node 26, 2026-12-29. Real client, real server. `python check.py` runs all of it.
+FastMCP 4.2.12 (MCP SDK 2.4.1), overmydeadbot 0.15.2, macOS, Python 3.12, Node 26, 2026-12-31. Real client, real server. `python check.py` runs all of it.
 
 | How the client answers | `delete_note` |
 | --- | --- |
@@ -49,7 +49,7 @@ FastMCP 4.2.12 (MCP SDK 2.4.1), overmydeadbot 0.12.0, macOS, Python 3.12, Node 2
 
 Reads went through without a question. The hidden tool was refused and the notes stayed.
 
-8 seconds from an empty venv to the first question, with empty caches.
+8 seconds from an empty venv to the first question, with empty caches. That was on 2026-12-29, with 0.12.0.
 
 ## If you write the server
 
@@ -73,7 +73,7 @@ Write `destructiveHint: False` on tools that only add. If you leave it out, MCP'
 See what your own server looks like:
 
 ```
-npx -y overmydeadbot@0.12.0 inspect --read-only -- python /full/path/your_server.py
+npx -y overmydeadbot@0.15.2 inspect --read-only -- python /full/path/your_server.py
 ```
 
 If you write both the server and the client, you may not need the guard: `ctx.elicit()` inside the tool asks the person too. The guard is for servers you didn't write, or rules you want outside the code. FastMCP's `Approval` app is something else: the model decides to call it, so it doesn't hold a call back.

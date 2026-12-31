@@ -18,7 +18,7 @@ import { parse as parseToml } from "smol-toml";
 import { parse as parseJsonc } from "jsonc-parser";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-export const VERSION = "0.12.0";
+export const VERSION = "0.15.2";
 /** The published package by default, or a local build. */
 export const guard = process.env.OVERMYDEADBOT_CLI ? [process.execPath, resolve(process.env.OVERMYDEADBOT_CLI)] : ["npx", "-y", `overmydeadbot@${VERSION}`];
 export const filesServer = join(HERE, "files-server.mjs");

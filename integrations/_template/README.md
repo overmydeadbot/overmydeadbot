@@ -23,7 +23,7 @@ One sentence on what you get.
 ## Set it up
 
 ```
-npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- <its server command>
+npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- <its server command>
 ```
 
 ## Try it

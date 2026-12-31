@@ -31,7 +31,7 @@ const counts = await bare.call("workspace_summary");
 await bare.close();
 
 console.log("\nThrough the guard");
-const on = await connect([...guardAt("0.14.0"), "--config", rules.path, "--", ...command]);
+const on = await connect([...guardAt("0.15.2"), "--config", rules.path, "--", ...command]);
 const shown = await on.names();
 check("the app sees one tool", shown.join() === "workspace_summary", shown.join(", "));
 const same = await on.call("workspace_summary");

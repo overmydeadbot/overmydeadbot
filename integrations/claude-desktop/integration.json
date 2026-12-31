@@ -12,12 +12,12 @@
     "status": "unsupported",
     "note": "There's no adapter that runs the app yet."
   },
-  "command": "npx -y overmydeadbot@0.12.0 guard --app claude-desktop",
+  "command": "npx -y overmydeadbot@0.15.2 guard --app claude-desktop",
   "versions": {
-    "overmydeadbot": "0.12.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS 27.2, Node 26.8. The app wasn't opened",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "It asks before it uses a local server's tool. If that's all you need, use that. https://modelcontextprotocol.io/docs/2026-07-28/develop/connect-local-servers",
   "limits": [
     "Never tested by hand in Claude Desktop.",

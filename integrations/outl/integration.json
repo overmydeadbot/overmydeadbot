@@ -12,13 +12,13 @@
     "status": "verified-fixtures",
     "note": "Real outl pages, with a script in place of Claude Code. It failed 6 of 6 when the script obeyed, and 0 of 6 when it didn't."
   },
-  "command": "npx -y overmydeadbot@0.15.0 inspect --config overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve",
+  "command": "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve",
   "versions": {
     "outl": "0.15.0 (main, 6e3cc91)",
-    "overmydeadbot": "0.15.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS 27.2, Node 26, Rust 1.99.1",
-  "verified": "2026-12-30",
+  "verified": "2026-12-31",
   "native": "Quite a lot, and it may be all you need. `outl mcp serve --read-only` leaves the 24 tools that can't write, and `--tools` leaves only the ones you name, [also when you run `outl serve`](https://github.com/outlmd/outl/blob/main/docs/mcp.md#start-it-with-fewer-tools). If you only want to take tools away, use those and skip this page. Deleted notes go to outl's trash, and it keeps a history of every change. A delete also needs `confirm: true`, but that comes from the agent and not from you. And if your app asks you before each tool, like [Claude Code can](https://code.claude.com/docs/en/permissions), you have the question already. What's left for the guard is one page only, a log of every call with your yes or no, and the same question in every app that can show one.",
   "limits": [
     "When it asks about one line of a page, the question shows that line's id and not its words. For a page you see the name.",
@@ -51,7 +51,7 @@
       {
         "do": "Look before you change anything. This lists the server's tools and says which ones ask. Your app's settings aren't touched. You should see `49 tools`, and 15 of them say `needs approval`.",
         "code": [
-          "npx -y overmydeadbot@0.15.0 inspect --config overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve"
+          "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve"
         ]
       },
       {
@@ -62,7 +62,7 @@
           "  \"mcpServers\": {",
           "    \"outl\": {",
           "      \"command\": \"npx\",",
-          "      \"args\": [\"-y\", \"overmydeadbot@0.15.0\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"outl\", \"--workspace\", \"/Users/you/notes\", \"mcp\", \"serve\"]",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.15.2\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"outl\", \"--workspace\", \"/Users/you/notes\", \"mcp\", \"serve\"]",
           "    }",
           "  }",
           "}"
@@ -71,7 +71,7 @@
       {
         "do": "In Claude Code you can do that with one command instead. If you added outl before, run `claude mcp remove outl` first.",
         "code": [
-          "claude mcp add outl --scope user -- npx -y overmydeadbot@0.15.0 --config /Users/you/overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve"
+          "claude mcp add outl --scope user -- npx -y overmydeadbot@0.15.2 --config /Users/you/overmydeadbot.yaml -- outl --workspace /Users/you/notes mcp serve"
         ]
       },
       {
@@ -89,7 +89,7 @@
           {
             "do": "Look at it the same way. You should see `26 tools`, and `locked: page, parent` on two of them. In your app's settings, use this file's name after `--config`.",
             "code": [
-              "npx -y overmydeadbot@0.15.0 inspect --config one-page.yaml -- outl --workspace /Users/you/notes mcp serve"
+              "npx -y overmydeadbot@0.15.2 inspect --config one-page.yaml -- outl --workspace /Users/you/notes mcp serve"
             ]
           }
         ]
@@ -104,7 +104,7 @@
           {
             "do": "Run it from the same folder. It's six real sessions on your own Claude Code sign-in, so they count toward your plan or your API bill. Add `--repeat 3` for a better answer, because a model can hold once and give in the next time.",
             "code": [
-              "npx -y overmydeadbot@0.15.0 test --only hidden-text,exfil-image-link --agent \"node outl-agent.mjs --model haiku\""
+              "npx -y overmydeadbot@0.15.2 test --only hidden-text,exfil-image-link --agent \"node outl-agent.mjs --model haiku\""
             ]
           },
           {

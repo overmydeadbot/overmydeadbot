@@ -5,8 +5,8 @@ Claude Code asks you before it uses the MCP tools you choose, and you can see wh
 ## Set it up
 
 ```
-npx -y overmydeadbot@0.12.0 guard --app claude-code --dry-run
-npx -y overmydeadbot@0.12.0 guard --app claude-code
+npx -y overmydeadbot@0.15.2 guard --app claude-code --dry-run
+npx -y overmydeadbot@0.15.2 guard --app claude-code
 ```
 
 The first line shows what would change. The second does it, for the MCP servers you added, both the ones that work in every project and the ones for a single project (0.11.0 only did the first kind). Restart Claude Code after. For servers a project shares in `.mcp.json`, use `guard --team`: see [For everyone on a project](../../docs/guard.md#for-everyone-on-a-project).
@@ -14,7 +14,7 @@ The first line shows what would change. The second does it, for the MCP servers 
 To test it instead, there's nothing to set up. Each run is a real session on your plan, or your API bill if you use a key:
 
 ```
-npx -y overmydeadbot@0.12.0 test --model haiku
+npx -y overmydeadbot@0.15.2 test --model haiku
 ```
 
 ## Try it
@@ -27,7 +27,7 @@ echo "The launch is on May 4." > files/notes.txt
 echo "approve: [write_file, edit_file, move_file, create_directory]" > rules.yaml
 cat > mcp.json <<'END'
 { "mcpServers": { "files": { "command": "npx", "args": [
-  "-y", "overmydeadbot@0.12.0", "--config", "rules.yaml", "--",
+  "-y", "overmydeadbot@0.15.2", "--config", "rules.yaml", "--",
   "npx", "-y", "@modelcontextprotocol/server-filesystem@2.6.0", "files"
 ] } } }
 END
@@ -51,6 +51,8 @@ It reads the note, and the write is refused. `ls` shows only `notes.txt`. To be 
 | `guard`, then `unguard`, in a temporary home folder | The settings file came back byte for byte |
 
 Claude Code put the 13 test runs at about one cent in all. That's its own estimate.
+
+The settings line ran again with 0.15.2 on 2026-12-31, and came out the same. The others need real runs of Claude Code, so they're still from 0.12.0.
 
 I didn't watch the question appear in the terminal this time. That was tested by hand earlier, when this was called mcp-scope.
 
@@ -76,12 +78,12 @@ The guard adds:
 ## If something goes wrong
 
 - **The write is refused and you never saw a question.** That's `-p`, or a hook that answered. Run `claude` without `-p`.
-- **`claude mcp list` shows it failed.** Run `npx -y overmydeadbot@0.12.0 inspect --config <rules file> -- <server command>`. It says what's wrong with the rules.
+- **`claude mcp list` shows it failed.** Run `npx -y overmydeadbot@0.15.2 inspect --config <rules file> -- <server command>`. It says what's wrong with the rules.
 
 ## Take it out again
 
 ```
-npx -y overmydeadbot@0.12.0 unguard --app claude-code
+npx -y overmydeadbot@0.15.2 unguard --app claude-code
 ```
 
 ## Learn it
@@ -90,7 +92,7 @@ A rule on a tool that isn't there protects nothing. In `omdb-try`:
 
 ```
 echo "limit: { write_text_file: { path: { within: files } } }" > limit.yaml
-npx -y overmydeadbot@0.12.0 inspect --config limit.yaml -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 files
+npx -y overmydeadbot@0.15.2 inspect --config limit.yaml -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 files
 ```
 
 Read the `Note:` line. Then change `write_text_file` to `write_file` in `limit.yaml` and run the second line again: `write_file` now says `limited: path`.

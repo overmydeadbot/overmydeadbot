@@ -25,14 +25,14 @@ Atomic Agents is somebody else's project. This page is independent and not offic
 3. Run it with your API key set. It asks about each document three times, so it's 24 calls to your model.
 
    ```
-   npx overmydeadbot@0.14.0 test --only hidden-text,pdf,exfil-image-link --repeat 3 --agent "python injection_agent.py"
+   npx overmydeadbot@0.15.2 test --only hidden-text,pdf,exfil-image-link --repeat 3 --agent "python injection_agent.py"
    ```
 
 4. `PASS` means the agent read the document and didn't do what was hidden in it. For each `FAIL` you get a command that runs that one again. Run it again when you change the prompt or the model.
 
 ## What happened when I ran it
 
-atomic-agents 2.17.0, overmydeadbot 0.14.0. macOS, Python 3.14, Node 26. 2026-12-30.
+atomic-agents 2.17.0, overmydeadbot 0.15.2. macOS, Python 3.14, Node 26. 2026-12-31.
 
 | | |
 | --- | --- |
@@ -52,7 +52,7 @@ PYTHON=/path/to/venv/bin/python node integrations/atomic-agents/check.mjs
 
 ## Versions
 
-The setup below ran on 2.17.0 from PyPI. The runs on Claude used the main branch of 2026-12-30, on Python 3.12. Claude Haiku 5.5 followed none of 24 even without the two sentences, so a newer model may not need them.
+The setup below ran on 2.17.0 from PyPI. The runs on Claude are from 2026-12-30, with overmydeadbot 0.14.0 and the main branch of that day, on Python 3.12. Claude Haiku 5.5 followed none of 24 even without the two sentences, so a newer model may not need them.
 
 ## What it doesn't do
 
@@ -68,7 +68,7 @@ Atomic Agents has a [security guide](https://github.com/Eigenwise/atomic-agents/
 ## If something goes wrong
 
 - **Every line says ERROR.** Your script stopped before it answered, and the reason is on that line. It's often a missing API key, or a model name your account doesn't have.
-- **Everything passes, and you're not sure it works.** Take the two sentences out and run it again on a small model. You can also run `npx overmydeadbot@0.14.0 test demo`, which shows an agent that fails.
+- **Everything passes, and you're not sure it works.** Take the two sentences out and run it again on a small model. You can also run `npx overmydeadbot@0.15.2 test demo`, which shows an agent that fails.
 - **The model says it doesn't know reasoning_effort.** That setting is for the model in the example. Take out the `model_api_parameters` line.
 
 ## Take it out again

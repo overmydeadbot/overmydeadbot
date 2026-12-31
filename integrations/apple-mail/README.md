@@ -19,7 +19,7 @@ Apple Mail MCP server is somebody else's project. This page is independent and n
 2. Look before you change anything. This lists all 28 tools and says which ones ask.
 
    ```
-   npx -y overmydeadbot@0.14.0 inspect --config overmydeadbot.yaml -- uvx mcp-apple-mail
+   npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- uvx mcp-apple-mail
    ```
 
 3. In your app's MCP settings, put the guard in front of the server. Use the full path to your rules. If `apple-mail` is already there, replace that entry.
@@ -29,7 +29,7 @@ Apple Mail MCP server is somebody else's project. This page is independent and n
      "mcpServers": {
        "apple-mail": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.14.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "uvx", "mcp-apple-mail"]
+         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "uvx", "mcp-apple-mail"]
        }
      }
    }
@@ -39,7 +39,7 @@ Apple Mail MCP server is somebody else's project. This page is independent and n
 
 ## What happened when I ran it
 
-mcp-apple-mail 3.3.0, overmydeadbot 0.14.0. macOS, Python 3.14, Node 26. 2026-12-30.
+mcp-apple-mail 3.3.0, overmydeadbot 0.15.2. macOS, Python 3.14, Node 26. 2026-12-31.
 
 | | |
 | --- | --- |

@@ -21,7 +21,7 @@ OpenCode is somebody else's project. This page is independent and not official, 
 2. Look at the result before you use it, with your own server's command at the end. It lists the tools the agent will see, and it tells you if a name is wrong.
 
    ```
-   npx -y overmydeadbot@0.15.0 inspect --config ~/.config/opencode/overmydeadbot.yaml -- your-server its-arguments
+   npx -y overmydeadbot@0.15.2 inspect --config ~/.config/opencode/overmydeadbot.yaml -- your-server its-arguments
    ```
 
 3. Put this in `~/.config/opencode/opencode.jsonc`, or add the parts to the one you have. Use the full path to your rules and your own server's command. `files_write_file` is the server's name and then the tool's, so that one changes too. The file: [opencode.jsonc](opencode.jsonc)
@@ -42,7 +42,7 @@ OpenCode is somebody else's project. This page is independent and not official, 
 
 ## What happened when I ran it
 
-@opencode/cli 2.7.0, overmydeadbot 0.15.0. macOS, Node 26. 2026-12-30.
+@opencode/cli 2.7.0, overmydeadbot 0.15.2. macOS, Node 26. 2026-12-31.
 
 | | |
 | --- | --- |

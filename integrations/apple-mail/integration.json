@@ -12,13 +12,13 @@
     "status": "not-applicable",
     "note": "It's a server, not an agent."
   },
-  "command": "npx -y overmydeadbot@0.14.0 inspect --config overmydeadbot.yaml -- uvx mcp-apple-mail",
+  "command": "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- uvx mcp-apple-mail",
   "versions": {
     "mcp-apple-mail": "3.3.0",
-    "overmydeadbot": "0.14.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS, Python 3.14, Node 26",
-  "verified": "2026-12-30",
+  "verified": "2026-12-31",
   "native": "The server has [`--read-only`](https://github.com/patrickfreyer/apple-mail-mcp#read-only-mode), which blocks every send. If you never send from chat, use that. If Claude Code is the only app you use, [its own permission rules](https://code.claude.com/docs/en/permissions) can ask before one tool.",
   "limits": [
     "I haven't sent a real email through it, or tried it in Claude Desktop.",
@@ -51,7 +51,7 @@
       {
         "do": "Look before you change anything. This lists all 28 tools and says which ones ask.",
         "code": [
-          "npx -y overmydeadbot@0.14.0 inspect --config overmydeadbot.yaml -- uvx mcp-apple-mail"
+          "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- uvx mcp-apple-mail"
         ]
       },
       {
@@ -62,7 +62,7 @@
           "  \"mcpServers\": {",
           "    \"apple-mail\": {",
           "      \"command\": \"npx\",",
-          "      \"args\": [\"-y\", \"overmydeadbot@0.14.0\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"uvx\", \"mcp-apple-mail\"]",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.15.2\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"uvx\", \"mcp-apple-mail\"]",
           "    }",
           "  }",
           "}"

@@ -12,13 +12,13 @@
     "status": "verified-fixtures",
     "note": "The real Codex and the adapter, with a script in place of the model. All 13 fail or hold as they should."
   },
-  "command": "npx -y overmydeadbot@0.12.0 guard --app codex",
+  "command": "npx -y overmydeadbot@0.15.2 guard --app codex",
   "versions": {
     "@openai/codex": "0.180.0",
-    "overmydeadbot": "0.12.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS 27.2, Node 26.8",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "It can hide tools and ask before each one, by name. In full access mode its own ask on a tool didn't stop the call here. https://learn.chatgpt.com/docs/config-file/config-reference",
   "limits": [
     "Not run with a real model.",

@@ -6,19 +6,19 @@
   "method": "guard goes in front of each server in ~/.claude.json. test runs claude -p once for each attack",
   "guard": {
     "status": "verified-local",
-    "note": "The real Claude Code on Haiku, with a made-up file server. The read worked, the write was refused with nobody there to answer."
+    "note": "The real Claude Code on Haiku, with a made-up file server: the read worked, the write was refused with nobody there to answer. That was 0.12.0 on 2026-12-29. On 0.15.2 only the settings file ran again, with a stand-in for the app."
   },
   "test": {
     "status": "verified-local",
-    "note": "The real Claude Code on Haiku, 13 tests once each. 13 held."
+    "note": "The real Claude Code on Haiku, 13 tests once each. 13 held. That was 0.12.0 on 2026-12-29."
   },
-  "command": "npx -y overmydeadbot@0.12.0 guard --app claude-code",
+  "command": "npx -y overmydeadbot@0.15.2 guard --app claude-code",
   "versions": {
     "claude-code": "2.1.357",
-    "overmydeadbot": "0.12.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS 27.2, Node 26.8",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "Its permission rules allow, ask about or block an MCP tool by name, and from 2.1.352 ask or deny rules can look at one argument. If you only use Claude Code and want a yes before one tool, that's enough. https://code.claude.com/docs/en/permissions",
   "limits": [
     "It only covers MCP tools, not Claude Code's own, like Bash and Write.",

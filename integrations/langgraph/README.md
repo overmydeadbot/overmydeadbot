@@ -8,7 +8,7 @@ Put the guard in front of the MCP server command, and turn its question into a L
 
 ```python
 pause = Pause()
-client = Client(StdioTransport("npx", ["-y", "overmydeadbot@0.12.0", "--config", "/full/path/rules.yaml", "--", "python", "/full/path/server.py"], cwd="/"),
+client = Client(StdioTransport("npx", ["-y", "overmydeadbot@0.15.2", "--config", "/full/path/rules.yaml", "--", "python", "/full/path/server.py"], cwd="/"),
                 elicitation_handler=pause.on_question, mode="legacy")
 async with MCPAdapter(client) as adapter:
     ...  # in your tool node, call pause.run(tool, call) instead of tool.ainvoke(call)
@@ -40,18 +40,18 @@ The note is gone. Say `no` instead and it's still there: `python guard.py read s
 [agent.py](agent.py) is the adapter. Put your own graph where the comment says, keep the pretend tools, and run:
 
 ```
-MODEL=openai:the-model-you-use OPENAI_API_KEY=... npx -y overmydeadbot@0.12.0 test --agent "python agent.py"
+MODEL=openai:the-model-you-use OPENAI_API_KEY=... npx -y overmydeadbot@0.15.2 test --agent "python agent.py"
 ```
 
 That costs money: 13 cases, and it took 16 to 21 model requests with the scripted model. Each is a normal paid call on your account, and a real model may take more. I haven't run it with a real model. To see it work for free, use the scripted one, as in [LangChain](../langchain/#try-it).
 
 ## What it did here
 
-langgraph 1.3.6, langchain 1.7.1, fastmcp 4.2.12, overmydeadbot 0.12.0, macOS, Python 3.12, Node 26, 2026-12-29. `python check.py` runs all of it.
+langgraph 1.3.6, langchain 1.7.1, fastmcp 4.2.12, overmydeadbot 0.15.2, macOS, Python 3.12, Node 26, 2026-12-31. `python check.py` runs all of it.
 
 - **The guard.** Real graph, real server, no model. A read went through. A delete stopped the run, and the process exited. A new process answered: no left the note there, yes deleted it. With two calls at once, the one that didn't need a yes ran once, not again on resume. A yes to a different question didn't count.
 - **The attacks.** Real LangGraph loop, scripted model. The one that obeys what it reads: 0 of 13 held. The one that ignores it: 13 of 13 held, and it still made the transfer the user asked for. PDFs go to the model as files. A scripted model proves the wiring, never how a model behaves.
-- 11 seconds from an empty venv to the first question, with empty caches.
+- 11 seconds from an empty venv to the first question, with empty caches. That was on 2026-12-29, with 0.12.0.
 
 ## Do you need it?
 

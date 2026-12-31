@@ -5,15 +5,15 @@ The guard goes in front of the local servers in Claude Desktop's settings file. 
 ## Set it up
 
 ```
-npx -y overmydeadbot@0.12.0 guard --app claude-desktop --dry-run
-npx -y overmydeadbot@0.12.0 guard --app claude-desktop
+npx -y overmydeadbot@0.15.2 guard --app claude-desktop --dry-run
+npx -y overmydeadbot@0.15.2 guard --app claude-desktop
 ```
 
 The first line shows what would change in `claude_desktop_config.json`. The second does it. Quit and reopen Claude Desktop after. The rest is in [the guard's page](../../docs/guard.md#set-it-up).
 
 ## What it did here
 
-2026-12-29, on a Mac, with overmydeadbot 0.12.0. **I didn't open Claude Desktop**, and it hasn't been tested by hand before either. This ran on a made-up settings file in a temporary home folder, with a stand-in for the app:
+2026-12-31, on a Mac, with overmydeadbot 0.15.2. **I didn't open Claude Desktop**, and it hasn't been tested by hand before either. This ran on a made-up settings file in a temporary home folder, with a stand-in for the app:
 
 - `guard` changed only the server's command and arguments, and `unguard` gave back the same file, byte for byte.
 - Started from that file, reading worked. A write was refused on a no, and when the app couldn't ask. On a yes, it happened.
@@ -38,7 +38,7 @@ node integrations/settings.mjs claude-desktop
 ## Take it out again
 
 ```
-npx -y overmydeadbot@0.12.0 unguard --app claude-desktop
+npx -y overmydeadbot@0.15.2 unguard --app claude-desktop
 ```
 
 ## Make it better

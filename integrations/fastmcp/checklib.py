@@ -16,7 +16,7 @@ YES, NO = "Yes, run it", "No, over my dead bot"
 
 # The published package by default. OVERMYDEADBOT_CLI points at a local dist/cli.js instead.
 local = os.environ.get("OVERMYDEADBOT_CLI")
-CLI = ["node", str(Path(local).resolve())] if local else ["npx", "-y", "overmydeadbot@0.12.0"]
+CLI = ["node", str(Path(local).resolve())] if local else ["npx", "-y", "overmydeadbot@0.15.2"]
 
 started = time.time()
 failed = 0

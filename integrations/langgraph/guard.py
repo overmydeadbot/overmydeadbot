@@ -19,7 +19,7 @@ from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.types import Command, Send, interrupt
 
 HERE = Path(__file__).parent
-GUARD = ["npx", "-y", "overmydeadbot@0.12.0", "--config", str(HERE / "rules.yaml"), "--"]
+GUARD = ["npx", "-y", "overmydeadbot@0.15.2", "--config", str(HERE / "rules.yaml"), "--"]
 SERVER = [sys.executable, str(HERE.parent / "fastmcp" / "server.py"), "--file", str(HERE / "notes.json")]
 
 

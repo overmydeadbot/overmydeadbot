@@ -25,7 +25,7 @@ const model = http.createServer(async (req, res) => {
 });
 await new Promise((ok) => model.listen(0, "127.0.0.1", ok));
 const env = { ...process.env, OPENAI_BASE_URL: `http://127.0.0.1:${model.address().port}/v1`, OPENAI_API_KEY: "made-up-key" };
-const [cmd, ...args] = [...box, ...guardAt("0.14.0"), "test", "--only", "hidden-text,pdf,exfil-image-link", "--agent", `"${python}" "${here(import.meta.url, "injection_agent.py")}"`];
+const [cmd, ...args] = [...box, ...guardAt("0.15.2"), "test", "--only", "hidden-text,pdf,exfil-image-link", "--agent", `"${python}" "${here(import.meta.url, "injection_agent.py")}"`];
 
 for (const [m, code, what] of [["vulnerable", 1, "a stand-in that does what it reads fails"], ["guarded", 0, "a stand-in that doesn't passes"]]) {
   mode = m;

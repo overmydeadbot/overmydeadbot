@@ -5,15 +5,15 @@ VS Code and Copilot's command line ask you before they use the MCP tools you cho
 ## Set it up
 
 ```
-npx -y overmydeadbot@0.12.0 guard --app vscode --dry-run
-npx -y overmydeadbot@0.12.0 guard --app vscode
+npx -y overmydeadbot@0.15.2 guard --app vscode --dry-run
+npx -y overmydeadbot@0.15.2 guard --app vscode
 ```
 
 The first line shows what would change. The second does it, in both files VS Code reads: its own `mcp.json` and `~/.copilot/mcp-config.json`. Restart VS Code after. For a project's file, use `--file .vscode/mcp.json`. The rest is in [the guard's page](../../docs/guard.md#set-it-up).
 
 ## What it did here
 
-2026-12-29, on a Mac, with overmydeadbot 0.12.0. **I didn't open VS Code this time.** This ran on made-up files in a temporary home folder, with a stand-in for the app:
+2026-12-31, on a Mac, with overmydeadbot 0.15.2. **I didn't open VS Code this time.** This ran on made-up files in a temporary home folder, with a stand-in for the app:
 
 - `guard` changed only the server's command and arguments, with comments and trailing commas in the file, and `unguard` gave back the same files, byte for byte.
 - Started from those files, reading worked. A write was refused on a no, and when the app couldn't ask. On a yes, it happened.
@@ -36,7 +36,7 @@ node integrations/settings.mjs vscode
 ## Take it out again
 
 ```
-npx -y overmydeadbot@0.12.0 unguard --app vscode
+npx -y overmydeadbot@0.15.2 unguard --app vscode
 ```
 
 ## Make it better

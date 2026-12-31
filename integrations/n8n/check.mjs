@@ -18,7 +18,7 @@ const N8N = "2.50.21";
 const n8n = process.env.N8N_BIN ? [process.env.N8N_BIN] : ["npx", "-y", `n8n@${N8N}`];
 const omdb = process.env.OVERMYDEADBOT_CLI
   ? [process.execPath, process.env.OVERMYDEADBOT_CLI]
-  : ["npx", "-y", "overmydeadbot@0.12.0"];
+  : ["npx", "-y", "overmydeadbot@0.15.2"];
 
 let failed = 0;
 const check = (what, ok, detail = "") => {

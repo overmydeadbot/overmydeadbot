@@ -17,7 +17,7 @@ Put [rules.yaml](rules.yaml) somewhere, and put the guard in front of the server
   "mcpServers": {
     "browser-use": {
       "command": "npx",
-      "args": ["-y", "overmydeadbot@0.12.0", "--config", "/full/path/to/rules.yaml", "--",
+      "args": ["-y", "overmydeadbot@0.15.2", "--config", "/full/path/to/rules.yaml", "--",
                "uvx", "--from", "browser-use==1.0.12", "browser-use", "--cli-mcp"]
     }
   }
@@ -41,14 +41,14 @@ python check.py
 
 ## What it did here
 
-browser-use 1.0.12, mcp 2.3.0, overmydeadbot 0.12.0, macOS, Google Chrome, Python 3.12, Node 26, 2026-12-29. The server, the browser and the guard are real. The client and the person's answers are a script, and no model took part.
+browser-use 1.0.12, mcp 2.3.0, overmydeadbot 0.15.2, macOS, Google Chrome, Python 3.12, Node 26, 2026-12-31. The server, the browser and the guard are real. The client and the person's answers are a script, and no model took part.
 
 - **Without the guard**, one `browser_exec` read the page and another wrote a file on my disk.
 - **After a yes**, it read the page. **After a no**, or when the client couldn't ask, the code didn't run.
 - **A screenshot** went through without a question.
 - **`browser_feedback`** was gone from the list, and refused when called anyway.
-- **Long code** was shown whole: I tried 200 lines, and the last one was in the question.
-- 10 seconds from an empty venv to the full result.
+- **Long code** was shown whole: I tried 200 lines on 2026-12-29, with 0.12.0, and the last one was in the question.
+- 10 seconds from an empty venv to the full result. That was on 2026-12-29, with 0.12.0.
 
 The check starts the server with its own Chrome. With `--cli-mcp`, the command above, I only listed the tools, because a call would have driven my own Chrome. I haven't clicked through it in a chat app either.
 

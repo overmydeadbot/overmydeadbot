@@ -4,13 +4,13 @@
 
 ```
 export EXA_API_KEY=...
-npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- npx -y exa-mcp-server@3.7.0
+npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- npx -y exa-mcp-server@3.7.0
 ```
 
 In your app's MCP settings, the command is `npx` and the arguments are:
 
 ```json
-["-y", "overmydeadbot@0.12.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "exa-mcp-server@3.7.0"]
+["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "exa-mcp-server@3.7.0"]
 ```
 
 To undo it, put your old entry back.

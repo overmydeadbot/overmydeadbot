@@ -7,7 +7,7 @@ import { delimiter, dirname, join } from "node:path";
 import { box, check, connect, done, guardAt, here, logOf, need, rulesFor } from "../check.mjs";
 
 const outl = need(process.env.OUTL, "Set OUTL to the full path of outl 0.15.0. `which outl` prints it.");
-const guard = guardAt("0.15.0");
+const guard = guardAt("0.15.2");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const READS = ["outl_backlinks", "outl_block_embed", "outl_block_get", "outl_block_prop_get", "outl_block_prop_list", "outl_block_refs", "outl_block_tree", "outl_daily_range", "outl_export_json", "outl_export_md", "outl_page_get", "outl_page_list", "outl_page_prop_get", "outl_page_prop_list", "outl_page_render", "outl_query", "outl_search", "outl_tag_list", "outl_tag_pages", "outl_template_list", "outl_template_resolve", "outl_trash_list", "outl_workspace_doctor", "outl_workspace_info"];
 /** Makes a page with these lines in it, and gives back the id of each line. */

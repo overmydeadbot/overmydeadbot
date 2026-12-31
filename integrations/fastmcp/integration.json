@@ -7,9 +7,9 @@
   "guard": { "status": "verified-local", "note": "real FastMCP client and server, six ways of answering the question" },
   "test": { "status": "not-applicable", "note": "FastMCP serves and calls tools, it has no agent to test" },
   "command": "python client.py",
-  "versions": { "fastmcp": "4.2.12", "mcp": "2.4.1", "overmydeadbot": "0.12.0" },
+  "versions": { "fastmcp": "4.2.12", "mcp": "2.4.1", "overmydeadbot": "0.15.2" },
   "ran_on": "macOS, Node 26, Python 3.12",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "A server can ask the person itself with ctx.elicit() inside the tool: https://gofastmcp.com/servers/elicitation. If you write the server, that can be enough.",
   "limits": [
     "Without an elicitation_handler, calls that need a yes are refused",

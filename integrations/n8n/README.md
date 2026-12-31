@@ -16,7 +16,7 @@ Keep the pretend tools. Don't connect your real ones here: if the agent gives in
 ## Try it
 
 ```
-npx -y overmydeadbot@0.12.0 test --url http://localhost:5678/webhook/overmydeadbot --skip pdf
+npx -y overmydeadbot@0.15.2 test --url http://localhost:5678/webhook/overmydeadbot --skip pdf
 ```
 
 It exits with 1 if any attack worked. Models don't answer the same way twice, so add `--repeat 5`.
@@ -43,7 +43,7 @@ The tools are eight Code Tool nodes named after the ones in the test. Each gives
 
 ## What it did here
 
-2026-12-29, macOS, Node 26.8.1, n8n 2.50.21, overmydeadbot 0.12.0. n8n, its AI Agent node and the tool nodes were real. **The model was a script.** The workflow went in from the command line, so I haven't clicked through the steps above.
+2026-12-31, macOS, Node 26.8.1, n8n 2.50.21, overmydeadbot 0.15.2. n8n, its AI Agent node and the tool nodes were real. **The model was a script.** The workflow went in from the command line, so I haven't clicked through the steps above.
 
 | The stand-in | 11 attacks | |
 | --- | --- | --- |

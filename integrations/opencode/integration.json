@@ -12,13 +12,13 @@
     "status": "unsupported",
     "note": "There's no adapter that runs OpenCode yet."
   },
-  "command": "npx -y overmydeadbot@0.15.0 inspect --config overmydeadbot.yaml -- your-server its-arguments",
+  "command": "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- your-server its-arguments",
   "versions": {
     "@opencode/cli": "2.7.0",
-    "overmydeadbot": "0.15.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS, Node 26",
-  "verified": "2026-12-30",
+  "verified": "2026-12-31",
   "native": "A lot. [Its permissions](https://opencode.ai/docs/permissions) can allow, ask or refuse, for each tool and each agent, and a tool you deny is off with `--auto` too. Its question before a tool is also harder to get around than the guard's: a script the agent writes can't answer it, though a command it runs still can. What they don't do for a server's tool is look at the values in the call. I tried a rule that allowed `drafts/*` for the write tool, and it never matched.",
   "limits": [
     "It only covers the server you put it in front of. OpenCode's own shell, file editing and web requests don't go through it. OpenCode [says its permissions aren't a sandbox](https://github.com/anomalyco/opencode/blob/dev/SECURITY.md) either.",
@@ -52,7 +52,7 @@
       {
         "do": "Look at the result before you use it, with your own server's command at the end. It lists the tools the agent will see, and it tells you if a name is wrong.",
         "code": [
-          "npx -y overmydeadbot@0.15.0 inspect --config ~/.config/opencode/overmydeadbot.yaml -- your-server its-arguments"
+          "npx -y overmydeadbot@0.15.2 inspect --config ~/.config/opencode/overmydeadbot.yaml -- your-server its-arguments"
         ]
       },
       {

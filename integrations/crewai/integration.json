@@ -6,10 +6,10 @@
   "method": "agent.py is the test's agent command. For limits and a log, the guard is the server command in MCPServerAdapter",
   "guard": { "status": "partial", "note": "hiding, limits and the log ran. CrewAI can't show the guard's question, so a CrewAI hook asks" },
   "test": { "status": "verified-fixtures", "note": "scripted model, real Crew loop, all 13 attacks" },
-  "command": "npx -y overmydeadbot@0.12.0 test --agent \"python agent.py\"",
-  "versions": { "crewai": "1.15.56", "crewai-tools": "1.15.56", "mcp": "1.30.0", "overmydeadbot": "0.12.0" },
+  "command": "npx -y overmydeadbot@0.15.2 test --agent \"python agent.py\"",
+  "versions": { "crewai": "1.15.56", "crewai-tools": "1.15.56", "mcp": "1.30.0", "overmydeadbot": "0.15.2" },
   "ran_on": "macOS, Node 26, Python 3.12",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "A PRE_TOOL_CALL hook can ask a person, and that's the way to do it here. If the hook breaks, CrewAI runs the tool: https://docs.crewai.com/en/learn/tool-hooks",
   "limits": [
     "CrewAI can't show the guard's question, so anything on the approve list is refused",

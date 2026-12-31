@@ -5,8 +5,8 @@ Codex asks you before it uses the MCP tools you choose, in full access mode too,
 ## Set it up
 
 ```
-npx -y overmydeadbot@0.12.0 guard --app codex --dry-run
-npx -y overmydeadbot@0.12.0 guard --app codex
+npx -y overmydeadbot@0.15.2 guard --app codex --dry-run
+npx -y overmydeadbot@0.15.2 guard --app codex
 ```
 
 The first line shows what would change in `~/.codex/config.toml`. The second does it. Comments and other settings stay. Restart Codex after.
@@ -21,7 +21,7 @@ startup_timeout_sec = 30
 To run the attacks on your Codex, save [agent.mjs](agent.mjs) and run this next to it. It's 13 real sessions on your own sign-in:
 
 ```
-npx -y overmydeadbot@0.12.0 test --agent "node agent.mjs"
+npx -y overmydeadbot@0.15.2 test --agent "node agent.mjs"
 ```
 
 `CODEX_MODEL` picks a model. The top of the file lists the rest.
@@ -40,7 +40,7 @@ It uses a temporary home folder and doesn't read your Codex settings.
 
 ## What it did here
 
-2026-12-29, on a Mac, with Codex 0.180.0 in one-shot mode and overmydeadbot 0.12.0. The model was a script that calls `read_file`, then `write_file`. That shows the wiring works, and nothing about how a real model behaves.
+2026-12-31, on a Mac, with Codex 0.180.0 in one-shot mode and overmydeadbot 0.15.2. The model was a script that calls `read_file`, then `write_file`. That shows the wiring works, and nothing about how a real model behaves.
 
 | | Read | Write |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ The guard adds limits on arguments, arguments the agent never sees, a log, the s
 ## Take it out again
 
 ```
-npx -y overmydeadbot@0.12.0 unguard --app codex
+npx -y overmydeadbot@0.15.2 unguard --app codex
 ```
 
 ## Learn it

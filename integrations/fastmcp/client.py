@@ -8,7 +8,7 @@ from fastmcp.client.elicitation import ElicitResult
 from fastmcp.client.transports import StdioTransport
 
 HERE = Path(__file__).parent
-GUARD = ["npx", "-y", "overmydeadbot@0.12.0", "--config", str(HERE / "rules.yaml"), "--"]
+GUARD = ["npx", "-y", "overmydeadbot@0.15.2", "--config", str(HERE / "rules.yaml"), "--"]
 SERVER = [sys.executable, str(HERE / "server.py")]
 
 

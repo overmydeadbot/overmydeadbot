@@ -5,13 +5,13 @@
 This is for until the server has its own setting. The maintainer [said yes to one](https://github.com/arabold/docs-mcp-server/issues/728). When it ships, use it: it can also take the tool out of the server's instructions and check names when it starts.
 
 ```
-npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- npx -y @arabold/docs-mcp-server@3.7.1 mcp --protocol stdio --read-only
+npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- npx -y @arabold/docs-mcp-server@3.7.1 mcp --protocol stdio --read-only
 ```
 
 In your app's MCP settings, the command is `npx` and the arguments are:
 
 ```json
-["-y", "overmydeadbot@0.12.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "@arabold/docs-mcp-server@3.7.1", "mcp", "--protocol", "stdio", "--read-only"]
+["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "@arabold/docs-mcp-server@3.7.1", "mcp", "--protocol", "stdio", "--read-only"]
 ```
 
 To undo it, put your old entry back.

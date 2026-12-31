@@ -23,7 +23,7 @@ Career-Ops is somebody else's project. This page is independent and not official
      "mcpServers": {
        "career-ops-workspace": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.14.0", "--config", "/full/path/overmydeadbot.yaml", "--",
+         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/full/path/overmydeadbot.yaml", "--",
            "node", "/full/path/career-ops-plugin-workspace-mcp/bin/server.mjs",
            "--code-root", "/full/path/career-ops", "--data-root", "/full/path/my-data"]
        }
@@ -35,7 +35,7 @@ Career-Ops is somebody else's project. This page is independent and not official
 
 ## What happened when I ran it
 
-career-ops-plugin-workspace-mcp 0.1.2, overmydeadbot 0.14.0. macOS, Node 26. 2026-12-30.
+career-ops-plugin-workspace-mcp 0.1.2, overmydeadbot 0.15.2. macOS, Node 26. 2026-12-31.
 
 | | |
 | --- | --- |
@@ -54,7 +54,7 @@ CAREER_OPS=/path/to/career-ops PLUGIN=/path/to/career-ops-plugin-workspace-mcp n
 
 ## Versions
 
-I ran this on plugin 0.1.2, with Career-Ops from its main branch on 2026-12-30. The rules name the one tool that's allowed, so a tool that a later version adds stays hidden.
+I ran this on plugin 0.1.2, with Career-Ops from its main branch on 2026-12-31. The rules name the one tool that's allowed, so a tool that a later version adds stays hidden.
 
 ## What it doesn't do
 

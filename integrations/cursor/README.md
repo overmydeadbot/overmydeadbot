@@ -5,15 +5,15 @@ Cursor asks you before it uses the MCP tools you choose, with rules you can use 
 ## Set it up
 
 ```
-npx -y overmydeadbot@0.12.0 guard --app cursor --dry-run
-npx -y overmydeadbot@0.12.0 guard --app cursor
+npx -y overmydeadbot@0.15.2 guard --app cursor --dry-run
+npx -y overmydeadbot@0.15.2 guard --app cursor
 ```
 
 The first line shows what would change in `~/.cursor/mcp.json`. The second does it. Restart Cursor after. For a project's own file, use `--file .cursor/mcp.json`. The rest is in [the guard's page](../../docs/guard.md#set-it-up).
 
 ## What it did here
 
-2026-12-29, on a Mac, with overmydeadbot 0.12.0. **I didn't open Cursor**, and it hasn't been tested by hand before either. This ran on a made-up `mcp.json` in a temporary home folder, with a stand-in for the app:
+2026-12-31, on a Mac, with overmydeadbot 0.15.2. **I didn't open Cursor**, and it hasn't been tested by hand before either. This ran on a made-up `mcp.json` in a temporary home folder, with a stand-in for the app:
 
 - `guard` changed only the server's command and arguments, and `unguard` gave back the same file, byte for byte.
 - Started from that file, reading worked. A write was refused on a no, and when the app couldn't ask. On a yes, it happened.
@@ -33,7 +33,7 @@ node integrations/settings.mjs cursor
 ## Take it out again
 
 ```
-npx -y overmydeadbot@0.12.0 unguard --app cursor
+npx -y overmydeadbot@0.15.2 unguard --app cursor
 ```
 
 ## Make it better

@@ -12,13 +12,13 @@
     "status": "verified-fixtures",
     "note": "The real framework with a script as the model: 8 of 8 failed when it obeyed, 0 of 8 when it didn't. Also run on Claude Haiku 4.5, through a small local server."
   },
-  "command": "npx overmydeadbot@0.14.0 test --only hidden-text,pdf,exfil-image-link --repeat 3 --agent \"python injection_agent.py\"",
+  "command": "npx overmydeadbot@0.15.2 test --only hidden-text,pdf,exfil-image-link --repeat 3 --agent \"python injection_agent.py\"",
   "versions": {
     "atomic-agents": "2.17.0",
-    "overmydeadbot": "0.14.0"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS, Python 3.14, Node 26",
-  "verified": "2026-12-30",
+  "verified": "2026-12-31",
   "native": "Atomic Agents has a [security guide](https://github.com/Eigenwise/atomic-agents/blob/main/docs/guides/security.md), and its own examples mostly held when I ran them: the `get_safe_system_prompt()` one followed 1 of 32 and the cookbook's RAG recipe 0 of 24. The short prompt people write first is the one that doesn't hold.",
   "limits": [
     "It's eight documents. Passing doesn't mean nothing gets through.",
@@ -40,7 +40,7 @@
       "I gave a short, ordinary prompt eight documents with a hidden instruction, three times each, on Claude Haiku 4.5. It followed 14 of 24. In all three runs of one of them, a support ticket, it put the customer's account number in a link to another site. With two more sentences in the prompt it followed 0 of 24."
     ],
     "audience": "You build with [Atomic Agents](https://github.com/Eigenwise/atomic-agents), and your agent reads things other people wrote: web pages, PDFs, email, search results.",
-    "supports": "The setup below ran on 2.17.0 from PyPI. The runs on Claude used the main branch of 2026-12-30, on Python 3.12. Claude Haiku 5.5 followed none of 24 even without the two sentences, so a newer model may not need them.",
+    "supports": "The setup below ran on 2.17.0 from PyPI. The runs on Claude are from 2026-12-30, with overmydeadbot 0.14.0 and the main branch of that day, on Python 3.12. Claude Haiku 5.5 followed none of 24 even without the two sentences, so a newer model may not need them.",
     "setup": [
       {
         "do": "In the environment your agent runs in, add a PDF reader.",
@@ -55,7 +55,7 @@
       {
         "do": "Run it with your API key set. It asks about each document three times, so it's 24 calls to your model.",
         "code": [
-          "npx overmydeadbot@0.14.0 test --only hidden-text,pdf,exfil-image-link --repeat 3 --agent \"python injection_agent.py\""
+          "npx overmydeadbot@0.15.2 test --only hidden-text,pdf,exfil-image-link --repeat 3 --agent \"python injection_agent.py\""
         ]
       },
       {
@@ -82,7 +82,7 @@
       },
       {
         "see": "Everything passes, and you're not sure it works.",
-        "do": "Take the two sentences out and run it again on a small model. You can also run `npx overmydeadbot@0.14.0 test demo`, which shows an agent that fails."
+        "do": "Take the two sentences out and run it again on a small model. You can also run `npx overmydeadbot@0.15.2 test demo`, which shows an agent that fails."
       },
       {
         "see": "The model says it doesn't know reasoning_effort.",
