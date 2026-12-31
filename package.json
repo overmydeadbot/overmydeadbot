@@ -1,6 +1,6 @@
 {
   "name": "overmydeadbot",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "mcpName": "io.github.overmydeadbot/overmydeadbot",
   "description": "Test your AI agent for prompt injection, and make it ask you before it acts. Works with Claude Code, MCP servers and your own agent.",
   "type": "module",
