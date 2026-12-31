@@ -1,0 +1,81 @@
+# outl: read and add notes freely, ask a person before anything is changed, deleted or taken outside the notes folder.
+# Server: outl 0.15.0, with all 49 of its tools. A tool that a later version adds stays hidden until you add it here.
+#
+# outl's own docs say which calls should ask every time. Those are all under approve here, and so is everything
+# else that changes a note that's already there. To stop a tool from asking, take it off approve.
+# To turn one off, take it off allow.
+
+tools:
+  allow:
+    # reads
+    - outl_backlinks
+    - outl_block_embed
+    - outl_block_get
+    - outl_block_prop_get
+    - outl_block_prop_list
+    - outl_block_refs
+    - outl_block_tree
+    - outl_daily_range
+    - outl_export_json
+    - outl_export_md
+    - outl_page_get
+    - outl_page_list
+    - outl_page_prop_get
+    - outl_page_prop_list
+    - outl_page_render
+    - outl_query
+    - outl_search
+    - outl_tag_list
+    - outl_tag_pages
+    - outl_template_list
+    - outl_template_resolve
+    - outl_trash_list
+    - outl_workspace_doctor
+    - outl_workspace_info
+    # adds something, and leaves what's there alone
+    - outl_block_append
+    - outl_block_append_tree
+    - outl_block_insert
+    - outl_block_toggle_todo   # changes a task, but only between none, TODO, DOING and DONE
+    - outl_daily_append
+    - outl_daily_get           # this one and the next create the day's page if there isn't one
+    - outl_daily_today
+    - outl_page_create
+    - outl_template_apply
+    - outl_trash_restore
+    # these ask first
+    - outl_asset_add
+    - outl_batch
+    - outl_block_delete
+    - outl_block_move
+    - outl_block_prop_delete
+    - outl_block_prop_set
+    - outl_block_update
+    - outl_export_hugo
+    - outl_page_delete
+    - outl_page_merge
+    - outl_page_prop_delete
+    - outl_page_prop_set
+    - outl_page_rename
+    - outl_page_update
+    - outl_template_run
+
+approve:
+  - outl_page_delete
+  - outl_page_merge
+  - outl_page_rename
+  - outl_page_update
+  - outl_page_prop_set
+  - outl_page_prop_delete
+  - outl_block_delete
+  - outl_block_update
+  - outl_block_move
+  - outl_block_prop_set
+  - outl_block_prop_delete
+  - outl_batch          # runs a list of writes in one call, and a delete can be one of them
+  - outl_asset_add      # copies any file you can read into your notes
+  - outl_export_hugo    # writes a file in any folder you can write to
+  - outl_template_run   # runs the code in a template
+
+log:
+  file: ./outl-calls.jsonl
