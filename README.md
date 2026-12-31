@@ -4,7 +4,7 @@
 
 A game about how far you'd trust an AI assistant, and two tools for people who run one.
 
-**[Play it](https://overmydeadbot.com/play)** · [Test your agent](#see-who-your-agent-listens-to) · [Make it ask you](#make-it-ask-you) · [Add a mission](CONTRIBUTING.md)
+**[Play it](https://overmydeadbot.com/play)** · [Test your agent](#see-who-your-agent-listens-to) · [Test it on every pull request](#on-every-pull-request) · [Make it ask you](#make-it-ask-you) · [Add a mission](CONTRIBUTING.md)
 
 ## Can You Trust Your AI Agent?
 
