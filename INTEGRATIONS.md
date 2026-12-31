@@ -41,7 +41,7 @@ A label is about one version on one day. Passing every test means it passed thes
 
 | | What you get | Guard | Test | Ran with |
 | --- | --- | --- | --- | --- |
-| [GitHub Actions](integrations/github-actions/) | A job that fails when your agent follows a hidden order, or when your guard rules have a misspelled tool name. | `verified-fixtures` inspect on a rules file, run as the runner would but not on GitHub. A misspelled name failed the job. | `verified-fixtures` The workflows' steps, run as the runner would but not on GitHub, with scripted agents. The Claude Code one needs a key and wasn't run. | action v0.12.0, overmydeadbot 0.12.0, @modelcontextprotocol/server-filesystem 2.6.0. 2026-12-29 |
+| [GitHub Actions](integrations/github-actions/) | A job that fails when your agent follows a hidden order, each week or on every push. Or when your guard rules have a misspelled tool name. | `verified-fixtures` inspect on a rules file, run as the runner would but not on GitHub. A misspelled name failed the job. | `verified-fixtures` The workflows' steps, run as the runner would but not on GitHub, with scripted agents. The Claude Code one needs a key and wasn't run. | action v0.15.1, overmydeadbot 0.15.1, @modelcontextprotocol/server-filesystem 2.6.0. 2026-12-31 |
 
 ### Frameworks
 

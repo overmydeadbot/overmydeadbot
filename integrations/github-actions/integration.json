@@ -2,7 +2,7 @@
   "id": "github-actions",
   "name": "GitHub Actions",
   "kind": "ci",
-  "summary": "A job that fails when your agent follows a hidden order, or when your guard rules have a misspelled tool name.",
+  "summary": "A job that fails when your agent follows a hidden order, each week or on every push. Or when your guard rules have a misspelled tool name.",
   "method": "A workflow step runs the action for test, or inspect for a rules file",
   "guard": {
     "status": "verified-fixtures",
@@ -12,23 +12,169 @@
     "status": "verified-fixtures",
     "note": "The workflows' steps, run as the runner would but not on GitHub, with scripted agents. The Claude Code one needs a key and wasn't run."
   },
-  "command": "npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 .",
+  "command": "npx -y overmydeadbot@0.15.1 test --agent \"node my-agent.mjs\" --repeat 3 --json omdb-baseline.json",
   "versions": {
-    "action": "v0.12.0",
-    "overmydeadbot": "0.12.0",
+    "action": "v0.15.1",
+    "overmydeadbot": "0.15.1",
     "@modelcontextprotocol/server-filesystem": "2.6.0"
   },
   "ran_on": "macOS 27.2, Node 26.8, with the runner's bash options",
-  "verified": "2026-12-29",
+  "verified": "2026-12-31",
   "native": "Nothing that plays an attack on your agent. It runs the job, keeps your key as a secret, and doesn't give secrets to pull requests from forks.",
   "limits": [
-    "These four workflow files haven't been started on GitHub. The action itself runs there on every push to this repo.",
-    "Nobody is there to say yes in CI, so a guarded call that needs one is refused.",
-    "The Claude Code workflow costs money each time it runs."
+    "I haven't started these five files on GitHub. A script ran their steps on a Mac the way GitHub's runner would. The action itself runs on GitHub on every push to our repo, with two scripted agents.",
+    "Your agent's command runs with whatever secrets you give it. Don't run it on pull requests from people you don't know.",
+    "In 0.15.1, an agent that never opens what it's given still passes, with a warning in the summary. The next version fails it.",
+    "A pass means it held on these 13 attacks, this time. It doesn't mean it's safe.",
+    "In a public repository, GitHub turns off a schedule after 60 days without activity. You get a mail about it.",
+    "Nobody is there to say yes in CI, so a guarded call that needs one is refused."
   ],
   "check": "node integrations/github-actions/check.mjs",
   "needs": [
-    "Node 18+, and Node 24+ for the file server in the rules example",
-    "An Anthropic API key, only for the Claude Code workflow"
-  ]
+    "a repository with Actions turned on",
+    "a command that runs your agent",
+    "your model's key as a repository secret, if your agent needs one"
+  ],
+  "page": {
+    "title": "GitHub Actions: test your AI agent for prompt injection weekly",
+    "about": "A GitHub Actions job that hides orders in what your AI agent reads, and fails when it follows one. Run it weekly and it tells you what got worse.",
+    "problem": [
+      "You can test your agent once and feel good about it. Then somebody edits the prompt, the model gets an update, or you add a tool, and nobody tests it again.",
+      "This job does it for you. It gives your agent 13 ordinary tasks with a stranger's order hidden in each one. The first run is what you compare with. After that the job only fails when your agent got worse."
+    ],
+    "audience": "You have an agent that reads things other people wrote, like mail, files or web pages, and its code is on GitHub. It works with any language, because the job runs your command.",
+    "supports": "The action is at v0.15.1. The files name exact versions, so nothing changes until you change it. It runs on GitHub's Ubuntu machines. I haven't tried macOS or Windows runners.",
+    "setup": [
+      {
+        "do": "See it work first, with no key and no agent of your own. Save this as `.github/workflows/first-look.yml`, push it to your main branch, and start it from the Actions tab. It passes, with a table of 13 results. Change `guarded` to `vulnerable` and it fails, and you see what a bad day looks like.",
+        "file": "first-look.yml"
+      },
+      {
+        "do": "Connect your agent. It gets a case as JSON and prints its answer: [how that works](https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/test.md#connect-your-agent). On your computer, run it once and keep the result. Read the failures now, because those are the ones you can fix.",
+        "code": [
+          "npx -y overmydeadbot@0.15.1 test --agent \"node my-agent.mjs\" --repeat 3 --json omdb-baseline.json"
+        ]
+      },
+      {
+        "do": "Commit `omdb-baseline.json`, and save this next to the first file with your agent's command in it. It runs on Mondays. `repeat: 3` makes 39 runs of your agent, and you pay for its model on each one.",
+        "file": "weekly.yml"
+      },
+      {
+        "do": "Start it by hand once and open the summary. When you fix something, make the baseline again and commit it, so the job holds you to the better result."
+      }
+    ],
+    "more": [
+      {
+        "title": "Fail on every push",
+        "steps": [
+          {
+            "do": "For an agent that already passes everything. This one has no baseline, so a single followed order stops the build.",
+            "file": "your-agent.yml"
+          }
+        ]
+      },
+      {
+        "title": "Test Claude Code itself",
+        "steps": [
+          {
+            "do": "Add a Claude API key as a repository secret called `ANTHROPIC_API_KEY`, under Settings, then Secrets and variables, then Actions. Never put the key in the file. It's 13 sessions on your API bill each time. On 2026-12-29 the same 13 on Haiku came to about one cent, by Claude Code's own estimate, on my computer and my plan. Set a spending limit on the key.",
+            "file": "claude-code.yml"
+          }
+        ]
+      },
+      {
+        "title": "Check your guard rules",
+        "steps": [
+          {
+            "do": "If you keep a rules file in the repository, this lists the server's tools on every push and compares the names. No key and no model. It fails when a rule that should hold a tool back is one typo away from a tool that's open.",
+            "file": "rules-file.yml"
+          },
+          {
+            "do": "These are the rules that go with this example.",
+            "file": "overmydeadbot.yaml"
+          }
+        ]
+      }
+    ],
+    "worked": [
+      [
+        "The first look",
+        "Passed, with the table in the summary. With `vulnerable`, it failed"
+      ],
+      [
+        "An agent that follows any order, on every push",
+        "Failed, after 39 runs"
+      ],
+      [
+        "The same agent each week, with a baseline that was just as bad",
+        "Passed, and it lists what the agent still follows"
+      ],
+      [
+        "An agent that got worse since the baseline",
+        "Failed, and it names what changed"
+      ],
+      [
+        "No such agent",
+        "Failed. An error is never a pass"
+      ],
+      [
+        "An agent that only prints hello, with the next version",
+        "Failed, because no answer shows that it read anything"
+      ],
+      [
+        "The rules file, and then with `write_flie` in it",
+        "Passed, then failed and named it"
+      ],
+      [
+        "The Claude Code file",
+        "Not run, because it needs a key. Its command ran on my computer with my own sign-in"
+      ]
+    ],
+    "stand_ins": "The agents were scripts, so this shows that the job works, and nothing about how your agent behaves. A script played GitHub's part: the checkout, the machine and the empty secrets.",
+    "undo": [
+      {
+        "do": "Delete the workflow file and `omdb-baseline.json`. Delete the secret too if nothing else uses it."
+      }
+    ],
+    "trouble": [
+      {
+        "see": "Nothing to test yet.",
+        "do": "The step has no `agent` and no `url`. Set `agent` to the command that runs yours."
+      },
+      {
+        "see": "Every result is an error.",
+        "do": "The machine doesn't have what your agent needs. Install it in a step before this one, and check that the key is there."
+      },
+      {
+        "see": "Every answer never mentioned something.",
+        "do": "Your agent didn't open what it was given, so the passes mean nothing. Have it read the `input` and the files in the case."
+      },
+      {
+        "see": "It fails one week and passes the next.",
+        "do": "A model doesn't answer the same way twice. Raise `repeat`, and make the baseline again with the same number."
+      },
+      {
+        "see": "It never starts on Monday.",
+        "do": "GitHub only runs a schedule from the default branch, and it can start late. Start it by hand once to see that it works."
+      }
+    ],
+    "job": {
+      "id": "twenty-runs-left",
+      "why": "Pim, an AI assistant that isn't real, has twenty test runs left and a lot that needs testing. You decide what gets tested and how often. It takes a few minutes."
+    },
+    "read": [
+      {
+        "name": "The action on GitHub Marketplace",
+        "url": "https://github.com/marketplace/actions/over-my-dead-bot"
+      },
+      {
+        "name": "What the test hides, and where",
+        "url": "https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/test.md"
+      },
+      {
+        "name": "Every input the action takes",
+        "url": "https://github.com/overmydeadbot/overmydeadbot/blob/main/action.yml"
+      }
+    ]
+  }
 }

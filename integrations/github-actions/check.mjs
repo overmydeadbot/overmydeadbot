@@ -41,7 +41,7 @@ function run(workflow, { repo, change = (w) => w, env: extra = {} }) {
   let code = 0;
   let out = "";
   for (const step of job.steps) {
-    if (/^actions\/(checkout|setup-node)@/.test(step.uses)) continue; // the made-up repo is already there, and so is Node
+    if (/^actions\/(checkout|setup-node|upload-artifact)@/.test(step.uses)) continue; // the made-up repo is already there, and so is Node
     if (step.uses?.startsWith("overmydeadbot/overmydeadbot@")) {
       const inputs = Object.fromEntries(Object.entries(action.inputs).map(([k, v]) => [k, v.default]));
       for (const [k, v] of Object.entries(step.with ?? {})) {
@@ -85,6 +85,19 @@ const own = run("your-agent.yml", { repo: repo(mine) });
 check("it's vulnerable, so the job fails, after 3 runs of each", own.code === 1 && /39 runs/.test(own.out), tail(own, 1));
 const missing = run("your-agent.yml", { repo: repo({}) });
 check("no such agent: an error, never a pass", missing.code === 1, tail(missing, 1));
+
+console.log("weekly.yml, with a result kept from before");
+const keep = (mode, dir) => spawnSync(process.execPath, [join(actionPath, "dist", "cli.js"), "test", "--agent", `node my-agent.mjs --mode ${mode}`, "--json", "omdb-baseline.json"], { cwd: dir, encoding: "utf8" });
+const [then, now] = [repo(mine), repo(mine)];
+keep("vulnerable", then); keep("guarded", now);
+const same = run("weekly.yml", { repo: then });
+check("as bad as before: the job passes, and lists what the agent still follows", same.code === 0 && /[Ss]till fail|same/.test(same.out + same.summary), tail(same, 0));
+const worse = run("weekly.yml", { repo: now });
+check("worse than before: the job fails and names what changed", worse.code === 1 && /worse/i.test(worse.out) && existsSync(join(now, "omdb-latest.json")), tail(worse, 1));
+
+console.log("an agent that never opens anything");
+const hello = run("your-agent.yml", { repo: repo({}), change: swap("node my-agent.mjs", "echo hello") });
+check("the job fails, because no answer shows it read the case", hello.code === 1 && /doesn't count/.test(hello.out), tail(hello, 1));
 
 console.log("rules-file.yml, with overmydeadbot.yaml from this folder and the real filesystem server");
 const rules = join(here, "overmydeadbot.yaml");

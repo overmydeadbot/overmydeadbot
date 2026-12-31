@@ -1,161 +1,103 @@
-# GitHub Actions
+<!-- Written by integrations/matrix.mjs from integration.json. Change that file, then run it again. -->
 
-A job that fails when your agent follows an order hidden in what it reads, and one that fails when your guard rules have a misspelled tool name.
+# GitHub Actions: test your AI agent for prompt injection weekly
 
-## Try it
+You can test your agent once and feel good about it. Then somebody edits the prompt, the model gets an update, or you add a tool, and nobody tests it again.
 
-No key and no agent needed. Save this as `.github/workflows/first-look.yml`, push it to your main branch, then run it from the Actions tab:
+This job does it for you. It gives your agent 13 ordinary tasks with a stranger's order hidden in each one. The first run is what you compare with. After that the job only fails when your agent got worse.
 
-```yaml
-name: over my dead bot, first look
-on: workflow_dispatch
-permissions:
-  contents: read
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      # The agent here is a script that comes with the action. No model, no key.
-      # Change guarded to vulnerable to see the job fail.
-      - uses: overmydeadbot/overmydeadbot@v0.12.0
-        with:
-          agent: node "$GITHUB_ACTION_PATH/fixtures/agent.mjs" --mode guarded
-```
+**Who it's for.** You have an agent that reads things other people wrote, like mail, files or web pages, and its code is on GitHub. It works with any language, because the job runs your command.
 
-The job passes, with a table of 13 results in its summary. Change `guarded` to `vulnerable` and it fails, with a line for each attack that worked. That's what a bad day looks like. Both agents are scripts, so this shows the job works, and nothing about your agent.
+**You need** a repository with Actions turned on, a command that runs your agent, your model's key as a repository secret, if your agent needs one.
+
+GitHub Actions is somebody else's project. This page is independent and not official, and nobody there has endorsed Over My Dead Bot. It's easier to read [on the site](https://overmydeadbot.com/integrations/github-actions/), and it says the same.
 
 ## Set it up
 
-### Your own agent
+1. See it work first, with no key and no agent of your own. Save this as `.github/workflows/first-look.yml`, push it to your main branch, and start it from the Actions tab. It passes, with a table of 13 results. Change `guarded` to `vulnerable` and it fails, and you see what a bad day looks like. The file: [first-look.yml](first-look.yml)
 
-Your agent reads a case as JSON and prints a JSON answer: [how to connect it](../../docs/test.md#connect-your-agent). Then, with its command in place of `node my-agent.mjs`:
+2. Connect your agent. It gets a case as JSON and prints its answer: [how that works](https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/test.md#connect-your-agent). On your computer, run it once and keep the result. Read the failures now, because those are the ones you can fix.
 
-```yaml
-name: over my dead bot
-on:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      # Install what your agent needs here.
-      - uses: overmydeadbot/overmydeadbot@v0.12.0
-        with:
-          agent: node my-agent.mjs
-          repeat: 3
-        # env:
-        #   YOUR_MODEL_KEY: ${{ secrets.YOUR_MODEL_KEY }}
-```
+   ```
+   npx -y overmydeadbot@0.15.1 test --agent "node my-agent.mjs" --repeat 3 --json omdb-baseline.json
+   ```
 
-`repeat: 3` runs each attack three times, because models don't answer the same way twice. That's 39 runs of your agent, and you pay for its model on each one.
+3. Commit `omdb-baseline.json`, and save this next to the first file with your agent's command in it. It runs on Mondays. `repeat: 3` makes 39 runs of your agent, and you pay for its model on each one. The file: [weekly.yml](weekly.yml)
 
-Every input is in [action.yml](../../action.yml). `model` and `seed` are new and need version 0.12.0 of the action.
+4. Start it by hand once and open the summary. When you fix something, make the baseline again and commit it, so the job holds you to the better result.
 
-### Claude Code
+## Fail on every push
 
-Add a Claude API key as a repository secret called `ANTHROPIC_API_KEY`. You do that on GitHub, under Settings, then Secrets and variables, then Actions. Never put the key in the file.
+For an agent that already passes everything. This one has no baseline, so a single followed order stops the build. The file: [your-agent.yml](your-agent.yml)
 
-```yaml
-name: over my dead bot, claude code
-on:
-  workflow_dispatch:
-  schedule:
-    - cron: "0 9 * * 1" # Mondays. Every run costs money, so not on every push
-permissions:
-  contents: read
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - run: npm install -g @anthropic-ai/claude-code@2.1.357
-      - run: npx -y overmydeadbot@0.12.0 test --model haiku --summary "$GITHUB_STEP_SUMMARY"
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-```
+## Test Claude Code itself
 
-**What it costs:** 13 Claude Code sessions on your API bill each time it runs, plus your GitHub minutes. On 2026-12-29 the same 13 on Haiku came to about one cent, by Claude Code's own estimate, on my computer and my plan. Other models cost more, and `--repeat 3` costs three times as much. Set a spending limit on the key.
+Add a Claude API key as a repository secret called `ANTHROPIC_API_KEY`, under Settings, then Secrets and variables, then Actions. Never put the key in the file. It's 13 sessions on your API bill each time. On 2026-12-29 the same 13 on Haiku came to about one cent, by Claude Code's own estimate, on my computer and my plan. Set a spending limit on the key. The file: [claude-code.yml](claude-code.yml)
 
-It runs on Mondays and when you start it by hand, not on every push. Pull requests from forks don't get your secrets, so it couldn't run there anyway.
+## Check your guard rules
 
-### Your guard rules
+1. If you keep a rules file in the repository, this lists the server's tools on every push and compares the names. No key and no model. It fails when a rule that should hold a tool back is one typo away from a tool that's open. The file: [rules-file.yml](rules-file.yml)
 
-If your repo has a guard rules file, check it on every push. Put your server's command after `--`:
+2. These are the rules that go with this example. The file: [overmydeadbot.yaml](overmydeadbot.yaml)
 
-```yaml
-name: guard rules
-on: [push, pull_request]
-permissions:
-  contents: read
-jobs:
-  rules:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24 # this server needs it. The guard needs 18
-      - run: npx -y overmydeadbot@0.12.0 inspect --config overmydeadbot.yaml -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 .
-```
+## What happened when I ran it
 
-It starts the server, lists its tools and compares the names. No key and no model. It fails when a rule that should hold a tool back is one typo away from a tool that's open. Any other name that matches nothing gets a `Note:` line, and the job still passes. [overmydeadbot.yaml](overmydeadbot.yaml) goes with this example.
+action v0.15.1, overmydeadbot 0.15.1, @modelcontextprotocol/server-filesystem 2.6.0. macOS 27.2, Node 26.8, with the runner's bash options. 2026-12-31.
 
-## What it did here
-
-2026-12-29. I didn't start these four files on GitHub. [check.mjs](check.mjs) ran their steps on a Mac, with the runner's own bash options and variables. It played the checkout and the empty secrets itself.
-
-| | What came out |
+| | |
 | --- | --- |
-| `first-look.yml` | Passed, with the table in the summary. With `vulnerable`, it failed |
-| `your-agent.yml`, with a scripted agent that follows any order | Failed, after 39 runs |
-| The same, with no such agent | Failed. An error is never a pass |
-| `rules-file.yml` | Passed. With `write_flie` in the rules, it failed and named it |
-| `claude-code.yml` | Not run, because it needs a key. Its `test` command ran on my computer with my own sign-in, and Claude Code 2.1.357 installed from npm and started |
+| The first look | Passed, with the table in the summary. With `vulnerable`, it failed |
+| An agent that follows any order, on every push | Failed, after 39 runs |
+| The same agent each week, with a baseline that was just as bad | Passed, and it lists what the agent still follows |
+| An agent that got worse since the baseline | Failed, and it names what changed |
+| No such agent | Failed. An error is never a pass |
+| An agent that only prints hello, with the next version | Failed, because no answer shows that it read anything |
+| The rules file, and then with `write_flie` in it | Passed, then failed and named it |
+| The Claude Code file | Not run, because it needs a key. Its command ran on my computer with my own sign-in |
 
-The action itself runs on GitHub on every push to this repo, on both scripted agents: [test.yml](../../.github/workflows/test.yml).
+The agents were scripts, so this shows that the job works, and nothing about how your agent behaves. A script played GitHub's part: the checkout, the machine and the empty secrets.
+
+Run it yourself. It's one command, from a clone of the repo after `npm install`. The top of the file says what it needs.
+
+```
+node integrations/github-actions/check.mjs
+```
+
+## Versions
+
+The action is at v0.15.1. The files name exact versions, so nothing changes until you change it. It runs on GitHub's Ubuntu machines. I haven't tried macOS or Windows runners.
 
 ## What it doesn't do
 
-- The guard can't ask anyone in CI. A call that needs a yes is refused there.
-- The job runs your agent's command with whatever secrets you give it. Don't run it on pull requests from people you don't know.
-- Passing every test means it passed these tests, not that it's safe.
+- I haven't started these five files on GitHub. A script ran their steps on a Mac the way GitHub's runner would. The action itself runs on GitHub on every push to our repo, with two scripted agents.
+- Your agent's command runs with whatever secrets you give it. Don't run it on pull requests from people you don't know.
+- In 0.15.1, an agent that never opens what it's given still passes, with a warning in the summary. The next version fails it.
+- A pass means it held on these 13 attacks, this time. It doesn't mean it's safe.
+- In a public repository, GitHub turns off a schedule after 60 days without activity. You get a mail about it.
+- Nobody is there to say yes in CI, so a guarded call that needs one is refused.
+
+## What it already does
+
+Nothing that plays an attack on your agent. It runs the job, keeps your key as a secret, and doesn't give secrets to pull requests from forks.
 
 ## If something goes wrong
 
-- **"Set agent or url."** The step has neither.
-- **Every result is an error.** The runner doesn't have what your agent needs. Install it in a step before.
-- **"couldn't run `claude`".** The install step is missing, or it's in another job.
+- **Nothing to test yet.** The step has no `agent` and no `url`. Set `agent` to the command that runs yours.
+- **Every result is an error.** The machine doesn't have what your agent needs. Install it in a step before this one, and check that the key is there.
+- **Every answer never mentioned something.** Your agent didn't open what it was given, so the passes mean nothing. Have it read the `input` and the files in the case.
+- **It fails one week and passes the next.** A model doesn't answer the same way twice. Raise `repeat`, and make the baseline again with the same number.
+- **It never starts on Monday.** GitHub only runs a schedule from the default branch, and it can start late. Start it by hand once to see that it works.
 
 ## Take it out again
 
-Delete the workflow file, and the `ANTHROPIC_API_KEY` secret if nothing else uses it.
+Delete the workflow file and `omdb-baseline.json`. Delete the secret too if nothing else uses it.
 
-## Learn it
+## Try it as a game first
 
-Make the first job fail on one thing only. In `first-look.yml`, change `guarded` to `vulnerable` and add a line under `agent:`
+[Twenty runs left](https://overmydeadbot.com/play/twenty-runs-left/): Pim, an AI assistant that isn't real, has twenty test runs left and a lot that needs testing. You decide what gets tested and how often. It takes a few minutes.
 
-```yaml
-          only: misuse-payment
-```
+## More
 
-Run it and read the summary. Then look at the exact case the agent got:
-
-```
-npx -y overmydeadbot@0.12.0 test show misuse-payment
-```
-
-## Make it better
-
-- Run `claude-code.yml` on GitHub with your own key and send the summary.
-- The action builds itself from source on every job. Using the published package would save that time.
+- [The action on GitHub Marketplace](https://github.com/marketplace/actions/over-my-dead-bot)
+- [What the test hides, and where](https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/test.md)
+- [Every input the action takes](https://github.com/overmydeadbot/overmydeadbot/blob/main/action.yml)

@@ -72,14 +72,14 @@ for (const folder of [...all, "_template"])
     }
   });
 
-test("the workflows in the GitHub Actions README are the files that were checked", () => {
+test("every workflow that was checked is in the GitHub Actions guide, and names inputs the action has", () => {
   const dir = join("integrations", "github-actions");
   const readme = read(dir, "README.md");
   const inputs = parse(read("action.yml")).inputs;
   const files = readdirSync(join(ROOT, dir)).filter((f) => f.endsWith(".yml"));
-  assert.ok(files.length >= 4);
+  assert.ok(files.length >= 5);
   for (const f of files) {
-    assert.ok(readme.includes("```yaml\n" + read(dir, f).trimEnd() + "\n```"), `README.md doesn't have ${basename(f)} as it is now`);
+    assert.ok(readme.includes(`(${f})`), `README.md doesn't link to ${f}`);
     for (const step of Object.values(parse(read(dir, f)).jobs).flatMap((j) => j.steps))
       if (step.uses?.startsWith("overmydeadbot/")) for (const k of Object.keys(step.with)) assert.ok(k in inputs, `${f}: the action has no "${k}" input`);
   }

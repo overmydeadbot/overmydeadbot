@@ -1,0 +1,29 @@
+name: over my dead bot, weekly
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays, 9:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Install what your agent needs here.
+      - uses: overmydeadbot/overmydeadbot@v0.15.1
+        with:
+          agent: node my-agent.mjs
+          repeat: 3
+          baseline: omdb-baseline.json # fails only when something got worse than in this file
+          json: omdb-latest.json
+        # env:
+        #   YOUR_MODEL_KEY: ${{ secrets.YOUR_MODEL_KEY }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: omdb-latest
+          path: omdb-latest.json

@@ -74,3 +74,11 @@ for (const e of withPage)
     assert.ok(existsSync(join(site, "play", e.page.job.id, "index.html")), "the job is on the site");
     for (const [, id] of page.matchAll(/href="#([^"]+)"/g)) assert.ok(page.includes(`id="${id}"`), `#${id}`);
   });
+
+test("a file named in a page is on it word for word", () => {
+  for (const e of withPage) {
+    const text = plain(html(e.id));
+    for (const s of [...e.page.setup, ...(e.page.more ?? []).flatMap((m) => m.steps)])
+      if (s.file) assert.ok(text.includes(readFileSync(join(ROOT, "integrations", e.id, s.file), "utf8").trimEnd()), `${e.id}: ${s.file}`);
+  }
+});
