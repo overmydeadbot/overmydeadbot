@@ -8,12 +8,19 @@
     "source": "github"
   },
   "websiteUrl": "https://overmydeadbot.com",
-  "version": "0.15.4",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/overmydeadbot/overmydeadbot/main/media/logo/bot-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "version": "0.15.5",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "overmydeadbot",
-      "version": "0.15.4",
+      "version": "0.15.5",
       "transport": {
         "type": "stdio"
       },
