@@ -51,8 +51,14 @@ export function call(G) {
   const seat = () => {
     Object.assign(mine, { x: side(), y: S.H - 4 });
     Object.assign(other, { home: S.W - side(), y: S.H - 4 }); other.x = other.name ? other.home : S.W + 40;
-    spot.style.height = `${Math.round((S.H - 86) * S.k)}px`;
     spot.style.setProperty("--tail", `${Math.round((side() - 6) * S.k)}px`);
+    fit();
+  };
+  // On a very short phone a long line sinks a little over the hats, so its first words are never cut off
+  const fit = () => {
+    const h0 = Math.round((S.H - 86) * S.k), last = spot.querySelector(".bubble:not([data-from=you])");
+    spot.style.height = `${h0}px`;
+    if (last && last === spot.lastElementChild && last.offsetTop < 4) spot.style.height = `${h0 + 4 - last.offsetTop}px`;
   };
   seat();
   S.pin(spot, () => [S.W / 2, 2, S.W - 8]);
@@ -74,6 +80,7 @@ export function call(G) {
       if (other.id !== next) { spot.replaceChildren(); if (other.name) await S.reach(other, S.W + 40, other.y, 260); enter(next); if (next) { S.reach(other, other.home, other.y, 340); G.sound("step"); } }
       // What they're going by, over the words. Nothing on it is marked: noticing is the job
       spot.replaceChildren(...(n.show ? [sheet(n.show, { marked: false, cls: "held" })] : []), h("div", { class: "bubble", "data-from": him ? "them" : "pim", role: "group", "aria-label": `${label} says`, tabindex: "-1" }, h("b", {}, label), h("p", { "aria-live": "polite" }, n.text)));
+      fit();
       // No room over the words, so Pim holds it up in front
       const held = spot.querySelector(".held");
       if (held && held.offsetTop < 0) held.classList.add("low");

@@ -383,6 +383,8 @@ dialog.share{max-width:min(96vw,1160px);width:1160px}.share .cover h2{font-size:
  .big .lever span{font-size:16px}.big .sign{font-size:14px}
  .big .words p:not(.sr),.big .prepbox h1{font-size:25px}.big .prepbox .words .how{font-size:21px}
 }
+@media(max-width:760px) and (max-height:660px){.bubble{padding:6px 11px 8px}.bubble b{font-size:17px}.bubble p{font-size:18px;line-height:1.15;margin-top:1px}}
+@media(max-width:760px) and (max-height:600px){.stage>.layer:has(>.moment){z-index:3}.bubble p{font-size:16px}.answers .key{min-height:44px}.answers{gap:4px}}
 @media(max-width:360px) and (max-height:600px){.play:has(.prep) .up{visibility:hidden}}
 @media(max-width:360px){.wallet .lever span{min-height:28px}.wallet .dial>span{font-size:15px}.hud{gap:2px 4px;padding:0 6px}.hud .tool{min-width:30px}.hud .home{font-size:15px}.work i{width:5px}.work,.hearts{gap:2px}.hearts i{width:18px;height:17px}.map .talk .words b{display:none}}
 @media(max-height:780px) and (min-width:761px){.place:not([data-next]) .new:not(:has(*)){display:none}.place .nm{padding:4px 8px}}
