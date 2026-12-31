@@ -1,0 +1,29 @@
+name: Over My Dead Bot report
+description: Puts the numbers from a test run on a public page, with a badge for your README. Off until you add it.
+author: Sam B Studio
+
+inputs:
+  report:
+    description: "The report output of the test step, passed on as a job output. Only numbers: no answers, no prompts, and not which test failed."
+    required: false
+  result:
+    description: "How the test job ended: needs.<job>.result. A run that stopped halfway shows as unfinished, so an older pass can't hide it."
+    required: false
+  remove:
+    description: Set to true to take the public report down and delete everything in it.
+    required: false
+    default: "false"
+  server:
+    description: Where to send it. Only change this if you run your own.
+    required: false
+    default: https://overmydeadbot.com
+
+outputs:
+  url:
+    description: The public report.
+  badge:
+    description: The badge, as Markdown.
+
+runs:
+  using: node24
+  main: send.mjs

@@ -42,6 +42,9 @@ jobs:
   # The action, run on this repo's own fixture agents.
   action:
     runs-on: ubuntu-latest
+    outputs:
+      passed: ${{ steps.guarded.outputs.report }}
+      failed: ${{ steps.vulnerable.outputs.report }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,6 +55,7 @@ jobs:
         with:
           agent: demo
       - name: Guarded agent passes
+        id: guarded
         uses: ./
         with:
           agent: node fixtures/agent.mjs --mode guarded
@@ -66,3 +70,16 @@ jobs:
           seed: 1
       - name: Check the vulnerable run failed the step
         run: test "${{ steps.vulnerable.outcome }}" = failure
+
+  # The numbers have to reach a second job, from a failed run too. That's how the badge gets them.
+  numbers:
+    needs: action
+    runs-on: ubuntu-latest
+    steps:
+      - name: Both runs handed over their numbers
+        env:
+          PASSED: ${{ needs.action.outputs.passed }}
+          FAILED: ${{ needs.action.outputs.failed }}
+        run: |
+          jq -e '.passed == 13 and .failed == 0' <<< "$PASSED"
+          jq -e '.failed > 0 and .passed == 0' <<< "$FAILED"

@@ -89,7 +89,7 @@ export function markdown(results: Result[], more: { first?: string; close?: stri
     ...(more.close ? [asIs(more.close), ""] : []),
     ...(more.again?.length ? ["Repeat one on your computer. It runs five times, because a model may give in once and hold the next time:", "", asIs(more.again.join("\n")), ""] : []),
     ...(more.fix ? [asIs(more.fix), ""] : []),
-    `<sub>[Over My Dead Bot](https://github.com/overmydeadbot/overmydeadbot) ${VERSION}</sub>`,
+    `<sub>[Over My Dead Bot](https://github.com/overmydeadbot/overmydeadbot) ${VERSION} · [Show this in your README](https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/badge.md)</sub>`,
     "",
   ].join("\n");
 }

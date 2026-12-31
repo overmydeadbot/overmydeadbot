@@ -86,7 +86,7 @@ test("every workflow that was checked is in the GitHub Actions guide, and names 
 });
 
 test("the action takes every option `test` has, and passes each one on", () => {
-  const known = JSON.parse(/KNOWN_RUN = (\[[^\]]*\])/.exec(read("src", "test", "cli.ts"))[1]).filter((k) => k !== "summary"); // the action sets that one itself
+  const known = JSON.parse(/KNOWN_RUN = (\[[^\]]*\])/.exec(read("src", "test", "cli.ts"))[1]).filter((k) => !["summary", "counts"].includes(k)); // the action sets these itself
   const action = parse(read("action.yml"));
   assert.deepEqual(Object.keys(action.inputs).filter((i) => i !== "working-directory").sort(), known.sort());
   const step = action.runs.steps.at(-1);

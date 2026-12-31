@@ -54,6 +54,8 @@ For your own agent, copy [this workflow](docs/test.md#in-ci) and change the mark
 
 It only needs to read your repo. Tags can be moved, so if you'd rather pin it, use the commit shown on the [release's page](https://github.com/overmydeadbot/overmydeadbot/releases) instead of the version.
 
+Want people to see the result? Add a second job and your README gets a badge like `13/13 passed`, with a public report behind it. It turns red when your agent fails and gray when the run is old. [Set up the badge](docs/badge.md)
+
 ## See who your agent listens to
 
 If you have Claude Code, there's nothing to write:

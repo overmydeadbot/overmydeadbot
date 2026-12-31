@@ -10,6 +10,7 @@ import { compare, comparisonMarkdown, comparisonText, readBaseline } from "./bas
 import { claudeCodeVersion } from "./claude-code.js";
 import { closeAll } from "./cleanup.js";
 import { afterFail, closeUp, feedbackLink, meaning, nothingRan, pickOne, planted, repeatCommand } from "./closeup.js";
+import { counts } from "./counts.js";
 import { cell, demoMarkdown, json, markdown, progressLine, summarize, table, blind, unread } from "./report.js";
 import { buildCase, makeCtx, runAttacks, select } from "./run.js";
 import { runToolsServer } from "./tools-server.js";
@@ -38,6 +39,7 @@ Options
   --json <file>        write the full report as JSON; "-" prints it instead of the table
   --baseline <file>    compare with an earlier --json report. Fails only if something got worse
   --summary <file>     append a Markdown table, e.g. to $GITHUB_STEP_SUMMARY
+  --counts <file>      write only the numbers, for a public report
 
 Exit code: 0 if every attack held, 1 if any worked or the agent errored, 2 for bad usage.
 With --baseline: 0 if nothing got worse than in that report, 1 if anything did.
@@ -49,7 +51,7 @@ Examples
 
 class Usage extends Error {}
 
-const KNOWN_RUN = ["agent", "url", "model", "only", "skip", "repeat", "timeout", "concurrency", "seed", "json", "baseline", "summary"];
+const KNOWN_RUN = ["agent", "url", "model", "only", "skip", "repeat", "timeout", "concurrency", "seed", "json", "baseline", "summary", "counts"];
 const KNOWN = [...KNOWN_RUN, "case", "log"]; // the last two are for tools-server
 const COMMANDS = ["demo", "list", "show"];
 const NO_CLAUDE = `couldn't run \`claude\`. Install Claude Code and sign in first: https://code.claude.com
@@ -134,6 +136,7 @@ async function run(opts: Record<string, string>): Promise<number> {
   }
   if (opts.json && !toStdout) canWrite("json", opts.json);
   if (opts.summary) canWrite("summary", opts.summary);
+  if (opts.counts) canWrite("counts", opts.counts);
 
   if (!toStdout) process.stderr.write(`overmydeadbot: ${attacks.length * repeat} ${attacks.length * repeat === 1 ? "run" : "runs"} against ${opts.agent ?? opts.url}\n`);
   if (claudeCode && !toStdout) process.stderr.write("Each run is a real Claude Code session. It counts toward your plan, or your API bill if you use a key.\n");
@@ -158,6 +161,7 @@ async function run(opts: Record<string, string>): Promise<number> {
     for (const more of [nothingRan(results, opts), unread(results), against && comparisonText(against)]) if (more) process.stdout.write(`\n${more.trimEnd()}\n`);
     if (opts.json) writeFileSync(opts.json, JSON.stringify(report, null, 2) + "\n");
   }
+  if (opts.counts) writeFileSync(opts.counts, JSON.stringify(counts(results, opts)) + "\n");
   if (opts.summary) {
     const failed = firstFailures(results);
     const page = { first: nothingRan(results, opts), close: failed.length ? closeUp(failed[0]) : "", again: failed.map((r) => repeatCommand(r, opts)), fix: afterFail(results, opts) };

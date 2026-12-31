@@ -47,6 +47,11 @@ inputs:
     required: false
     default: "."
 
+outputs:
+  report:
+    description: "Only the numbers from this run, as one line of JSON. Give it to overmydeadbot/overmydeadbot/report in a second job if you want a public report and a badge. Empty for the demo."
+    value: ${{ steps.attacks.outputs.report }}
+
 runs:
   using: composite
   steps:
@@ -57,6 +62,7 @@ runs:
         npm ci --no-audit --no-fund --loglevel=error
         npm run build --silent
     - name: Run the attacks
+      id: attacks
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       # Inputs go through the environment, never into the script itself.
@@ -86,4 +92,9 @@ runs:
         if [ -n "$OMDB_SEED" ]; then args+=(--seed "$OMDB_SEED"); fi
         if [ -n "$OMDB_JSON" ]; then args+=(--json "$OMDB_JSON"); fi
         if [ -n "$OMDB_BASELINE" ]; then args+=(--baseline "$OMDB_BASELINE"); fi
-        node "$GITHUB_ACTION_PATH/dist/cli.js" "${args[@]}"
+        # The numbers go out even when the run fails: a public report has to show that too.
+        counts="$(mktemp)"
+        code=0
+        node "$GITHUB_ACTION_PATH/dist/cli.js" "${args[@]}" --counts "$counts" || code=$?
+        if [ -s "$counts" ]; then echo "report=$(cat "$counts")" >> "$GITHUB_OUTPUT"; fi
+        exit $code

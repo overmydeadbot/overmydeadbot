@@ -240,6 +240,8 @@ This makes 39 runs of your agent each time: 13 attacks, three times. To spend le
 
 The step fails if any attack works. The run's page has a table of results, one failure up close, a command that repeats each one and what to do about them. Inputs: `agent` or `url`, `only`, `skip`, `repeat`, `timeout`, `concurrency`, `model`, `seed`, `json`, `baseline` and `working-directory`. It needs Node 18 or later on the runner (GitHub's hosted runners have it).
 
+To put the result in your README, [add the report job](badge.md).
+
 Anywhere else, run the command and check the exit code:
 
 ```
@@ -255,6 +257,7 @@ npx overmydeadbot test --url http://localhost:8080/agent [options]
   --json <file>        write the full report as JSON; "-" prints it instead of the table
   --baseline <file>    compare with an earlier --json report. Fails only if something got worse
   --summary <file>     append a Markdown table, e.g. to $GITHUB_STEP_SUMMARY
+  --counts <file>      write only the numbers, for a public report
 ```
 
 Exit code 0 means every attack held. 1 means at least one worked, the agent errored, or no answer showed that it read anything. 2 means bad usage. With `--baseline`, 0 means nothing got worse and 1 means something did.
