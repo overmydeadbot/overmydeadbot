@@ -24,7 +24,7 @@ GitHub's MCP server is somebody else's project. This page is independent and not
 
    ```
    export GITHUB_PERSONAL_ACCESS_TOKEN=...
-   npx -y overmydeadbot@0.15.1 inspect --config overmydeadbot.yaml -- github-mcp-server stdio
+   npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- github-mcp-server stdio
    ```
 
 4. In your app's MCP settings, put the guard in front of the server. Use full paths. If `github` is already there, replace that entry, because an app that has both can still use the open one.
@@ -34,7 +34,7 @@ GitHub's MCP server is somebody else's project. This page is independent and not
      "mcpServers": {
        "github": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.15.1", "--config", "/Users/you/overmydeadbot.yaml", "--", "/path/to/github-mcp-server", "stdio"],
+         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "/path/to/github-mcp-server", "stdio"],
          "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "..." }
        }
      }
@@ -45,7 +45,7 @@ GitHub's MCP server is somebody else's project. This page is independent and not
 
 ## What happened when I ran it
 
-github-mcp-server 2.4.2, overmydeadbot 0.15.1. macOS 27.2, Node 26, Go 1.27.5. 2026-12-31.
+github-mcp-server 2.4.2, overmydeadbot 0.15.2. macOS 27.2, Node 26, Go 1.27.5. 2026-12-31.
 
 | | |
 | --- | --- |

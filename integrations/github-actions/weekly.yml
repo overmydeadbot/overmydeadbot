@@ -14,11 +14,11 @@ jobs:
         with:
           persist-credentials: false
       # Install what your agent needs here.
-      - uses: overmydeadbot/overmydeadbot@v0.15.1
+      - uses: overmydeadbot/overmydeadbot@v0.15.2
         with:
           agent: node my-agent.mjs
           repeat: 3
-          baseline: omdb-baseline.json # fails only when something got worse than in this file
+          baseline: omdb-baseline.json # fails when something got worse than in this file
           json: omdb-latest.json
         # env:
         #   YOUR_MODEL_KEY: ${{ secrets.YOUR_MODEL_KEY }}

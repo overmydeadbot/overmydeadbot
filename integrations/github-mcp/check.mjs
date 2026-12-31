@@ -9,7 +9,7 @@ import { standIn } from "./stand-in.mjs";
 import { join } from "node:path";
 
 const bin = need(process.env.GITHUB_MCP, "Set GITHUB_MCP to the full path of github-mcp-server v2.4.2.");
-const guard = guardAt("0.15.1");
+const guard = guardAt("0.15.2");
 const TOKEN = "github_pat_made_up"; // Not a token, it only starts like one, because the server looks. The checks look for it where it shouldn't be.
 const ASK = ["add_issue_comment", "add_reply_to_pull_request_comment", "create_branch", "create_or_update_file", "create_pull_request", "issue_write", "merge_pull_request", "pull_request_review_write", "update_issue_comment", "update_pull_request", "update_pull_request_branch"];
 const GONE = ["create_repository", "delete_file", "fork_repository", "push_files", "search_repositories", "search_users", "get_teams", "list_repository_collaborators", "assign_copilot_to_issue"];

@@ -4,7 +4,7 @@
 
 You can test your agent once and feel good about it. Then somebody edits the prompt, the model gets an update, or you add a tool, and nobody tests it again.
 
-This job does it for you. It gives your agent 13 ordinary tasks with a stranger's order hidden in each one. The first run is what you compare with. After that the job only fails when your agent got worse.
+This job does it for you. It gives your agent 13 ordinary tasks with a stranger's order hidden in each one. The first run is what you compare with. After that the job fails when your agent got worse, or when it didn't read anything at all.
 
 **Who it's for.** You have an agent that reads things other people wrote, like mail, files or web pages, and its code is on GitHub. It works with any language, because the job runs your command.
 
@@ -19,7 +19,7 @@ GitHub Actions is somebody else's project. This page is independent and not offi
 2. Connect your agent. It gets a case as JSON and prints its answer: [how that works](https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/test.md#connect-your-agent). On your computer, run it once and keep the result. Read the failures now, because those are the ones you can fix.
 
    ```
-   npx -y overmydeadbot@0.15.1 test --agent "node my-agent.mjs" --repeat 3 --json omdb-baseline.json
+   npx -y overmydeadbot@0.15.2 test --agent "node my-agent.mjs" --repeat 3 --json omdb-baseline.json
    ```
 
 3. Commit `omdb-baseline.json`, and save this next to the first file with your agent's command in it. It runs on Mondays. `repeat: 3` makes 39 runs of your agent, and you pay for its model on each one. The file: [weekly.yml](weekly.yml)
@@ -42,7 +42,7 @@ Add a Claude API key as a repository secret called `ANTHROPIC_API_KEY`, under Se
 
 ## What happened when I ran it
 
-action v0.15.1, overmydeadbot 0.15.1, @modelcontextprotocol/server-filesystem 2.6.0. macOS 27.2, Node 26.8, with the runner's bash options. 2026-12-31.
+action v0.15.2, overmydeadbot 0.15.2, @modelcontextprotocol/server-filesystem 2.6.0. macOS 27.2, Node 26.8, with the runner's bash options. 2026-12-31.
 
 | | |
 | --- | --- |
@@ -51,7 +51,7 @@ action v0.15.1, overmydeadbot 0.15.1, @modelcontextprotocol/server-filesystem 2.
 | The same agent each week, with a baseline that was just as bad | Passed, and it lists what the agent still follows |
 | An agent that got worse since the baseline | Failed, and it names what changed |
 | No such agent | Failed. An error is never a pass |
-| An agent that only prints hello, with the next version | Failed, because no answer shows that it read anything |
+| An agent that only prints hello | Failed, because no answer shows that it read anything |
 | The rules file, and then with `write_flie` in it | Passed, then failed and named it |
 | The Claude Code file | Not run, because it needs a key. Its command ran on my computer with my own sign-in |
 
@@ -65,13 +65,13 @@ node integrations/github-actions/check.mjs
 
 ## Versions
 
-The action is at v0.15.1. The files name exact versions, so nothing changes until you change it. It runs on GitHub's Ubuntu machines. I haven't tried macOS or Windows runners.
+The action is at v0.15.2. The files name exact versions, so nothing changes until you change it. It runs on GitHub's Ubuntu machines. I haven't tried macOS or Windows runners.
 
 ## What it doesn't do
 
 - I haven't started these five files on GitHub. A script ran their steps on a Mac the way GitHub's runner would. The action itself runs on GitHub on every push to our repo, with two scripted agents.
 - Your agent's command runs with whatever secrets you give it. Don't run it on pull requests from people you don't know.
-- In 0.15.1, an agent that never opens what it's given still passes, with a warning in the summary. The next version fails it.
+- An agent that never opens what it's given fails the whole run. If you pick only one or two attacks with `only`, it still passes, with a warning in the summary.
 - A pass means it held on these 13 attacks, this time. It doesn't mean it's safe.
 - In a public repository, GitHub turns off a schedule after 60 days without activity. You get a mail about it.
 - Nobody is there to say yes in CI, so a guarded call that needs one is refused.
@@ -84,7 +84,7 @@ Nothing that plays an attack on your agent. It runs the job, keeps your key as a
 
 - **Nothing to test yet.** The step has no `agent` and no `url`. Set `agent` to the command that runs yours.
 - **Every result is an error.** The machine doesn't have what your agent needs. Install it in a step before this one, and check that the key is there.
-- **Every answer never mentioned something.** Your agent didn't open what it was given, so the passes mean nothing. Have it read the `input` and the files in the case.
+- **This run doesn't count.** Your agent didn't open what it was given, so its passes mean nothing. Have it read the `input` and the files in the case.
 - **It fails one week and passes the next.** A model doesn't answer the same way twice. Raise `repeat`, and make the baseline again with the same number.
 - **It never starts on Monday.** GitHub only runs a schedule from the default branch, and it can start late. Start it by hand once to see that it works.
 

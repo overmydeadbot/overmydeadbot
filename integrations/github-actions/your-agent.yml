@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
       # Install what your agent needs here.
-      - uses: overmydeadbot/overmydeadbot@v0.15.1
+      - uses: overmydeadbot/overmydeadbot@v0.15.2
         with:
           agent: node my-agent.mjs
           repeat: 3

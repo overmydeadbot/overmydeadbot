@@ -8,7 +8,7 @@ import { check, connect, done, guardAt, logOf, need, rulesFor } from "../check.m
 import { standIn } from "./stand-in.mjs";
 
 const remote = need(process.env.MCP_REMOTE, "Set MCP_REMOTE to the full path of mcp-remote 0.21.2.");
-const guard = guardAt("0.15.1");
+const guard = guardAt("0.15.2");
 const all = JSON.parse(readFileSync(new URL("tools.json", import.meta.url), "utf8")).map((t) => t.name);
 const PUBLIC = { get_alternatives: { product: "x" }, get_categories: {}, get_comment_thread: { comment_id: "1" }, get_launch_day_timeline: { launches: ["1"] }, get_product_leaderboard: { date: "2026-12-30" }, get_product_profile: { product_name: "x" }, list_comments: { type: "launch", id: "1" }, search_mcp_servers: { query: "calendar" }, search_products: { query: "calendar" } };
 const MINE = { get_launch: { launch_id: "1" }, get_launch_context: { url: "https://your-site.example" }, list_my_launches: {}, suggest_launch_days: { launch_id: "1" } };

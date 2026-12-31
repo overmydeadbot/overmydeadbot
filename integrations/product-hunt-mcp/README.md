@@ -21,7 +21,7 @@ Product Hunt's MCP server is somebody else's project. This page is independent a
 2. Look before you change anything. You should see `35 tools` and then `9 tools`.
 
    ```
-   npx -y overmydeadbot@0.15.1 inspect --config research.yaml --url https://mcp.producthunt.com/mcp
+   npx -y overmydeadbot@0.15.2 inspect --config research.yaml --url https://mcp.producthunt.com/mcp
    ```
 
 3. Add it to your app's MCP settings, with the full path. If `product-hunt` is already there, replace that entry.
@@ -31,7 +31,7 @@ Product Hunt's MCP server is somebody else's project. This page is independent a
      "mcpServers": {
        "product-hunt": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.15.1", "--config", "/Users/you/research.yaml", "--url", "https://mcp.producthunt.com/mcp"]
+         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/research.yaml", "--url", "https://mcp.producthunt.com/mcp"]
        }
      }
    }
@@ -50,7 +50,7 @@ Product Hunt's MCP server is somebody else's project. This page is independent a
      "mcpServers": {
        "product-hunt": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.15.1", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "mcp-remote@0.21.2", "https://mcp.producthunt.com/mcp"]
+         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "mcp-remote@0.21.2", "https://mcp.producthunt.com/mcp"]
        }
      }
    }
@@ -60,7 +60,7 @@ Product Hunt's MCP server is somebody else's project. This page is independent a
 
 ## What happened when I ran it
 
-producthunt-mcp 1.0.1, mcp-remote 0.21.2, overmydeadbot 0.15.1. macOS 27.2, Node 26. 2026-12-31.
+producthunt-mcp 1.0.1, mcp-remote 0.21.2, overmydeadbot 0.15.2. macOS 27.2, Node 26. 2026-12-31.
 
 | | |
 | --- | --- |

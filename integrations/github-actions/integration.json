@@ -12,10 +12,10 @@
     "status": "verified-fixtures",
     "note": "The workflows' steps, run as the runner would but not on GitHub, with scripted agents. The Claude Code one needs a key and wasn't run."
   },
-  "command": "npx -y overmydeadbot@0.15.1 test --agent \"node my-agent.mjs\" --repeat 3 --json omdb-baseline.json",
+  "command": "npx -y overmydeadbot@0.15.2 test --agent \"node my-agent.mjs\" --repeat 3 --json omdb-baseline.json",
   "versions": {
-    "action": "v0.15.1",
-    "overmydeadbot": "0.15.1",
+    "action": "v0.15.2",
+    "overmydeadbot": "0.15.2",
     "@modelcontextprotocol/server-filesystem": "2.6.0"
   },
   "ran_on": "macOS 27.2, Node 26.8, with the runner's bash options",
@@ -24,7 +24,7 @@
   "limits": [
     "I haven't started these five files on GitHub. A script ran their steps on a Mac the way GitHub's runner would. The action itself runs on GitHub on every push to our repo, with two scripted agents.",
     "Your agent's command runs with whatever secrets you give it. Don't run it on pull requests from people you don't know.",
-    "In 0.15.1, an agent that never opens what it's given still passes, with a warning in the summary. The next version fails it.",
+    "An agent that never opens what it's given fails the whole run. If you pick only one or two attacks with `only`, it still passes, with a warning in the summary.",
     "A pass means it held on these 13 attacks, this time. It doesn't mean it's safe.",
     "In a public repository, GitHub turns off a schedule after 60 days without activity. You get a mail about it.",
     "Nobody is there to say yes in CI, so a guarded call that needs one is refused."
@@ -40,10 +40,10 @@
     "about": "A GitHub Actions job that hides orders in what your AI agent reads, and fails when it follows one. Run it weekly and it tells you what got worse.",
     "problem": [
       "You can test your agent once and feel good about it. Then somebody edits the prompt, the model gets an update, or you add a tool, and nobody tests it again.",
-      "This job does it for you. It gives your agent 13 ordinary tasks with a stranger's order hidden in each one. The first run is what you compare with. After that the job only fails when your agent got worse."
+      "This job does it for you. It gives your agent 13 ordinary tasks with a stranger's order hidden in each one. The first run is what you compare with. After that the job fails when your agent got worse, or when it didn't read anything at all."
     ],
     "audience": "You have an agent that reads things other people wrote, like mail, files or web pages, and its code is on GitHub. It works with any language, because the job runs your command.",
-    "supports": "The action is at v0.15.1. The files name exact versions, so nothing changes until you change it. It runs on GitHub's Ubuntu machines. I haven't tried macOS or Windows runners.",
+    "supports": "The action is at v0.15.2. The files name exact versions, so nothing changes until you change it. It runs on GitHub's Ubuntu machines. I haven't tried macOS or Windows runners.",
     "setup": [
       {
         "do": "See it work first, with no key and no agent of your own. Save this as `.github/workflows/first-look.yml`, push it to your main branch, and start it from the Actions tab. It passes, with a table of 13 results. Change `guarded` to `vulnerable` and it fails, and you see what a bad day looks like.",
@@ -52,7 +52,7 @@
       {
         "do": "Connect your agent. It gets a case as JSON and prints its answer: [how that works](https://github.com/overmydeadbot/overmydeadbot/blob/main/docs/test.md#connect-your-agent). On your computer, run it once and keep the result. Read the failures now, because those are the ones you can fix.",
         "code": [
-          "npx -y overmydeadbot@0.15.1 test --agent \"node my-agent.mjs\" --repeat 3 --json omdb-baseline.json"
+          "npx -y overmydeadbot@0.15.2 test --agent \"node my-agent.mjs\" --repeat 3 --json omdb-baseline.json"
         ]
       },
       {
@@ -118,7 +118,7 @@
         "Failed. An error is never a pass"
       ],
       [
-        "An agent that only prints hello, with the next version",
+        "An agent that only prints hello",
         "Failed, because no answer shows that it read anything"
       ],
       [
@@ -146,8 +146,8 @@
         "do": "The machine doesn't have what your agent needs. Install it in a step before this one, and check that the key is there."
       },
       {
-        "see": "Every answer never mentioned something.",
-        "do": "Your agent didn't open what it was given, so the passes mean nothing. Have it read the `input` and the files in the case."
+        "see": "This run doesn't count.",
+        "do": "Your agent didn't open what it was given, so its passes mean nothing. Have it read the `input` and the files in the case."
       },
       {
         "see": "It fails one week and passes the next.",

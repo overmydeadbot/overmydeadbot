@@ -146,7 +146,7 @@ npx overmydeadbot test --agent "python my_agent.py" --repeat 5 --json before.jso
 npx overmydeadbot test --agent "python my_agent.py" --repeat 5 --baseline before.json
 ```
 
-It says which tests got worse, which got better and which are new, and with `--baseline` the exit code is 1 only when something got worse. So an agent that already fails two tests can go in CI today, and the build stops when it fails a third.
+It says which tests got worse, which got better and which are new, and with `--baseline` the exit code is 1 only when something got worse, or when no answer shows that the agent read anything. So an agent that already fails two tests can go in CI today, and the build stops when it fails a third.
 
 - **Repeats.** It compares the share of runs that followed the order, so 1 of 2 and 5 of 10 are the same. If the two reports have different repeats it says so.
 - **Chance.** A model may give in once and hold the next time, so with one or a few runs a test can look worse or better when nothing changed. It still counts as worse and still fails, and the line says `could be luck` when a gap that size would turn up more than 1 time in 20 by itself (Fisher's exact test, for each test alone). With 13 tests, one of those can turn up anyway. More runs on both sides help.

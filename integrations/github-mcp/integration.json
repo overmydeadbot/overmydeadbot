@@ -12,10 +12,10 @@
     "status": "not-applicable",
     "note": "It's a server, not an agent."
   },
-  "command": "npx -y overmydeadbot@0.15.1 inspect --config overmydeadbot.yaml -- github-mcp-server stdio",
+  "command": "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- github-mcp-server stdio",
   "versions": {
     "github-mcp-server": "2.4.2",
-    "overmydeadbot": "0.15.1"
+    "overmydeadbot": "0.15.2"
   },
   "ran_on": "macOS 27.2, Node 26, Go 1.27.5",
   "verified": "2026-12-31",
@@ -57,7 +57,7 @@
         "do": "Look before you change anything. This lists the server's tools and says which ones ask. Your app's settings aren't touched. You should see `48 tools` and then `29 tools`, and 11 of them say `needs approval`.",
         "code": [
           "export GITHUB_PERSONAL_ACCESS_TOKEN=...",
-          "npx -y overmydeadbot@0.15.1 inspect --config overmydeadbot.yaml -- github-mcp-server stdio"
+          "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- github-mcp-server stdio"
         ]
       },
       {
@@ -68,7 +68,7 @@
           "  \"mcpServers\": {",
           "    \"github\": {",
           "      \"command\": \"npx\",",
-          "      \"args\": [\"-y\", \"overmydeadbot@0.15.1\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"/path/to/github-mcp-server\", \"stdio\"],",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.15.2\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"/path/to/github-mcp-server\", \"stdio\"],",
           "      \"env\": { \"GITHUB_PERSONAL_ACCESS_TOKEN\": \"...\" }",
           "    }",
           "  }",
