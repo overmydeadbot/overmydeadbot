@@ -129,7 +129,7 @@
         [
           "2.3.0",
           "2026-11-24",
-          "3 new tools that change alerts. The descriptions of `create_automation`, `run_automation` and `update_automation` stopped saying they wait for a person's confirmation. Those aren't on by default."
+          "3 new tools that change alerts. The descriptions of `create_automation`, `run_automation` and `update_automation` stopped saying they wait for a person's confirmation. GitHub did that on purpose and kept it on delete. Those aren't on by default."
         ],
         [
           "2.2.0",
