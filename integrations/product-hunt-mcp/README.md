@@ -21,7 +21,7 @@ Product Hunt's MCP server is somebody else's project. This page is independent a
 2. Look before you change anything. You should see `35 tools` and then `9 tools`.
 
    ```
-   npx -y overmydeadbot@0.15.2 inspect --config research.yaml --url https://mcp.producthunt.com/mcp
+   npx -y overmydeadbot@0.18.0 inspect --config research.yaml --url https://mcp.producthunt.com/mcp
    ```
 
 3. Add it to your app's MCP settings, with the full path. If `product-hunt` is already there, replace that entry.
@@ -31,7 +31,7 @@ Product Hunt's MCP server is somebody else's project. This page is independent a
      "mcpServers": {
        "product-hunt": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/research.yaml", "--url", "https://mcp.producthunt.com/mcp"]
+         "args": ["-y", "overmydeadbot@0.18.0", "--config", "/Users/you/research.yaml", "--url", "https://mcp.producthunt.com/mcp"]
        }
      }
    }
@@ -50,7 +50,7 @@ Product Hunt's MCP server is somebody else's project. This page is independent a
      "mcpServers": {
        "product-hunt": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "mcp-remote@0.21.2", "https://mcp.producthunt.com/mcp"]
+         "args": ["-y", "overmydeadbot@0.18.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "npx", "-y", "mcp-remote@0.21.2", "https://mcp.producthunt.com/mcp"]
        }
      }
    }
@@ -102,9 +102,41 @@ Product Hunt's MCP server is somebody else's project. This page is independent a
 
 You can [pick your own on the site](https://overmydeadbot.com/integrations/product-hunt-mcp/#every-tool-and-what-it-can-do) and download the rules.
 
+## The server's own controls
+
+| | | What I found |
+| --- | --- | --- |
+| Signing in | yes | Public pages need none. For your own launch you sign in with the browser. (I ran it) |
+| A read-only switch | not found | Without signing in, it can only look things up. I found no switch for it. (I looked and didn't find it) |
+| Picking tools | not found | You get the whole list. (I looked and didn't find it) |
+| Asks a person before a change | partly | Booking a day takes two calls, and the agent makes both. So it's a preview, not a person's yes. (I ran it) |
+| A log of calls | not found | I found nothing about one. (I looked and didn't find it) |
+
+## When its tools change
+
+A server can add a tool or change one in any update. New ones stay hidden behind your rules. For the rest:
+
+1. Save the list as it is now. Nothing is called, only listed.
+
+   ```
+   npx -y overmydeadbot@0.18.0 inspect --save producthunt.tools.json --url https://mcp.producthunt.com/mcp
+   ```
+
+2. After an update, compare. It says what's new, gone and different, and what your rules do with each.
+
+   ```
+   npx -y overmydeadbot@0.18.0 changes producthunt.tools.json --config overmydeadbot.yaml --url https://mcp.producthunt.com/mcp
+   ```
+
+3. Or let the guard do it. Add this line to your rules and use version 0.18.0 or newer in your app's settings. When a tool you allowed isn't the same anymore, you're asked before it runs.
+
+   ```yaml
+   remember: ./producthunt.tools.json
+   ```
+
 ## What happened when I ran it
 
-producthunt-mcp 1.0.1, mcp-remote 0.21.2, overmydeadbot 0.15.2. macOS 27.2, Node 26. 2026-12-31.
+producthunt-mcp 1.0.1, mcp-remote 0.21.2, overmydeadbot 0.18.0. macOS 27.2, Node 26. 2026-12-31.
 
 | | |
 | --- | --- |

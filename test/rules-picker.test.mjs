@@ -1,12 +1,13 @@
 // The table of tools on a page, and the rules file somebody makes from it. The guard's own code reads every file back.
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, existsSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { loadConfig } from "../dist/guard/config.js";
 import { Policy } from "../dist/guard/policy.js";
 import { rulesText } from "../academy/web/rules.mjs";
+import { build } from "../academy/web/build.mjs";
 import { folders, load } from "../integrations/matrix.mjs";
 import { facts, mark, savedTools } from "../integrations/tools.mjs";
 
@@ -54,4 +55,30 @@ test("the server's marks, in words", () => {
   assert.equal(m({ readOnlyHint: false, destructiveHint: false }), "changes things, deletes nothing");
   assert.equal(m({ readOnlyHint: false }), "changes things");
   assert.equal(m(undefined), "no mark");
+});
+
+test("the site: every rules file to download loads, and the servers are side by side", () => {
+  const out = mkdtempSync(join(tmpdir(), "omdb-site-"));
+  build(out);
+  const pages = readdirSync(join(out, "integrations"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  let files = 0;
+  for (const id of pages) {
+    const html = readFileSync(join(out, "integrations", id, "index.html"), "utf8");
+    for (const [, link] of html.matchAll(/href="([^"]+)" download/g)) {
+      const at = join(out, link);
+      assert.ok(existsSync(at), `${id} offers ${link}`);
+      assert.equal(readFileSync(at, "utf8"), readFileSync(join(HERE, id, link.split("/").pop()), "utf8"), "the same file the check ran with");
+      if (link.endsWith(".yaml")) assert.doesNotThrow(() => loadConfig(at), link), files++;
+    }
+  }
+  assert.ok(files >= 10, `${files}`);
+  const index = readFileSync(join(out, "integrations", "index.html"), "utf8");
+  for (const id of withList) assert.match(index.slice(index.indexOf('id="side-by-side"')), new RegExp(`/integrations/${id}/`));
+});
+
+test("no page names a version that isn't out with this code", () => {
+  const num = (v) => v.split(".").reduce((n, x) => n * 1000 + Number(x), 0), ours = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+  for (const e of load().entries) for (const [, v] of JSON.stringify(e).matchAll(/overmydeadbot@(\d+\.\d+\.\d+)/g)) assert.ok(num(v) <= num(ours), `${e.id}: ${v}`);
+  const [, watch] = readFileSync(join(HERE, "page.mjs"), "utf8").match(/WATCH = "([\d.]+)"/);
+  assert.ok(num(watch) <= num(ours), `the pages say ${watch}, and this is ${ours}`);
 });

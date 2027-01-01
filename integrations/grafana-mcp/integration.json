@@ -12,10 +12,10 @@
     "status": "not-applicable",
     "note": "It's a server, not an agent."
   },
-  "command": "npx -y overmydeadbot@0.17.0 inspect --config overmydeadbot.yaml -- uvx mcp-grafana@2.10.0",
+  "command": "npx -y overmydeadbot@0.18.0 inspect --config overmydeadbot.yaml -- uvx mcp-grafana@2.10.0",
   "versions": {
     "mcp-grafana": "2.10.0",
-    "overmydeadbot": "0.17.0"
+    "overmydeadbot": "0.18.0"
   },
   "ran_on": "macOS 27.2, Node 26, Python 3.14",
   "verified": "2026-12-31",
@@ -57,7 +57,7 @@
         "code": [
           "export GRAFANA_URL=http://localhost:3000",
           "export GRAFANA_SERVICE_ACCOUNT_TOKEN=...",
-          "npx -y overmydeadbot@0.17.0 inspect --config overmydeadbot.yaml -- uvx mcp-grafana@2.10.0"
+          "npx -y overmydeadbot@0.18.0 inspect --config overmydeadbot.yaml -- uvx mcp-grafana@2.10.0"
         ]
       },
       {
@@ -68,7 +68,7 @@
           "  \"mcpServers\": {",
           "    \"grafana\": {",
           "      \"command\": \"npx\",",
-          "      \"args\": [\"-y\", \"overmydeadbot@0.17.0\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"uvx\", \"mcp-grafana@2.10.0\"],",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.18.0\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"uvx\", \"mcp-grafana@2.10.0\"],",
           "      \"env\": { \"GRAFANA_URL\": \"http://localhost:3000\", \"GRAFANA_SERVICE_ACCOUNT_TOKEN\": \"...\" }",
           "    }",
           "  }",
@@ -80,6 +80,41 @@
       }
     ],
     "tools": "The server sent this list on December 31, 2026, version 2.10.0 with its default tools.",
+    "controls": {
+      "sign_in": {
+        "has": "yes",
+        "says": "A service account token. You pick its permissions in Grafana.",
+        "from": "docs",
+        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme"
+      },
+      "read_only": {
+        "has": "yes",
+        "says": "`--disable-write` took all five changes on this page away.",
+        "from": "ran",
+        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme"
+      },
+      "pick_tools": {
+        "has": "yes",
+        "says": "`--enabled-tools` picks groups, and `--enable-write-tools` brings single ones back.",
+        "from": "docs",
+        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme"
+      },
+      "asks": {
+        "has": "not-found",
+        "says": "Somebody [proposed it](https://github.com/grafana/mcp-grafana/pull/1983) on December 19, 2026. It was still open on December 31.",
+        "from": "looked"
+      },
+      "log": {
+        "has": "yes",
+        "says": "`--log-tool-calls` writes down who called which tool, never what was sent.",
+        "from": "docs",
+        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme"
+      }
+    },
+    "watch": {
+      "server": "-- uvx mcp-grafana@latest",
+      "file": "grafana.tools.json"
+    },
     "worked": [
       [
         "Save a dashboard with no panels over one that had some, straight on the server",

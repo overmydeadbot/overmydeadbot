@@ -6,7 +6,7 @@ import { check, connect, done, guardAt, logOf, need, rulesFor } from "../check.m
 import { standIn } from "./stand-in.mjs";
 
 const bin = need(process.env.MCP_GRAFANA, "Set MCP_GRAFANA to the full path of mcp-grafana v2.10.0.");
-const guard = guardAt("0.17.0");
+const guard = guardAt("0.18.0");
 const TOKEN = "glsa_made_up"; // Not a token. The checks look for it where it shouldn't be.
 const ASK = ["alerting_rules_write", "alerting_silences_write", "create_annotation", "create_folder", "update_dashboard"];
 const GONE = ["create_incident", "update_incident", "install_plugin", "create_datasource", "update_datasource", "delete_annotation", "delete_snapshot", "create_snapshot", "grafana_api_request", "query_datasource", "render_grafana_app", "alerting_routing_write", "update_alert_group", "save_chart"];

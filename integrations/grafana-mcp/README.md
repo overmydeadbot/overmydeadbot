@@ -25,7 +25,7 @@ Grafana's MCP server is somebody else's project. This page is independent and no
    ```
    export GRAFANA_URL=http://localhost:3000
    export GRAFANA_SERVICE_ACCOUNT_TOKEN=...
-   npx -y overmydeadbot@0.17.0 inspect --config overmydeadbot.yaml -- uvx mcp-grafana@2.10.0
+   npx -y overmydeadbot@0.18.0 inspect --config overmydeadbot.yaml -- uvx mcp-grafana@2.10.0
    ```
 
 4. In your app's MCP settings, put the guard in front of the server. Use full paths. If `grafana` is already there, replace that entry, because an app that has both can still use the open one.
@@ -35,7 +35,7 @@ Grafana's MCP server is somebody else's project. This page is independent and no
      "mcpServers": {
        "grafana": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.17.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "uvx", "mcp-grafana@2.10.0"],
+         "args": ["-y", "overmydeadbot@0.18.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "uvx", "mcp-grafana@2.10.0"],
          "env": { "GRAFANA_URL": "http://localhost:3000", "GRAFANA_SERVICE_ACCOUNT_TOKEN": "..." }
        }
      }
@@ -141,9 +141,41 @@ Grafana's MCP server is somebody else's project. This page is independent and no
 
 You can [pick your own on the site](https://overmydeadbot.com/integrations/grafana-mcp/#every-tool-and-what-it-can-do) and download the rules.
 
+## The server's own controls
+
+| | | What I found |
+| --- | --- | --- |
+| Signing in | yes | A service account token. You pick its permissions in Grafana. ([its docs say so](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
+| A read-only switch | yes | `--disable-write` took all five changes on this page away. ([I ran it](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
+| Picking tools | yes | `--enabled-tools` picks groups, and `--enable-write-tools` brings single ones back. ([its docs say so](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
+| Asks a person before a change | not found | Somebody [proposed it](https://github.com/grafana/mcp-grafana/pull/1983) on December 19, 2026. It was still open on December 31. (I looked and didn't find it) |
+| A log of calls | yes | `--log-tool-calls` writes down who called which tool, never what was sent. ([its docs say so](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
+
+## When its tools change
+
+A server can add a tool or change one in any update. New ones stay hidden behind your rules. For the rest:
+
+1. Save the list as it is now. Nothing is called, only listed.
+
+   ```
+   npx -y overmydeadbot@0.18.0 inspect --save grafana.tools.json -- uvx mcp-grafana@latest
+   ```
+
+2. After an update, compare. It says what's new, gone and different, and what your rules do with each.
+
+   ```
+   npx -y overmydeadbot@0.18.0 changes grafana.tools.json --config overmydeadbot.yaml -- uvx mcp-grafana@latest
+   ```
+
+3. Or let the guard do it. Add this line to your rules and use version 0.18.0 or newer in your app's settings. When a tool you allowed isn't the same anymore, you're asked before it runs.
+
+   ```yaml
+   remember: ./grafana.tools.json
+   ```
+
 ## What happened when I ran it
 
-mcp-grafana 2.10.0, overmydeadbot 0.17.0. macOS 27.2, Node 26, Python 3.14. 2026-12-31.
+mcp-grafana 2.10.0, overmydeadbot 0.18.0. macOS 27.2, Node 26, Python 3.14. 2026-12-31.
 
 | | |
 | --- | --- |

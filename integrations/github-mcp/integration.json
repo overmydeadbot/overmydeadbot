@@ -12,10 +12,10 @@
     "status": "not-applicable",
     "note": "It's a server, not an agent."
   },
-  "command": "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- github-mcp-server stdio",
+  "command": "npx -y overmydeadbot@0.18.0 inspect --config overmydeadbot.yaml -- github-mcp-server stdio",
   "versions": {
     "github-mcp-server": "2.4.2",
-    "overmydeadbot": "0.15.2"
+    "overmydeadbot": "0.18.0"
   },
   "ran_on": "macOS 27.2, Node 26, Go 1.27.5",
   "verified": "2026-12-31",
@@ -57,7 +57,7 @@
         "do": "Look before you change anything. This lists the server's tools and says which ones ask. Your app's settings aren't touched. You should see `48 tools` and then `29 tools`, and 11 of them say `needs approval`.",
         "code": [
           "export GITHUB_PERSONAL_ACCESS_TOKEN=...",
-          "npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- github-mcp-server stdio"
+          "npx -y overmydeadbot@0.18.0 inspect --config overmydeadbot.yaml -- github-mcp-server stdio"
         ]
       },
       {
@@ -68,7 +68,7 @@
           "  \"mcpServers\": {",
           "    \"github\": {",
           "      \"command\": \"npx\",",
-          "      \"args\": [\"-y\", \"overmydeadbot@0.15.2\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"/path/to/github-mcp-server\", \"stdio\"],",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.18.0\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"/path/to/github-mcp-server\", \"stdio\"],",
           "      \"env\": { \"GITHUB_PERSONAL_ACCESS_TOKEN\": \"...\" }",
           "    }",
           "  }",
@@ -79,7 +79,65 @@
         "do": "Restart the app and ask your agent to comment on an issue. Say no the first time, and check on GitHub that nothing is there. Every call is in `github-calls.jsonl`, next to your rules. The token isn't."
       }
     ],
-    "tools": "It's the list the server gives with its default tools, from the definitions in its source at v2.4.2.",
+    "tools": "The server sent this list on December 31, 2026, version 2.4.2 with its default tools.",
+    "controls": {
+      "sign_in": {
+        "has": "yes",
+        "says": "A token, a GitHub app, or signing in with the browser. A fine-grained token can be held to one repository.",
+        "from": "code",
+        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/cmd/github-mcp-server/main.go"
+      },
+      "read_only": {
+        "has": "yes",
+        "says": "`--read-only` leaves only the tools that read.",
+        "from": "docs",
+        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/README.md#read-only-mode"
+      },
+      "pick_tools": {
+        "has": "yes",
+        "says": "`--tools`, `--toolsets` and `--exclude-tools`.",
+        "from": "docs",
+        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/docs/server-configuration.md"
+      },
+      "asks": {
+        "has": "partly",
+        "says": "It asks before it deletes a repository, in apps on the newest MCP version. I found nothing for a comment, a push or a merge.",
+        "from": "code",
+        "url": "https://github.com/github/github-mcp-server/tree/v2.4.2/pkg/github"
+      },
+      "log": {
+        "has": "yes",
+        "says": "`--log-tool-calls` writes down the tool and how it went, never what was sent. `--enable-command-logging` writes down everything.",
+        "from": "code",
+        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/cmd/github-mcp-server/main.go"
+      }
+    },
+    "watch": {
+      "server": "-- github-mcp-server stdio",
+      "file": "github.tools.json",
+      "history": [
+        [
+          "2.4.2",
+          "2026-12-22",
+          "3 tools that list alerts got a new input. `get_commit` has a new description, because it now gives files in pages."
+        ],
+        [
+          "2.4.1, from 2.3.0",
+          "2026-12-17",
+          "9 new tools, 5 of them can change something. `issue_write` can now set a status too."
+        ],
+        [
+          "2.3.0",
+          "2026-11-24",
+          "3 new tools that change alerts. The descriptions of `create_automation`, `run_automation` and `update_automation` stopped saying they wait for a person's confirmation. Those aren't on by default."
+        ],
+        [
+          "2.2.0",
+          "2026-11-16",
+          "11 new tools, all for automations. 4 of them can change something."
+        ]
+      ]
+    },
     "worked": [
       [
         "Comment on an issue, straight on the server",

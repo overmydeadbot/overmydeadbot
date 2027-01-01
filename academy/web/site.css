@@ -202,3 +202,5 @@ blockquote cite{display:block;font:400 13.5px/1.5 var(--mono);color:#B4B0A8;marg
 .tools tr[data-pick=hide] td:not(:last-child){opacity:.55}.tools tr[data-pick=ask] select{border-width:2.5px}
 .picks .btn[aria-pressed=true]{outline:2.5px solid var(--you);outline-offset:-5px}
 @media(max-width:640px){.tools thead{display:none}.tools tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--line)}.tools td{border:0;padding:2px 10px 2px 0}.tools td:first-child{grid-column:1/-1}.tools td:nth-child(3){display:none}}
+.side{padding-top:64px;padding-bottom:64px}.side h2{margin-bottom:12px}.side h3{margin:36px 0 12px}.side .apps{margin-top:24px}.side .dots{max-width:820px}
+.side .dots+p{margin-top:20px}

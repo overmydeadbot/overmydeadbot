@@ -50,7 +50,7 @@ function commands(readme) {
 const flagsIn = (...p) => new Set(read(...p).match(/--[a-z][a-z-]+/g));
 const testFlags = flagsIn("src", "test", "cli.ts");
 const guardFlags = flagsIn("src", "guard", "cli.ts");
-const WORDS = ["try", "test", "guard", "unguard", "inspect", "init"];
+const WORDS = ["try", "test", "guard", "unguard", "inspect", "init", "changes"];
 
 for (const folder of [...all, "_template"])
   test(`${folder}/README.md: its commands use files and options that exist`, () => {

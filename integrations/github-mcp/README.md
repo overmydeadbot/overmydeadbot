@@ -24,7 +24,7 @@ GitHub's MCP server is somebody else's project. This page is independent and not
 
    ```
    export GITHUB_PERSONAL_ACCESS_TOKEN=...
-   npx -y overmydeadbot@0.15.2 inspect --config overmydeadbot.yaml -- github-mcp-server stdio
+   npx -y overmydeadbot@0.18.0 inspect --config overmydeadbot.yaml -- github-mcp-server stdio
    ```
 
 4. In your app's MCP settings, put the guard in front of the server. Use full paths. If `github` is already there, replace that entry, because an app that has both can still use the open one.
@@ -34,7 +34,7 @@ GitHub's MCP server is somebody else's project. This page is independent and not
      "mcpServers": {
        "github": {
          "command": "npx",
-         "args": ["-y", "overmydeadbot@0.15.2", "--config", "/Users/you/overmydeadbot.yaml", "--", "/path/to/github-mcp-server", "stdio"],
+         "args": ["-y", "overmydeadbot@0.18.0", "--config", "/Users/you/overmydeadbot.yaml", "--", "/path/to/github-mcp-server", "stdio"],
          "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "..." }
        }
      }
@@ -45,7 +45,7 @@ GitHub's MCP server is somebody else's project. This page is independent and not
 
 ## Every tool, and what it can do
 
-48 tools: 28 marked as only reading, 19 as changing things, 1 as able to delete or overwrite. It's the list the server gives with its default tools, from the definitions in its source at v2.4.2. The server wrote these marks, and nobody checked them against its code.
+48 tools: 28 marked as only reading, 19 as changing things, 1 as able to delete or overwrite. The server sent this list on December 31, 2026, version 2.4.2 with its default tools. The server wrote these marks, and nobody checked them against its code.
 
 | Tool | The server says | With the rules above |
 | --- | --- | --- |
@@ -100,9 +100,48 @@ GitHub's MCP server is somebody else's project. This page is independent and not
 
 You can [pick your own on the site](https://overmydeadbot.com/integrations/github-mcp/#every-tool-and-what-it-can-do) and download the rules.
 
+## The server's own controls
+
+| | | What I found |
+| --- | --- | --- |
+| Signing in | yes | A token, a GitHub app, or signing in with the browser. A fine-grained token can be held to one repository. ([read in its code](https://github.com/github/github-mcp-server/blob/v2.4.2/cmd/github-mcp-server/main.go)) |
+| A read-only switch | yes | `--read-only` leaves only the tools that read. ([its docs say so](https://github.com/github/github-mcp-server/blob/v2.4.2/README.md#read-only-mode)) |
+| Picking tools | yes | `--tools`, `--toolsets` and `--exclude-tools`. ([its docs say so](https://github.com/github/github-mcp-server/blob/v2.4.2/docs/server-configuration.md)) |
+| Asks a person before a change | partly | It asks before it deletes a repository, in apps on the newest MCP version. I found nothing for a comment, a push or a merge. ([read in its code](https://github.com/github/github-mcp-server/tree/v2.4.2/pkg/github)) |
+| A log of calls | yes | `--log-tool-calls` writes down the tool and how it went, never what was sent. `--enable-command-logging` writes down everything. ([read in its code](https://github.com/github/github-mcp-server/blob/v2.4.2/cmd/github-mcp-server/main.go)) |
+
+## When its tools change
+
+A server can add a tool or change one in any update. New ones stay hidden behind your rules. For the rest:
+
+1. Save the list as it is now. Nothing is called, only listed.
+
+   ```
+   npx -y overmydeadbot@0.18.0 inspect --save github.tools.json -- github-mcp-server stdio
+   ```
+
+2. After an update, compare. It says what's new, gone and different, and what your rules do with each.
+
+   ```
+   npx -y overmydeadbot@0.18.0 changes github.tools.json --config overmydeadbot.yaml -- github-mcp-server stdio
+   ```
+
+3. Or let the guard do it. Add this line to your rules and use version 0.18.0 or newer in your app's settings. When a tool you allowed isn't the same anymore, you're asked before it runs.
+
+   ```yaml
+   remember: ./github.tools.json
+   ```
+
+| Version | Date | What changed |
+| --- | --- | --- |
+| 2.4.2 | 2026-12-22 | 3 tools that list alerts got a new input. `get_commit` has a new description, because it now gives files in pages. |
+| 2.4.1, from 2.3.0 | 2026-12-17 | 9 new tools, 5 of them can change something. `issue_write` can now set a status too. |
+| 2.3.0 | 2026-11-24 | 3 new tools that change alerts. The descriptions of `create_automation`, `run_automation` and `update_automation` stopped saying they wait for a person's confirmation. Those aren't on by default. |
+| 2.2.0 | 2026-11-16 | 11 new tools, all for automations. 4 of them can change something. |
+
 ## What happened when I ran it
 
-github-mcp-server 2.4.2, overmydeadbot 0.15.2. macOS 27.2, Node 26, Go 1.27.5. 2026-12-31.
+github-mcp-server 2.4.2, overmydeadbot 0.18.0. macOS 27.2, Node 26, Go 1.27.5. 2026-12-31.
 
 | | |
 | --- | --- |

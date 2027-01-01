@@ -12,11 +12,11 @@
     "status": "not-applicable",
     "note": "It's a server, not an agent."
   },
-  "command": "npx -y overmydeadbot@0.15.2 inspect --config research.yaml --url https://mcp.producthunt.com/mcp",
+  "command": "npx -y overmydeadbot@0.18.0 inspect --config research.yaml --url https://mcp.producthunt.com/mcp",
   "versions": {
     "producthunt-mcp": "1.0.1",
     "mcp-remote": "0.21.2",
-    "overmydeadbot": "0.15.2"
+    "overmydeadbot": "0.18.0"
   },
   "ran_on": "macOS 27.2, Node 26",
   "verified": "2026-12-31",
@@ -53,7 +53,7 @@
       {
         "do": "Look before you change anything. You should see `35 tools` and then `9 tools`.",
         "code": [
-          "npx -y overmydeadbot@0.15.2 inspect --config research.yaml --url https://mcp.producthunt.com/mcp"
+          "npx -y overmydeadbot@0.18.0 inspect --config research.yaml --url https://mcp.producthunt.com/mcp"
         ]
       },
       {
@@ -64,7 +64,7 @@
           "  \"mcpServers\": {",
           "    \"product-hunt\": {",
           "      \"command\": \"npx\",",
-          "      \"args\": [\"-y\", \"overmydeadbot@0.15.2\", \"--config\", \"/Users/you/research.yaml\", \"--url\", \"https://mcp.producthunt.com/mcp\"]",
+          "      \"args\": [\"-y\", \"overmydeadbot@0.18.0\", \"--config\", \"/Users/you/research.yaml\", \"--url\", \"https://mcp.producthunt.com/mcp\"]",
           "    }",
           "  }",
           "}"
@@ -90,7 +90,7 @@
               "  \"mcpServers\": {",
               "    \"product-hunt\": {",
               "      \"command\": \"npx\",",
-              "      \"args\": [\"-y\", \"overmydeadbot@0.15.2\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"npx\", \"-y\", \"mcp-remote@0.21.2\", \"https://mcp.producthunt.com/mcp\"]",
+              "      \"args\": [\"-y\", \"overmydeadbot@0.18.0\", \"--config\", \"/Users/you/overmydeadbot.yaml\", \"--\", \"npx\", \"-y\", \"mcp-remote@0.21.2\", \"https://mcp.producthunt.com/mcp\"]",
               "    }",
               "  }",
               "}"
@@ -103,6 +103,37 @@
       }
     ],
     "tools": "Product Hunt's server sent this list on December 31, 2026.",
+    "controls": {
+      "sign_in": {
+        "has": "yes",
+        "says": "Public pages need none. For your own launch you sign in with the browser.",
+        "from": "ran"
+      },
+      "read_only": {
+        "has": "not-found",
+        "says": "Without signing in, it can only look things up. I found no switch for it.",
+        "from": "looked"
+      },
+      "pick_tools": {
+        "has": "not-found",
+        "says": "You get the whole list.",
+        "from": "looked"
+      },
+      "asks": {
+        "has": "partly",
+        "says": "Booking a day takes two calls, and the agent makes both. So it's a preview, not a person's yes.",
+        "from": "ran"
+      },
+      "log": {
+        "has": "not-found",
+        "says": "I found nothing about one.",
+        "from": "looked"
+      }
+    },
+    "watch": {
+      "server": "--url https://mcp.producthunt.com/mcp",
+      "file": "producthunt.tools.json"
+    },
     "worked": [
       [
         "Two look-ups on the real server, with no account",
