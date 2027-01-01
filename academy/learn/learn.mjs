@@ -81,7 +81,7 @@ ${p.sources.length ? `<section class="from"><h2>Where this comes from</h2><ul>${
   }
 
   const about = "What each job in the game is about in real life: scam calls, shared files, AI with your email, prompt injection. One page each, with steps you can use today.";
-  put({ path: "learn/", title: "Living and working with an AI assistant | Over My Dead Bot", about, image: "/play/og/play.png", alt: "Can You Trust Your AI Agent? A game about running an AI assistant", data: [],
+  put({ path: "learn/", title: "Living and working with an AI assistant | Over My Dead Bot", about, image: "/play/og/play.png", alt: "Can You Trust Your AI Agent? A game about running an AI assistant", data: [{ "@type": "CollectionPage", name: "What the jobs are about", description: about, url: `${SITE}/learn/`, inLanguage: "en", mainEntity: { "@type": "ItemList", itemListElement: jobs.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: pages[m.id].title, url: `${SITE}/learn/${m.id}/` })) } }],
     body: `<main class="all"><h1>What the jobs are about</h1><p class="lede">Every job in <a href="/play/">the game</a> is about something you can run into. Pick the one you're dealing with, read what to do about it, and then see how you'd handle it with Pim.</p>
 ${course.worlds.map((w) => `<section id="${w.id}"><h2>${esc(w.name)}</h2><ul>${jobs.filter((m) => m.world === w.id).map((m, i) => `<li><a href="/learn/${m.id}/"><img src="/play/og/${m.id}.png" width="1200" height="630" alt=""${w === course.worlds[0] && i < 3 ? "" : ' loading="lazy"'}><b>${esc(pages[m.id].title)}</b></a><span>In the game: ${esc(m.title)}</span></li>`).join("")}</ul></section>`).join("\n")}
 </main>` });

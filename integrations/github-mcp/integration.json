@@ -91,13 +91,15 @@
         "has": "yes",
         "says": "`--read-only` leaves only the tools that read.",
         "from": "docs",
-        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/README.md#read-only-mode"
+        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/README.md#read-only-mode",
+        "turn_on": true
       },
       "pick_tools": {
         "has": "yes",
         "says": "`--tools`, `--toolsets` and `--exclude-tools`.",
         "from": "docs",
-        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/docs/server-configuration.md"
+        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/docs/server-configuration.md",
+        "turn_on": true
       },
       "asks": {
         "has": "partly",
@@ -109,7 +111,8 @@
         "has": "yes",
         "says": "`--log-tool-calls` writes down the tool and how it went, never what was sent. `--enable-command-logging` writes down everything.",
         "from": "code",
-        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/cmd/github-mcp-server/main.go"
+        "url": "https://github.com/github/github-mcp-server/blob/v2.4.2/cmd/github-mcp-server/main.go",
+        "turn_on": true
       }
     },
     "watch": {

@@ -146,10 +146,10 @@ You can [pick your own on the site](https://overmydeadbot.com/integrations/grafa
 | | | What I found |
 | --- | --- | --- |
 | Signing in | yes | A service account token. You pick its permissions in Grafana. ([its docs say so](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
-| A read-only switch | yes | `--disable-write` took all five changes on this page away. ([I ran it](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
-| Picking tools | yes | `--enabled-tools` picks groups, and `--enable-write-tools` brings single ones back. ([its docs say so](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
+| A read-only switch | yes, if you turn it on | `--disable-write` took all five changes on this page away. ([I ran it](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
+| Picking tools | yes, if you turn it on | `--enabled-tools` picks groups, and `--enable-write-tools` brings single ones back. ([its docs say so](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
 | Asks a person before a change | not found | Somebody [proposed it](https://github.com/grafana/mcp-grafana/pull/1983) on December 19, 2026. It was still open on December 31. (I looked and didn't find it) |
-| A log of calls | yes | `--log-tool-calls` writes down who called which tool, never what was sent. ([its docs say so](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
+| A log of calls | yes, if you turn it on | `--log-tool-calls` writes down who called which tool, never what was sent. ([its docs say so](https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme)) |
 
 ## When its tools change
 

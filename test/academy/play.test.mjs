@@ -68,7 +68,7 @@ test("the pages: one for each mission, every local link leads somewhere, nothing
   assert.equal(made.missions, missions.length);
   for (const m of missions) for (const p of ["", "done/", "dare/done/", ...bragsOf(m).map((l) => `dare/${slug(l)}/`)]) assert.ok(existsSync(join(out, "play", m.id, p, "index.html")), `${m.id}/${p}`);
   for (const p of ["", "today/", "night/", "workshop/", "done/", ...course.worlds.map((w) => `${w.id}/`)]) assert.ok(existsSync(join(out, "play", p, "index.html")), p);
-  const known = new Set(["/", "/avatar.png", "/cf.js"]);
+  const known = new Set(["/", "/badges/", "/avatar.png", "/cf.js"]);
   for (const p of pages) {
     const html = readFileSync(join(out, p), "utf8");
     assert.doesNotMatch(html, /undefined|\[object|NaN/, p);

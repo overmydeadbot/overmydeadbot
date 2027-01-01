@@ -57,7 +57,7 @@ test("the server's marks, in words", () => {
   assert.equal(m(undefined), "no mark");
 });
 
-test("the site: every rules file to download loads, and the servers are side by side", () => {
+test("the site: every rules file to download loads, and every server can be compared", () => {
   const out = mkdtempSync(join(tmpdir(), "omdb-site-"));
   build(out);
   const pages = readdirSync(join(out, "integrations"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
@@ -72,8 +72,8 @@ test("the site: every rules file to download loads, and the servers are side by 
     }
   }
   assert.ok(files >= 10, `${files}`);
-  const index = readFileSync(join(out, "integrations", "index.html"), "utf8");
-  for (const id of withList) assert.match(index.slice(index.indexOf('id="side-by-side"')), new RegExp(`/integrations/${id}/`));
+  const two = readFileSync(join(out, "integrations", "compare", "index.html"), "utf8"), cards = JSON.parse(two.match(/id="cards">([^<]+)</)[1]);
+  for (const id of withList) assert.ok(cards.find((c) => c.id === id)?.tools, id);
 });
 
 test("no page names a version that isn't out with this code", () => {

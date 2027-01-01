@@ -76,7 +76,7 @@ test("the job says where its page is, and the game has the words for the link", 
 
 test("every link inside the site leads somewhere", () => {
   for (const path of ["learn/", ...missions.map((m) => `learn/${m.id}/`)]) for (const [, to] of read(path).matchAll(/(?:href|src)="(\/[^"#]*)/g)) {
-    if (to === "/") continue; // the front page is in another folder
+    if (to === "/" || to === "/badges/") continue; // the front page and the badges are made somewhere else
     assert.ok(existsSync(join(out, to.endsWith("/") ? `${to}index.html` : to)), `${path} links to ${to}`);
   }
   for (const [, id] of missions.flatMap((m) => [...read(`learn/${m.id}/`).matchAll(/href="\/learn\/#([a-z]+)"/g)])) assert.ok(read("learn/").includes(`id="${id}"`), id);

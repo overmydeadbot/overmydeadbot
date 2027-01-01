@@ -20,7 +20,8 @@ Then pick the half that fits:
 3. Write the check. It runs the real thing without a key or an account, prints what it did, and exits with 0 or 1. It has to show both sides: allowed work still goes through, and the refused call never reached the tool. Look on the tool's side for that second one, not at what the agent says.
 4. Fill in `integration.json`, with the label that fits what you ran. If a script played the model, it's `verified-fixtures`, and the note says so. That shows the wiring works and nothing about how a real model behaves.
 5. Write the README. The part people need most is what it doesn't do.
-6. If it solves a problem people search for, and someone can use it today with steps you ran, give it a page on the site. Add a `page` to `integration.json`, and the README gets written from that instead. [mcp-memory-service](../../integrations/mcp-memory-service/integration.json) is the one to copy. Most folders don't need this.
+6. Add it to `integrations/about.json`: who makes it, the day it was added, and its website and code. For a server say `"by": "company"` only when the company itself makes it. If somebody else does, put the company in `not`, and the page says it isn't theirs.
+7. If it solves a problem people search for, and someone can use it today with steps you ran, give it a page on the site. Add a `page` to `integration.json`, and the README gets written from that instead. [mcp-memory-service](../../integrations/mcp-memory-service/integration.json) is the one to copy. Most folders don't need this.
 
 ## Check it
 

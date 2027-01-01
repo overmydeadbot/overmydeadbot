@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ABOUT, board, CONTROLS, FROM, HAS, maker, says, timeline } from "./board.mjs";
 import { readHistory } from "./history.mjs";
 import { facts } from "./tools.mjs";
 
@@ -61,11 +62,8 @@ const FIELDS = {
   trouble: each("problem", shape({ see: text, do: text })),
   job: (v, at) => shape({ id: (id) => (isText(id) && existsSync(join(JOBS, `${id}.json`)) ? undefined : `is ${JSON.stringify(id)}, and there's no such job in academy/missions`), why: text })(v, at),
 };
-/** The server's own controls. Every answer says where it comes from, and "not found" means exactly that. */
-export const CONTROLS = { sign_in: "Signing in", read_only: "A read-only switch", pick_tools: "Picking tools", asks: "Asks a person before a change", log: "A log of calls" };
-export const HAS = { yes: "yes", partly: "partly", "not-found": "not found" };
-export const FROM = { ran: "I ran it", code: "read in its code", docs: "its docs say so", looked: "I looked and didn't find it" };
-const control = shape({ has: (v) => (Object.hasOwn(HAS, v) ? undefined : `is ${JSON.stringify(v)}. Use one of: ${Object.keys(HAS).join(", ")}`), says: text, from: (v) => (Object.hasOwn(FROM, v) ? undefined : `is ${JSON.stringify(v)}. Use one of: ${Object.keys(FROM).join(", ")}`) }, { url: link });
+export { CONTROLS, FROM, HAS };
+const control = shape({ has: (v) => (Object.hasOwn(HAS, v) ? undefined : `is ${JSON.stringify(v)}. Use one of: ${Object.keys(HAS).join(", ")}`), says: text, from: (v) => (Object.hasOwn(FROM, v) ? undefined : `is ${JSON.stringify(v)}. Use one of: ${Object.keys(FROM).join(", ")}`) }, { url: link, turn_on: (v) => (v === true ? undefined : "is only for true: it's off until you turn it on") });
 const OPTIONAL = {
   controls: shape(Object.fromEntries(Object.keys(CONTROLS).map((k) => [k, control]))),
   watch: shape({ server: text, file: text }, { history: each("version", (r) => (Array.isArray(r) && r.length === 3 && r.every((x) => !text(x)) ? undefined : 'needs three texts: ["version", "date", "what changed"]')) }),
@@ -127,7 +125,7 @@ export function readme(e, dir = HERE) {
     add(`You can [pick your own on the site](${SITE}/integrations/${e.id}/#every-tool-and-what-it-can-do) and download the rules.`);
   }
   if (p.controls) {
-    add("## The server's own controls", "", "| | | What I found |", "| --- | --- | --- |", ...Object.entries(CONTROLS).map(([k, name]) => { const c = p.controls[k]; return `| ${name} | ${HAS[c.has]} | ${c.says} (${c.url ? `[${FROM[c.from]}](${c.url})` : FROM[c.from]}) |`; }));
+    add("## The server's own controls", "", "| | | What I found |", "| --- | --- | --- |", ...Object.entries(CONTROLS).map(([k, name]) => { const c = p.controls[k]; return `| ${name} | ${says(c)} | ${c.says} (${c.url ? `[${FROM[c.from]}](${c.url})` : FROM[c.from]}) |`; }));
   }
   if (p.watch) {
     add("## When its tools change");
@@ -164,7 +162,8 @@ export function readme(e, dir = HERE) {
 // ---- the page on the site
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const html = (s) => esc(s).replace(/\[([^\]]+)\]\((https:[^\s)]+)\)/g, '<a href="$2">$1</a>').replace(/`([^`]+)`/g, "<code>$1</code>");
+export const inline = (s) => esc(s).replace(/\[([^\]]+)\]\((https:[^\s)]+)\)/g, '<a href="$2">$1</a>').replace(/`([^`]+)`/g, "<code>$1</code>");
+const html = inline;
 const nameOf = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** "48 tools. 28 are marked as only reading, 19 as changing things, 1 as able to delete or overwrite." */
@@ -186,7 +185,7 @@ function toolTable(e, p, dir, pre) {
 
 const some = (names, n = 4) => names.slice(0, n).map((x) => `\`${x}\``).join(", ") + (names.length > n ? ` and ${names.length - n} more` : "");
 /** One row for each version. A person's words when we wrote some, and the counts otherwise. */
-function historyRows(e, dir) {
+export function historyRows(e, dir) {
   const h = readHistory(join(dir, e.id));
   const said = new Map((e.page.watch.history ?? []).map((r) => [r[0].split(",")[0], r]));
   if (!h) return [...said.values()];
@@ -218,8 +217,9 @@ export function sitePage(e, dir = HERE) {
   const part = (title, body) => `<section id="${nameOf(title)}"><h2>${esc(title)}</h2><div>${body}</div></section>`;
   const paras = (list) => list.map((t) => `<p>${html(t)}</p>`).join("");
   const main = `<main><div class="wrap opening guide-top"><p class="small"><a href="/integrations/">Integrations</a> / ${esc(e.name)}</p><h1>${esc(p.title)}</h1><p class="lede">${html(p.about)}</p>
-<div class="row"><a class="btn full" href="#set-it-up">Set it up</a>${(p.more ?? []).map((m) => `<a class="btn" href="#${nameOf(m.title)}">${esc(m.title)}</a>`).join("")}</div>
-<p class="small">Last checked ${esc(e.verified)} with ${esc(ran(e))}.<br>${esc(own(e.name))}</p></div>
+<div class="row"><a class="btn full" href="#set-it-up">Set it up</a>${p.controls ? `<a class="btn" href="/integrations/compare/?a=${e.id}">Compare it</a>` : ""}${p.watch ? `<a class="btn" href="/integrations/follow/?server=${e.id}">Get told when it changes</a>` : ""}${(p.more ?? []).map((m) => `<a class="btn" href="#${nameOf(m.title)}">${esc(m.title)}</a>`).join("")}</div>
+${p.controls ? board(e, facts(join(dir, e.id)), html) : ""}
+<p class="small">${[maker(e.id) && `${esc(maker(e.id))}.`, ABOUT[e.id]?.site && `<a href="${esc(ABOUT[e.id].site)}">Website</a>`, ABOUT[e.id]?.code && `<a href="${esc(ABOUT[e.id].code)}">Code</a>`].filter(Boolean).join(" ")}<br>Last checked ${esc(e.verified)} with ${esc(ran(e))}.<br>${esc(own(e.name))}</p></div>
 <div class="band"><div class="wrap guide">
 ${part("What goes wrong", paras(p.problem))}
 ${part("Who it's for", `<p>${html(p.audience)}</p><p>You need ${html(e.needs.join(", "))}.</p>`)}
@@ -229,8 +229,8 @@ ${p.tools ? part("Every tool, and what it can do", toolTable(e, p, dir, pre)) : 
 ${part("What happened when I ran it", `<table class="ran"><thead><tr><th scope="col">What I tried</th><th scope="col">What came out</th></tr></thead><tbody>${p.worked.map(([a, b]) => `<tr><td>${html(a)}</td><td>${html(b)}</td></tr>`).join("")}</tbody></table><p>${html(p.stand_ins)}</p><p>${esc(ran(e))}. ${esc(e.ran_on)}. ${esc(e.verified)}.</p>`)}
 ${part("Versions", `<p>${html(p.supports)}</p>`)}
 ${part("What it doesn't do", `<ul class="dots">${e.limits.map((l) => `<li>${html(l)}</li>`).join("")}</ul>`)}
-${part("What it already does", `<p>${html(e.native)}</p>${p.controls ? `<table class="ran"><thead><tr><th scope="col">The server's own</th><th scope="col">What I found</th></tr></thead><tbody>${Object.entries(CONTROLS).map(([k, name]) => { const c = p.controls[k]; return `<tr><td>${name}: <b>${HAS[c.has]}</b></td><td>${html(c.says)} <span class="small">(${c.url ? `<a href="${esc(c.url)}">${FROM[c.from]}</a>` : FROM[c.from]})</span></td></tr>`; }).join("")}</tbody></table><p class="small">This is about the server by itself. The guard isn't counted here. <a href="/integrations/#side-by-side">Next to the others</a></p>` : ""}`)}
-${p.watch ? part("When its tools change", `<p>A server can add a tool or change one in any update. New ones stay hidden behind your rules. For the rest:</p>${list(watchSteps(e))}<p>A <a href="${REPO}/blob/main/examples/tool-changes.yml">weekly run on GitHub</a> can do the second step and mail you.</p>${historyRows(e, dir).length ? `<p>What changed before, ${whence(e, dir)}:</p><table class="ran"><thead><tr><th scope="col">Version</th><th scope="col">What changed</th></tr></thead><tbody>${historyRows(e, dir).map(([v, d, t]) => `<tr><td>${esc(v)}<br><span class="small">${esc(d)}</span></td><td>${html(t)}</td></tr>`).join("")}</tbody></table>` : ""}${(readHistory(join(dir, e.id))?.versions.length ?? 0) > 1 ? `<div data-upgrade="/integrations/${e.id}/history.json" hidden><h3>Look before you update</h3><p class="picks"><label>I'm on <select></select></label> <label>and going to <select></select></label></p><div data-out role="status"></div><p class="small">This goes by what the server says about its tools. It doesn't show what a tool really does when it runs.</p></div>` : ""}`) : ""}
+${part("What it already does", `<p>${html(e.native)}</p>${p.controls ? `<table class="ran"><thead><tr><th scope="col">The server's own</th><th scope="col">What I found</th></tr></thead><tbody>${Object.entries(CONTROLS).map(([k, name]) => { const c = p.controls[k]; return `<tr><td>${name}: <b>${says(c)}</b></td><td>${html(c.says)} <span class="small">(${c.url ? `<a href="${esc(c.url)}">${FROM[c.from]}</a>` : FROM[c.from]})</span></td></tr>`; }).join("")}</tbody></table><p class="small">This is about the server by itself. The guard isn't counted here. <a href="/integrations/compare/?a=${e.id}">Next to another one</a></p>` : ""}`)}
+${p.watch ? part("When its tools change", `<p>A server can add a tool or change one in any update. New ones stay hidden behind your rules. For the rest:</p>${list(watchSteps(e))}<p>Or have it looked at every week: <a href="/integrations/follow/?server=${e.id}">make the file</a>. ${readHistory(join(dir, e.id)) ? `There's <a href="/integrations/${e.id}/changes.xml">a feed</a> too.` : ""}</p>${historyRows(e, dir).length ? `<h3>What changed before</h3><p>Going ${whence(e, dir).replace("from", "by")}.</p>${(readHistory(join(dir, e.id))?.versions.length ?? 0) > 1 ? timeline(readHistory(join(dir, e.id))) : ""}<table class="ran"><thead><tr><th scope="col">Version</th><th scope="col">What changed</th></tr></thead><tbody>${historyRows(e, dir).map(([v, d, t]) => `<tr><td>${esc(v)}<br><span class="small">${esc(d)}</span></td><td>${html(t)}</td></tr>`).join("")}</tbody></table>` : ""}${(readHistory(join(dir, e.id))?.versions.length ?? 0) > 1 ? `<div data-upgrade="/integrations/${e.id}/history.json" hidden><h3>Look before you update</h3><p class="picks"><label>I'm on <select></select></label> <label>and going to <select></select></label></p><div data-out role="status"></div><p class="small">This goes by what the server says about its tools. It doesn't show what a tool really does when it runs.</p></div>` : ""}`) : ""}
 ${part("If something goes wrong", `<dl>${p.trouble.map((t) => `<dt>${html(t.see)}</dt><dd>${html(t.do)}</dd>`).join("")}</dl>`)}
 ${part("Take it out again", list(p.undo))}
 ${part("Run my check yourself", `<p>${html(CHECK)}</p>${pre(e.check, "", true)}<p><a href="${folder}">The folder on GitHub</a></p>`)}

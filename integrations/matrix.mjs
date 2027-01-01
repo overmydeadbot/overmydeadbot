@@ -75,6 +75,7 @@ export function problems(entry, folder, dir = HERE) {
   return out;
 }
 
+const about = JSON.parse(readFileSync(join(HERE, "about.json"), "utf8"));
 export function load(names = folders(), dir = HERE) {
   const entries = [];
   const errors = [];
@@ -90,6 +91,7 @@ export function load(names = folders(), dir = HERE) {
     if (!entry?.page && !existsSync(join(dir, folder, "README.md"))) errors.push(`integrations/${folder}/README.md: is missing`);
     const wrong = problems(entry, folder, dir);
     errors.push(...wrong);
+    if (dir === HERE && !about[folder]) errors.push(`integrations/about.json: ${folder} is missing. Say who makes it and the day it was added`);
     if (!wrong.length) entries.push(entry);
   }
   return { entries, errors };

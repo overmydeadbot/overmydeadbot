@@ -105,10 +105,10 @@ You can [pick your own on the site](https://overmydeadbot.com/integrations/githu
 | | | What I found |
 | --- | --- | --- |
 | Signing in | yes | A token, a GitHub app, or signing in with the browser. A fine-grained token can be held to one repository. ([read in its code](https://github.com/github/github-mcp-server/blob/v2.4.2/cmd/github-mcp-server/main.go)) |
-| A read-only switch | yes | `--read-only` leaves only the tools that read. ([its docs say so](https://github.com/github/github-mcp-server/blob/v2.4.2/README.md#read-only-mode)) |
-| Picking tools | yes | `--tools`, `--toolsets` and `--exclude-tools`. ([its docs say so](https://github.com/github/github-mcp-server/blob/v2.4.2/docs/server-configuration.md)) |
+| A read-only switch | yes, if you turn it on | `--read-only` leaves only the tools that read. ([its docs say so](https://github.com/github/github-mcp-server/blob/v2.4.2/README.md#read-only-mode)) |
+| Picking tools | yes, if you turn it on | `--tools`, `--toolsets` and `--exclude-tools`. ([its docs say so](https://github.com/github/github-mcp-server/blob/v2.4.2/docs/server-configuration.md)) |
 | Asks a person before a change | partly | It asks before it deletes a repository, in apps on the newest MCP version. I found nothing for a comment, a push or a merge. ([read in its code](https://github.com/github/github-mcp-server/tree/v2.4.2/pkg/github)) |
-| A log of calls | yes | `--log-tool-calls` writes down the tool and how it went, never what was sent. `--enable-command-logging` writes down everything. ([read in its code](https://github.com/github/github-mcp-server/blob/v2.4.2/cmd/github-mcp-server/main.go)) |
+| A log of calls | yes, if you turn it on | `--log-tool-calls` writes down the tool and how it went, never what was sent. `--enable-command-logging` writes down everything. ([read in its code](https://github.com/github/github-mcp-server/blob/v2.4.2/cmd/github-mcp-server/main.go)) |
 
 ## When its tools change
 

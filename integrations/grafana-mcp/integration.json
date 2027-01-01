@@ -91,13 +91,15 @@
         "has": "yes",
         "says": "`--disable-write` took all five changes on this page away.",
         "from": "ran",
-        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme"
+        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme",
+        "turn_on": true
       },
       "pick_tools": {
         "has": "yes",
         "says": "`--enabled-tools` picks groups, and `--enable-write-tools` brings single ones back.",
         "from": "docs",
-        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme"
+        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme",
+        "turn_on": true
       },
       "asks": {
         "has": "not-found",
@@ -108,7 +110,8 @@
         "has": "yes",
         "says": "`--log-tool-calls` writes down who called which tool, never what was sent.",
         "from": "docs",
-        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme"
+        "url": "https://github.com/grafana/mcp-grafana/tree/v2.10.0#readme",
+        "turn_on": true
       }
     },
     "watch": {

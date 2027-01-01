@@ -10,8 +10,10 @@ import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bragsOf, slug } from "../engine/share.mjs";
-import { directory } from "../../integrations/directory.mjs";
-import { sitePage } from "../../integrations/page.mjs";
+import { comparePage } from "../../integrations/compare.mjs";
+import { directory, logosOf } from "../../integrations/directory.mjs";
+import { changes, feed, followPage } from "../../integrations/follow.mjs";
+import { historyRows, inline, sitePage } from "../../integrations/page.mjs";
 import { serverFacts } from "../../integrations/facts.mjs";
 import { embedPages, needed } from "./embed-pages.mjs";
 import { oembedTag } from "./oembed.mjs";
@@ -44,7 +46,7 @@ export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [
 
   // `hide` is for pages that only make sense from a link someone sent: they stay out of search, and they have no fixed
   // address in them, because some sites would share that one and drop the part with the dare in it.
-  const page = ({ path, to = path, title, about, hide, image = "/play/og/play.png", alt = course.title, body, app, school, head, data = [] }) => put(`${to}index.html`, `<!doctype html>
+  const page = ({ path, to = path, title, about, hide, image = "/play/og/play.png", alt = course.title, body, app, school, head, feedAt, data = [] }) => put(`${to}index.html`, `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -52,7 +54,7 @@ export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [
 <title>${esc(title.length > 65 ? title.replace(" | Over My Dead Bot", "") : title)}</title>
 <meta name="description" content="${esc(about)}">
 ${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" content="website">` : `<link rel="canonical" href="${SITE}/${path}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${SITE}/${path}">${oembedTag(path, ["weekly", "today", ...course.worlds.map((w) => w.id), ...course.missions])}`}
-<meta property="og:site_name" content="Over My Dead Bot">
+${feedAt ? `<link rel="alternate" type="application/atom+xml" title="What changed" href="${feedAt}">\n` : ""}<meta property="og:site_name" content="Over My Dead Bot">
 <meta property="og:title" content="${esc(title.replace(" | Over My Dead Bot", ""))}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:image" content="${SITE}${image}">
@@ -131,9 +133,13 @@ ${app ? `<div id="app">${body}</div>` : body}
   // The integrations, from the same files the repo's table uses
   const dir = join(root, "integrations");
   const apps = existsSync(dir) ? readdirSync(dir).filter((d) => !d.startsWith("_") && existsSync(join(dir, d, "integration.json"))).map((d) => json(join(dir, d, "integration.json"))) : [];
-  page({ path: "integrations/", title: "See what your AI agent can touch | Over My Dead Bot", about: "Every tool in GitHub's, Grafana's and Product Hunt's MCP servers, what each one can change, and the apps and frameworks Over My Dead Bot was run with.", body: `${bar("integrations/")}\n${directory(apps, { dir, repo: REPO, doc })}${foot}` });
+  const logo = logosOf(dir), lately = changes(apps, dir, historyRows);
+  page({ path: "integrations/", feedAt: "/integrations/changes.xml", image: pic("site-integrations"), alt: "See what your agent can touch before you connect it", title: "See what an MCP server lets your AI agent do | Over My Dead Bot", about: "Every tool in GitHub's, Grafana's and Product Hunt's MCP servers, what each one can change, and the apps and frameworks Over My Dead Bot was run with.", body: `${bar("integrations/")}\n${directory(apps, { dir, repo: REPO, doc, logo, lately, html: inline })}${foot}`, data: [{ "@type": "ItemList", name: "What Over My Dead Bot was run with", numberOfItems: apps.length, itemListElement: apps.filter((a) => a.page).map((a, i) => ({ "@type": "ListItem", position: i + 1, name: a.name, url: `${SITE}/integrations/${a.id}/` })) }] });
+  for (const { main, ...head } of [comparePage(apps, { dir, repo: REPO, logo, html: inline }), followPage(apps, { dir, repo: REPO, looked: apps.filter((a) => a.page?.watch).map((a) => a.verified).sort().at(-1) })]) page({ ...head, image: pic("site-integrations"), alt: "See what your agent can touch before you connect it", body: `${bar("integrations/")}\n${main}${foot}` });
+  put("integrations/changes.xml", feed(lately, { site: SITE, path: "integrations/changes.xml", of: "integrations/", title: "What changed in MCP servers" }));
+  for (const a of apps) { const list = lately.filter((c) => c.id === a.id); if (list.length) put(`integrations/${a.id}/changes.xml`, feed(list, { site: SITE, path: `integrations/${a.id}/changes.xml`, of: `integrations/${a.id}/`, title: `What changed in ${a.name}` })); }
   // The ones with enough to be useful by themselves get a page of their own: integrations/page.mjs
-  for (const a of apps.filter((x) => x.page)) { const { main, ...head } = sitePage(a); page({ ...head, data: [{ "@type": "TechArticle", headline: a.page.title, description: head.about, url: `${SITE}/${head.path}`, inLanguage: "en", dateModified: a.verified, isPartOf: SITE_LD, publisher: SITE_LD.publisher }], body: `${bar("integrations/")}\n${main}${foot}` });
+  for (const a of apps.filter((x) => x.page)) { const { main, ...head } = sitePage(a); page({ ...head, image: pic(`site-${a.id}`), alt: a.page.title, feedAt: lately.some((c) => c.id === a.id) && `/integrations/${a.id}/changes.xml`, data: [{ "@type": "TechArticle", headline: a.page.title, description: head.about, url: `${SITE}/${head.path}`, inLanguage: "en", dateModified: a.verified, isPartOf: SITE_LD, publisher: SITE_LD.publisher }], body: `${bar("integrations/")}\n${main}${foot}` });
     for (const s of [...a.page.setup, ...(a.page.more ?? []).flatMap((m) => m.steps)]) if (s.file) put(`integrations/${a.id}/${s.file}`, readFileSync(join(dir, a.id, s.file), "utf8")); // the rules, to download
   }
   // The same facts for another site or a program. One file each, and a list of them.
