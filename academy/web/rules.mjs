@@ -7,7 +7,7 @@ export function rulesText(server, tools) {
   const list = (key, items, pad) => (items.length ? [`${pad}${key}:`, ...items.map((t) => `${pad}  - ${JSON.stringify(t.name)}`)] : [`${pad}${key}: []`]);
   return [
     `# Rules for ${server}. Made at overmydeadbot.com, yours to edit.`,
-    `# ${shown.length - asks.length} run without asking, ${asks.length} ask a person, ${tools.length - shown.length} are hidden. A tool the server adds later stays hidden too.`,
+    `# Run without asking: ${shown.length - asks.length}. Ask a person: ${asks.length}. Hidden: ${tools.length - shown.length}. A tool the server adds later stays hidden too.`,
     "tools:",
     ...list("allow", shown, "  "),
     "",
