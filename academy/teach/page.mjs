@@ -3,6 +3,7 @@
 import { copyFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { bar, foot } from "../site/chrome.mjs";
 import { qr } from "../web/qr.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url)), root = join(here, "..", "..");
@@ -64,8 +65,7 @@ const code = (path) => { const g = qr(`https://${HOST}${path}`), n = g.length + 
 export function teach({ page, put, out, missions }) {
   const job = (id) => missions.find((m) => m.id === id);
   const HEAD = '\n<link rel="stylesheet" href="/teach/teach.css">\n<script type="module" src="/teach/teach.mjs"></script>';
-  const hud = `<header class="hud"><a class="home" href="/">over my dead bot</a><span class="grow"></span><nav aria-label="Site"><a href="/play/">Play</a><a href="/academy/">Academy</a><a href="/integrations/">Integrations</a><a href="${REPO}">GitHub</a></nav></header>`;
-  const foot = `<footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="${REPO}/issues/new?template=feedback.yml">Tell me where your room got stuck</a></nav></footer>`;
+  const hud = bar("teach/");
   const sheet = (path, title, about, body, more = {}) => page({ path, title: `${title} | Over My Dead Bot`, about, school: true, head: HEAD, body, ...more });
 
   // ---- pick your people and your minutes

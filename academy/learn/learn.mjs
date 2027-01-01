@@ -4,6 +4,7 @@
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { bar, foot } from "../site/chrome.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -40,13 +41,13 @@ export function learn(out, { course, missions, counts, SITE, REPO, pages = loadP
 <link rel="icon" href="/play/pim.ico" sizes="32x32"><link rel="icon" href="/play/pim.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/play/pim-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Jersey+20&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/learn/learn.css">${counts ? '\n<script src="/cf.js" defer></script>' : ""}
+<link rel="stylesheet" href="/play/web/chrome.css"><link rel="stylesheet" href="/learn/learn.css">${counts ? '\n<script src="/cf.js" defer></script>' : ""}
 ${data.map((d) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...d }).replaceAll("<", "\\u003c")}</script>`).join("\n")}
 </head>
 <body>
-<header><a class="home" href="/">over my dead bot</a><nav aria-label="Site">${[["Play", "/play/"], ["Learn", "/learn/"], ["Academy", "/academy/"], ["Integrations", "/integrations/"]].map(([n, h]) => `<a href="${h}"${h === `/${path}` ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav></header>
+${bar(path)}
 ${body}
-<footer><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><p><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></p></footer>
+${foot}
 </body>
 </html>
 `);
@@ -82,7 +83,7 @@ ${p.sources.length ? `<section class="from"><h2>Where this comes from</h2><ul>${
   const about = "What each job in the game is about in real life: scam calls, shared files, AI with your email, prompt injection. One page each, with steps you can use today.";
   put({ path: "learn/", title: "Living and working with an AI assistant | Over My Dead Bot", about, image: "/play/og/play.png", alt: "Can You Trust Your AI Agent? A game about running an AI assistant", data: [],
     body: `<main class="all"><h1>What the jobs are about</h1><p class="lede">Every job in <a href="/play/">the game</a> is about something you can run into. Pick the one you're dealing with, read what to do about it, and then see how you'd handle it with Pim.</p>
-${course.worlds.map((w) => `<section id="${w.id}"><h2>${esc(w.name)}</h2><ul>${jobs.filter((m) => m.world === w.id).map((m) => `<li><a href="/learn/${m.id}/">${esc(pages[m.id].title)}</a><span>In the game: ${esc(m.title)}</span></li>`).join("")}</ul></section>`).join("\n")}
+${course.worlds.map((w) => `<section id="${w.id}"><h2>${esc(w.name)}</h2><ul>${jobs.filter((m) => m.world === w.id).map((m, i) => `<li><a href="/learn/${m.id}/"><img src="/play/og/${m.id}.png" width="1200" height="630" alt=""${w === course.worlds[0] && i < 3 ? "" : ' loading="lazy"'}><b>${esc(pages[m.id].title)}</b></a><span>In the game: ${esc(m.title)}</span></li>`).join("")}</ul></section>`).join("\n")}
 </main>` });
   copyFileSync(join(here, "learn.css"), join(out, "learn", "learn.css"));
   return jobs.length;

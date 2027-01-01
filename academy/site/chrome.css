@@ -1,0 +1,23 @@
+/* The menu and the footer, the same on every page outside the game. chrome.mjs writes the HTML. */
+.omdb-bar,.omdb-foot{--k:#0A0A0A;--p:#F4F2ED;--s:#C9C6BF;--l:#2A2A2E;--b:#FFCE4A;background:var(--k);color:var(--p);letter-spacing:0;text-align:left}
+.omdb-bar *,.omdb-foot *{box-sizing:border-box}
+.omdb-bar{position:sticky;top:0;z-index:9;border-bottom:1px solid var(--l);font:500 15px/1 "IBM Plex Mono",ui-monospace,monospace}
+.omdb-bar>div,.omdb-foot>div{max-width:1440px;margin:0 auto;padding:0 40px}
+.omdb-bar>div{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:68px}
+.omdb-bar a,.omdb-foot a{color:inherit;text-decoration:none;text-shadow:none}
+.omdb-bar .omdb-home{display:flex;align-items:center;gap:14px;min-height:44px;white-space:nowrap}
+.omdb-bar img,.omdb-foot img{display:block;image-rendering:pixelated;flex:none}
+.omdb-bar nav{display:flex;align-items:center;gap:30px;color:var(--s)}
+.omdb-bar nav a{min-height:44px;display:flex;align-items:center}.omdb-bar nav a:hover{color:#fff}
+.omdb-bar nav [aria-current]{color:#fff;box-shadow:inset 0 -3px var(--b)}
+.omdb-bar nav .omdb-play,.omdb-bar nav .omdb-play:hover{background:var(--b);color:var(--k);padding:0 20px}.omdb-bar nav .omdb-play:hover{filter:brightness(1.07)}
+.omdb-bar a:focus-visible,.omdb-foot a:focus-visible{outline:2px solid #5AA2FF;outline-offset:3px;box-shadow:none}
+.omdb-foot{border-top:1px solid var(--l);font:400 18px/1.4 "Inter Tight",system-ui,sans-serif;padding:72px 0 56px}
+.omdb-foot .omdb-sign{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin:0;max-width:none}.omdb-sign strong{font-weight:500;font-size:clamp(34px,4vw,58px);letter-spacing:-.045em;line-height:1}.omdb-sign span{color:var(--s);font-size:17px;margin-left:auto}
+.omdb-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin-top:48px;padding-top:36px;border-top:1px solid var(--l)}
+.omdb-map h3{font:500 14px/1 "IBM Plex Mono",ui-monospace,monospace;color:#93908A;margin:0 0 12px}
+.omdb-map a{display:block;padding:8px 0}.omdb-map a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1000px){.omdb-map{grid-template-columns:repeat(2,minmax(0,1fr))}.omdb-sign span{margin-left:0;flex-basis:100%}}
+@media(max-width:640px){.omdb-bar>div,.omdb-foot>div{padding:0 20px}.omdb-bar>div{flex-wrap:wrap;gap:0 16px;padding-bottom:6px}.omdb-bar nav{display:contents}.omdb-bar nav a{order:3;font-size:14px}.omdb-bar nav .omdb-play{order:2;margin:10px 0 4px}.omdb-bar>div::after{content:"";order:2;flex-basis:100%}.omdb-bar .omdb-home{order:1;flex:1 0 auto;max-width:calc(100% - 110px);gap:10px}.omdb-foot{padding:56px 0 40px}}
+@media(max-width:360px){.omdb-bar nav a{font-size:12.5px}.omdb-bar .omdb-home{font-size:13px}}
+@media print{.omdb-bar,.omdb-foot{display:none}}

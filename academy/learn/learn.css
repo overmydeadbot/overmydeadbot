@@ -6,8 +6,6 @@ a{color:var(--link);text-underline-offset:3px}ul,ol{list-style:none;padding:0}
 :focus-visible{outline:4px solid var(--gold);outline-offset:4px;box-shadow:0 0 0 4px var(--ink)}
 h1,h2{font-family:var(--px);font-weight:400;line-height:1;text-wrap:balance}h1{font-size:clamp(42px,5.2vw,68px)}h2{font-size:34px;margin-bottom:14px}
 .small{font-size:15px;color:var(--soft)}
-body>header{display:flex;align-items:center;justify-content:space-between;gap:4px 24px;min-height:56px;padding:0 24px;background:var(--ink);color:var(--paper);font:400 20px/1 var(--px)}
-body>header a{color:inherit;text-decoration:none;padding:14px 0;white-space:nowrap}body>header nav{display:flex;gap:22px}body>header a:hover,[aria-current]{color:var(--gold)}
 main{width:min(100% - 48px,1080px);margin:0 auto;padding:30px 0 72px}
 .trail{display:flex;gap:10px;font-size:16px;margin-bottom:18px}.trail a{padding:6px 0}.trail a+a::before{content:"/";color:var(--soft);display:inline-block;margin-right:10px}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:32px 48px;align-items:center}
@@ -22,9 +20,11 @@ figure .bad,mark{background:#FFE3CC;color:inherit}figure .code{font:500 15px/1.5
 ol{counter-reset:n;display:grid;gap:14px}ol li{counter-increment:n;padding-left:48px;position:relative}ol li::before{content:counter(n);position:absolute;left:0;top:0;width:30px;height:30px;display:grid;place-items:center;background:var(--gold);font:400 21px/1 var(--px)}
 .take{margin:52px 4px 0!important;background:#CDEAE6;box-shadow:var(--edge);padding:20px 22px 22px;font:400 27px/1.18 var(--px)}
 .own{background:#E7DFF7;padding:20px 22px 22px}.own h2{font-size:28px}code{font:inherit}pre{background:var(--ink);color:var(--paper);padding:14px 16px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.5 var(--mono);margin:16px 0}
-.more ul,.from ul,.all ul{border-top:3px solid var(--ink)}.more li,.from li,.all li{padding:12px 0;border-bottom:2px dotted #B7ADC5}.more a,.all li a{font-weight:600}
+.more ul,.from ul{border-top:3px solid var(--ink)}.more li,.from li{padding:12px 0;border-bottom:2px dotted #B7ADC5}.more a{font-weight:600}
 .more span,.from span,.all span{display:block;color:var(--soft);font-size:16px;line-height:1.45}.more,.from{max-width:680px}.from h2{font-size:26px}.from li{font-size:16px}.from .small{margin-top:12px}
-.all section{margin-top:52px;scroll-margin-top:16px;max-width:760px}
-footer{background:var(--ink);color:#C9C0D6;padding:26px 24px 34px;display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between;font-size:16px}footer a{color:var(--paper)}
+/* The list of all of them: a picture from the job, and the question it answers */
+main.all{width:min(100% - 80px,1360px);padding:64px 0 112px}.all h1{font-size:clamp(54px,7vw,104px)}.all .lede{font-size:22px;max-width:720px}.all section{margin-top:72px;scroll-margin-top:84px}.all h2{font-size:48px;margin-bottom:26px}
+.all ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:36px 28px}.all li a{display:block;color:var(--ink);text-decoration:none}.all img{display:block;width:calc(100% - 8px);height:auto;margin:4px;box-shadow:var(--edge);image-rendering:pixelated;transition:transform .12s steps(3)}.all li a:hover img{transform:translateY(-6px)}.all b{display:block;font:400 27px/1.06 var(--px);margin:16px 4px 4px;text-wrap:balance}.all li a:hover b{color:var(--link)}.all li span{padding:0 4px}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){body{font-size:17px}main{width:calc(100% - 36px);padding-top:16px}body>header{padding:0 18px;flex-wrap:wrap}body>header nav{gap:18px}body>header a{padding:12px 0}.lede{font-size:18px}h2{font-size:30px}figure{padding:14px 16px}figure b{flex-basis:100%}figure .code b{flex-basis:100%}figure li span,figure b~span:nth-child(3){flex:1 1 auto}.take{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:560px){main.all{width:calc(100% - 36px);padding:32px 0 64px}.all section{margin-top:52px}.all h2{font-size:38px;margin-bottom:18px}.all ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.all b{font-size:21px;margin-top:12px}.all li span{font-size:14px}body{font-size:17px}main{width:calc(100% - 36px);padding-top:16px}.lede{font-size:18px}h2{font-size:30px}figure{padding:14px 16px}figure b{flex-basis:100%}figure .code b{flex-basis:100%}figure li span,figure b~span:nth-child(3){flex:1 1 auto}.take{font-size:24px}}

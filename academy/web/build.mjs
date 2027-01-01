@@ -17,6 +17,10 @@ import { embedPages, needed } from "./embed-pages.mjs";
 import { oembedTag } from "./oembed.mjs";
 import { learn, loadPages } from "../learn/learn.mjs";
 import { sitemap } from "../learn/sitemap.mjs";
+import { bar, foot } from "../site/chrome.mjs";
+import { ld, llms, SITE_LD, trail } from "../site/found.mjs";
+import { guardPage } from "../site/guard.mjs";
+import { testPage } from "../site/test.mjs";
 import { teach } from "../teach/page.mjs";
 
 const ICON = 2; // raise it when the tab icon in media/logo changes, so browsers fetch the new one
@@ -40,14 +44,15 @@ export function build(out, { counts = existsSync(join(out, "cf.js")), drafts = [
 
   // `hide` is for pages that only make sense from a link someone sent: they stay out of search, and they have no fixed
   // address in them, because some sites would share that one and drop the part with the dare in it.
-  const page = ({ path, to = path, title, about, hide, image = "/play/og/play.png", alt = course.title, body, app, school, head }) => put(`${to}index.html`, `<!doctype html>
+  const page = ({ path, to = path, title, about, hide, image = "/play/og/play.png", alt = course.title, body, app, school, head, data = [] }) => put(`${to}index.html`, `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
+<title>${esc(title.length > 65 ? title.replace(" | Over My Dead Bot", "") : title)}</title>
 <meta name="description" content="${esc(about)}">
 ${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" content="website">` : `<link rel="canonical" href="${SITE}/${path}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${SITE}/${path}">${oembedTag(path, ["weekly", "today", ...course.worlds.map((w) => w.id), ...course.missions])}`}
+<meta property="og:site_name" content="Over My Dead Bot">
 <meta property="og:title" content="${esc(title.replace(" | Over My Dead Bot", ""))}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:image" content="${SITE}${image}">
@@ -58,7 +63,7 @@ ${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" conte
 ${app || school ? `<link rel="icon" href="/play/pim.ico" sizes="32x32"><link rel="icon" href="/play/pim.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/play/pim-180.png">` : `<link rel="icon" href="/favicon.ico?v=${ICON}" sizes="32x32"><link rel="icon" href="/icon.svg?v=${ICON}" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${ICON}">`}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Jersey+20&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/play/web/${app || school ? "game" : "site"}.css">${counts ? '\n<script src="/cf.js" defer></script>' : ""}${app ? '\n<link rel="modulepreload" href="/play/web/missions.mjs"><link rel="modulepreload" href="/play/engine/engine.mjs">\n<script type="module" src="/play/web/app.mjs"></script>' : school ? head ?? '\n<script type="module" src="/play/web/academy.mjs"></script>' : ""}
+<link rel="stylesheet" href="/play/web/${app || school ? "game" : "site"}.css">${app ? "" : '\n<link rel="stylesheet" href="/play/web/chrome.css">'}${counts ? '\n<script src="/cf.js" defer></script>' : ""}${app ? '\n<link rel="modulepreload" href="/play/web/missions.mjs"><link rel="modulepreload" href="/play/engine/engine.mjs">\n<script type="module" src="/play/web/app.mjs"></script>' : school ? head ?? '\n<script type="module" src="/play/web/academy.mjs"></script>' : ""}${hide ? "" : `\n${ld([trail(path, title.split(" | ")[0]), ...data])}`}
 </head>
 <body${school ? ' class="school"' : ""}>
 ${app ? `<div id="app">${body}</div>` : body}
@@ -92,18 +97,18 @@ ${app ? `<div id="app">${body}</div>` : body}
   page({ path: "play/inspector/", image: pic("inspector"), title: `The inspector | ${course.title}`, about: "Twelve situations you haven't seen, and somebody with a clipboard. Pass, and there's a certificate in it.", app: true, body: words("The inspector", "Finish the jobs in one place, then come and answer for them.") });
   page({ path: "play/done/", title: `Your result | ${course.title}`, about, app: true, body: words("Your result", "Your scores stay in this browser.") });
   for (const f of ["icon.svg", "favicon.ico", "apple-touch-icon.png"]) copyFileSync(join(root, "media", "logo", f), join(out, f));
+  copyFileSync(join(root, "media", "logo", "bot.svg"), join(out, "bot.svg"));
   for (const f of ["pim.svg", "pim.ico", "pim-180.png"]) copyFileSync(join(root, "media", "logo", f), join(out, "play", f));
   // Every script the game uses. The page builder itself stays home.
   const files = (dir) => readdirSync(join(here, "..", dir), { recursive: true }).filter((f) => f.endsWith(".mjs") && !/^(build|embed.*|oembed|scorm.*)\.mjs$/.test(f)).map((f) => `${dir}/${f}`);
   for (const f of [...files("engine"), ...files("web"), "web/game.css", "web/site.css"]) mkdirSync(join(out, "play", f, ".."), { recursive: true }), copyFileSync(join(here, "..", f), join(out, "play", f));
+  copyFileSync(join(here, "..", "site", "chrome.css"), join(out, "play/web/chrome.css"));
   if (api) put("play/web/on.mjs", "// Written by the page builder: there's a server behind this copy.\nexport const ON = true;\n");
   put("play/web/missions.mjs", `export const course = ${JSON.stringify(course)};\nexport const missions = ${JSON.stringify(missions)};\nexport const workshop = ${JSON.stringify(workshop)};\n`);
   put("play/web/exams.mjs", `export const exams = ${JSON.stringify(json(join(here, "..", "exams.json")))};\n`);
   for (const f of existsSync(join(here, "og")) ? readdirSync(join(here, "og"), { recursive: true }).filter((f) => f.endsWith(".png")) : []) mkdirSync(join(out, "play/og", f, ".."), { recursive: true }), copyFileSync(join(here, "og", f), join(out, "play/og", f));
   for (const t of [...course.types, ...course.minds]) put(`play/badges/${t.id}.svg`, badge("can you trust your AI agent?", t.name.toLowerCase()));
 
-  const bar = (at) => `<header class="bar site"><a class="home" href="/">over my dead bot</a><nav aria-label="Site">${[["Play", "/play/"], ["Academy", "/academy/"], ["Integrations", "/integrations/"], ["GitHub", REPO]].map(([n, h]) => `<a href="${h}"${h === at ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav></header>`;
-  const foot = `<footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="/learn/">What the jobs are about</a><a href="/embed/">Put it on your page</a><a href="${REPO}/blob/main/CONTRIBUTING.md">Contribute</a><a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>`;
   const doc = (path) => `${REPO}/blob/main/${path}`;
 
   // The academy: a schoolhouse with a room for each track, and only what exists today
@@ -113,19 +118,22 @@ ${app ? `<div id="app">${body}</div>` : body}
     const jobs = [...(extra[t.id]?.[0][0] === "workshop" ? extra[t.id] : []), ...missions.filter((m) => m.track === t.id).map((m) => [m.id, m.title, look(m)]), ...(extra[t.id]?.[0][0] === "night" ? extra[t.id] : [])];
     return `<section class="class"><div class="board"><p class="no">Room ${n + 1}</p><h2>${esc(t.name)}</h2><p>${esc(t.says)}</p></div><ul class="doors">${jobs.map(([id, name, pic], i) => `<li><a class="door" href="/play/${id}/" data-id="${id}" data-pic="${pic}" data-color="${colors[(i + n) % 4]}"><span class="nm">${esc(name)}</span></a></li>`).join("")}</ul><div class="books">${t.read.map(([name, l]) => `<a href="${doc(l)}" data-img="book">${esc(name)}</a>`).join("")}</div></section>`;
   });
-  page({ path: "academy/", title: "Academy | Over My Dead Bot", about: "A schoolhouse with four rooms about running AI agents: how they work, permissions, testing, and running them for real. Open a door and do the job.", school: true, body: `<header class="hud"><a class="home" href="/">over my dead bot</a><span class="grow"></span><nav aria-label="Site"><a href="/play/">Play</a><a href="/academy/" aria-current="page">Academy</a><a href="/integrations/">Integrations</a><a href="${REPO}">GitHub</a></nav></header>
+  page({ path: "academy/", title: "Academy | Over My Dead Bot", about: "A schoolhouse with four rooms about running AI agents: how they work, permissions, testing, and running them for real. Open a door and do the job.", school: true, body: `${bar("academy/")}
 <main><div class="arrive"><h1>Pim's school</h1><p>Every door is a job with an AI agent in it. The books are for afterwards.</p></div>
 <div class="house"><div class="eaves"></div>${rooms.join("")}</div>
-<div class="yard"><div class="post"><h2>Teaching this?</h2><p>Every door has its own link, and there's a plan for 5, 15, 30 and 60 minutes, with slides. Nobody needs an account. It's MIT licensed, so change what you like.</p><a class="key" href="/teach/">Use it in a class</a></div><div class="post"><h2>Has your agent done something odd?</h2><p>That's a new door. A mission is one file, and you don't need to write code.</p><a class="key" href="${doc("docs/contributing/missions.md")}">Build a door</a></div><canvas class="thief px" width="44" height="40" aria-hidden="true"></canvas></div></main><footer class="foot"><p>Free and open source, MIT licensed. By <a href="https://sambstudio.com">Sam B Studio</a>.</p><nav aria-label="More"><a href="/learn/">What the jobs are about</a> <a href="${REPO}/issues/new?template=feedback.yml">Tell me what got in the way</a></nav></footer>` });
+<div class="yard"><div class="post"><h2>Teaching this?</h2><p>Every door has its own link, and there's a plan for 5, 15, 30 and 60 minutes, with slides. Nobody needs an account. It's MIT licensed, so change what you like.</p><a class="key" href="/teach/">Use it in a class</a></div><div class="post"><h2>Has your agent done something odd?</h2><p>That's a new door. A mission is one file, and you don't need to write code.</p><a class="key" href="${doc("docs/contributing/missions.md")}">Build a door</a></div><canvas class="thief px" width="44" height="40" aria-hidden="true"></canvas></div></main>${foot}` });
 
   teach({ page, put, out, missions });
+
+  // The two tools, each with a page of its own
+  for (const { body, ...head } of [testPage(), guardPage()]) page({ ...head, body: `${bar(head.path)}\n${body}${foot}` });
 
   // The integrations, from the same files the repo's table uses
   const dir = join(root, "integrations");
   const apps = existsSync(dir) ? readdirSync(dir).filter((d) => !d.startsWith("_") && existsSync(join(dir, d, "integration.json"))).map((d) => json(join(dir, d, "integration.json"))) : [];
-  page({ path: "integrations/", title: "See what your AI agent can touch | Over My Dead Bot", about: "Every tool in GitHub's, Grafana's and Product Hunt's MCP servers, what each one can change, and the apps and frameworks Over My Dead Bot was run with.", body: `${bar("/integrations/")}\n${directory(apps, { dir, repo: REPO, doc })}${foot}` });
+  page({ path: "integrations/", title: "See what your AI agent can touch | Over My Dead Bot", about: "Every tool in GitHub's, Grafana's and Product Hunt's MCP servers, what each one can change, and the apps and frameworks Over My Dead Bot was run with.", body: `${bar("integrations/")}\n${directory(apps, { dir, repo: REPO, doc })}${foot}` });
   // The ones with enough to be useful by themselves get a page of their own: integrations/page.mjs
-  for (const a of apps.filter((x) => x.page)) { const { main, ...head } = sitePage(a); page({ ...head, body: `${bar("/integrations/")}\n${main}${foot}` });
+  for (const a of apps.filter((x) => x.page)) { const { main, ...head } = sitePage(a); page({ ...head, data: [{ "@type": "TechArticle", headline: a.page.title, description: head.about, url: `${SITE}/${head.path}`, inLanguage: "en", dateModified: a.verified, isPartOf: SITE_LD, publisher: SITE_LD.publisher }], body: `${bar("integrations/")}\n${main}${foot}` });
     for (const s of [...a.page.setup, ...(a.page.more ?? []).flatMap((m) => m.steps)]) if (s.file) put(`integrations/${a.id}/${s.file}`, readFileSync(join(dir, a.id, s.file), "utf8")); // the rules, to download
   }
   // The same facts for another site or a program. One file each, and a list of them.
@@ -134,8 +142,9 @@ ${app ? `<div id="app">${body}</div>` : body}
   put("integrations/index.json", JSON.stringify({ format: 1, about: `${SITE}/integrations/#side-by-side`, license: "MIT. Say where it's from and when it was checked", servers: data.map((d) => ({ id: d.id, name: d.name, version: d.version, checked: d.checked, page: d.page, facts: `${SITE}/integrations/${d.id}/facts.json` })) }, null, 1) + "\n");
   embedPages({ out, put, page, bar, foot, course, missions, pic });
   const read = learn(out, { course, missions, counts, SITE, REPO, pages: reading });
-  // Last, because it reads what everybody before it wrote
+  // Last, because they read what everybody before them wrote
   const listed = sitemap(out, SITE);
+  llms(out, SITE);
   return { missions: missions.length, integrations: apps.length, dares, read, listed };
 }
 
