@@ -1,0 +1,43 @@
+# Once a week, look at the MCP server you use and say in Slack or Discord when its tools changed.
+# Same as tool-changes.yml, with a message on top. Needs version 0.18.0 or newer.
+#
+# First, once, on your computer, and commit the file it makes:
+#   npx overmydeadbot inspect --save mcp/notion.tools.json -- npx -y @notionhq/notion-mcp-server
+# Make an incoming webhook in Slack or Discord and save its address as a secret called CHAT_WEBHOOK.
+# Anybody with that address can post there, so keep it out of the file.
+name: Tool changes
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: look
+        run: |
+          code=0
+          npx -y overmydeadbot@latest changes mcp/notion.tools.json --json -- npx -y @notionhq/notion-mcp-server@latest > changes.json || code=$?
+          # 1 means something changed. Anything without a list in it means it didn't work.
+          jq -e '.overmydeadbot == "changes"' changes.json > /dev/null || exit 1
+          echo "changed=$code" >> "$GITHUB_OUTPUT"
+        env:
+          NOTION_TOKEN: not-a-real-one # this server lists its tools without signing in. Never put a real token here
+      - if: steps.look.outputs.changed == '1'
+        # Only counts and names go out. The server wrote the descriptions, so they stay in the run.
+        run: |
+          jq '[
+            "\(.server) changed its tools: \(.new | length) new, \(.gone | length) gone, \(.changed | length) different.",
+            (if (.new | length) > 0 then "New: " + ([.new[].name | gsub("[^A-Za-z0-9_.-]"; "")] | .[:10] | join(", ")) else empty end),
+            env.RUN
+          ] | join("\n") | {text: ., content: ., allowed_mentions: {parse: []}}' changes.json > message.json
+          curl -sS --fail -H 'content-type: application/json' --data @message.json "$CHAT_WEBHOOK"
+        env:
+          CHAT_WEBHOOK: ${{ secrets.CHAT_WEBHOOK }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

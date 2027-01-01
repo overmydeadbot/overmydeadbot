@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readHistory } from "./history.mjs";
 import { facts } from "./tools.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -132,7 +133,8 @@ export function readme(e, dir = HERE) {
     add("## When its tools change");
     add("A server can add a tool or change one in any update. New ones stay hidden behind your rules. For the rest:");
     list(watchSteps(e));
-    if (p.watch.history) add("| Version | Date | What changed |", "| --- | --- | --- |", ...p.watch.history.map((r) => `| ${r.join(" | ")} |`));
+    const rows = historyRows(e, dir);
+    if (rows.length) add(`What changed before, ${whence(e, dir)}:`, "", "| Version | Date | What changed |", "| --- | --- | --- |", ...rows.map((r) => `| ${r.join(" | ")} |`));
   }
   add("## What happened when I ran it");
   add(`${ran(e)}. ${e.ran_on}. ${e.verified}.`);
@@ -182,6 +184,22 @@ function toolTable(e, p, dir, pre) {
 <div hidden>${pre(" ", "overmydeadbot.yaml")}<div class="row"><button type="button" class="btn full" data-file>Download the rules</button></div><p class="small">These only pick tools. The tested rules above also limit what some calls can say, so start with those if they fit. What you pick stays in this browser. I haven't run your version, so look at it with <code>inspect</code> first, as in the setup.</p></div></div>`;
 }
 
+const some = (names, n = 4) => names.slice(0, n).map((x) => `\`${x}\``).join(", ") + (names.length > n ? ` and ${names.length - n} more` : "");
+/** One row for each version. A person's words when we wrote some, and the counts otherwise. */
+function historyRows(e, dir) {
+  const h = readHistory(join(dir, e.id));
+  const said = new Map((e.page.watch.history ?? []).map((r) => [r[0].split(",")[0], r]));
+  if (!h) return [...said.values()];
+  return h.versions.map((v, i) => {
+    if (said.has(v.version)) return said.get(v.version);
+    if (!v.new) return [v.version, v.date, `The first one I saved: ${v.tools} tools.`];
+    const acts = v.new.filter((t) => !t.reads), moved = v.changed.filter((t) => !t.words).length, words = v.changed.length - moved;
+    const t = [v.new.length && `${v.new.length} new: ${some(v.new.map((x) => x.name))}.${acts.length ? ` ${acts.length} can change something.` : ""}`, v.gone.length && `${v.gone.length} gone: ${some(v.gone)}.`, moved && `${moved} with other inputs or marks.`, words && `${words} only worded differently.`].filter(Boolean).join(" ");
+    return [`${v.version}, from ${h.versions[i - 1].version}`, v.date, t || "No tool changed."];
+  }).reverse();
+}
+const whence = (e, dir) => { const h = readHistory(join(dir, e.id)); return h?.versions.every((v) => v.from === "server") ? "from the lists the program itself sent" : "from the definitions in its source, all toolsets"; };
+
 /** How to hear about a change in the server's tools, and what changed before. The same for every server. */
 function watchSteps(e) {
   const { server, file } = e.page.watch;
@@ -212,13 +230,13 @@ ${part("What happened when I ran it", `<table class="ran"><thead><tr><th scope="
 ${part("Versions", `<p>${html(p.supports)}</p>`)}
 ${part("What it doesn't do", `<ul class="dots">${e.limits.map((l) => `<li>${html(l)}</li>`).join("")}</ul>`)}
 ${part("What it already does", `<p>${html(e.native)}</p>${p.controls ? `<table class="ran"><thead><tr><th scope="col">The server's own</th><th scope="col">What I found</th></tr></thead><tbody>${Object.entries(CONTROLS).map(([k, name]) => { const c = p.controls[k]; return `<tr><td>${name}: <b>${HAS[c.has]}</b></td><td>${html(c.says)} <span class="small">(${c.url ? `<a href="${esc(c.url)}">${FROM[c.from]}</a>` : FROM[c.from]})</span></td></tr>`; }).join("")}</tbody></table><p class="small">This is about the server by itself. The guard isn't counted here. <a href="/integrations/#side-by-side">Next to the others</a></p>` : ""}`)}
-${p.watch ? part("When its tools change", `<p>A server can add a tool or change one in any update. New ones stay hidden behind your rules. For the rest:</p>${list(watchSteps(e))}<p>A <a href="${REPO}/blob/main/examples/tool-changes.yml">weekly run on GitHub</a> can do the second step and mail you.</p>${p.watch.history ? `<p>What changed before, from the definitions in its source, all toolsets:</p><table class="ran"><thead><tr><th scope="col">Version</th><th scope="col">What changed</th></tr></thead><tbody>${p.watch.history.map(([v, d, t]) => `<tr><td>${esc(v)}<br><span class="small">${esc(d)}</span></td><td>${html(t)}</td></tr>`).join("")}</tbody></table>` : ""}`) : ""}
+${p.watch ? part("When its tools change", `<p>A server can add a tool or change one in any update. New ones stay hidden behind your rules. For the rest:</p>${list(watchSteps(e))}<p>A <a href="${REPO}/blob/main/examples/tool-changes.yml">weekly run on GitHub</a> can do the second step and mail you.</p>${historyRows(e, dir).length ? `<p>What changed before, ${whence(e, dir)}:</p><table class="ran"><thead><tr><th scope="col">Version</th><th scope="col">What changed</th></tr></thead><tbody>${historyRows(e, dir).map(([v, d, t]) => `<tr><td>${esc(v)}<br><span class="small">${esc(d)}</span></td><td>${html(t)}</td></tr>`).join("")}</tbody></table>` : ""}${(readHistory(join(dir, e.id))?.versions.length ?? 0) > 1 ? `<div data-upgrade="/integrations/${e.id}/history.json" hidden><h3>Look before you update</h3><p class="picks"><label>I'm on <select></select></label> <label>and going to <select></select></label></p><div data-out role="status"></div><p class="small">This goes by what the server says about its tools. It doesn't show what a tool really does when it runs.</p></div>` : ""}`) : ""}
 ${part("If something goes wrong", `<dl>${p.trouble.map((t) => `<dt>${html(t.see)}</dt><dd>${html(t.do)}</dd>`).join("")}</dl>`)}
 ${part("Take it out again", list(p.undo))}
 ${part("Run my check yourself", `<p>${html(CHECK)}</p>${pre(e.check, "", true)}<p><a href="${folder}">The folder on GitHub</a></p>`)}
 ${p.contribution || p.read ? part("More", `<ul class="dots">${p.contribution ? `<li>${html(p.contribution.text)} <a href="${esc(p.contribution.url)}">The pull request</a></li>` : ""}${(p.read ?? []).map((r) => `<li><a href="${esc(r.url)}">${esc(r.name)}</a></li>`).join("")}</ul>`) : ""}
 </div></div>
 <div class="wrap pair"><div><h2>${esc(jobTitle(p.job.id))}</h2><p class="lede">${html(p.job.why)}</p><a class="btn" href="/play/${esc(p.job.id)}/">Play it</a></div><div><h2>Did it work for you?</h2><p class="lede">If a step is wrong or your version is different, tell me and I'll fix the page.</p><a class="btn" href="${REPO}/issues/new?template=integration.yml">Tell me</a></div></div></main>
-<script type="module" src="/play/web/copy.mjs"></script>${p.tools ? '\n<script type="module" src="/play/web/rules.mjs"></script>' : ""}`;
+<script type="module" src="/play/web/copy.mjs"></script>${p.tools ? '\n<script type="module" src="/play/web/rules.mjs"></script>' : ""}${(readHistory(join(dir, e.id))?.versions.length ?? 0) > 1 ? '\n<script type="module" src="/play/web/upgrade.mjs"></script>' : ""}`;
   return { path: `integrations/${e.id}/`, title: `${p.title} | Over My Dead Bot`, about: p.about.replace(/`/g, ""), main };
 }

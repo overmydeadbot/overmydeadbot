@@ -144,6 +144,47 @@ export const anyChange = (c: Changes) => c.added.length + c.gone.length + c.chan
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const label = (s: Pick<Saved, "server" | "version">) => seen([s.server, s.version].filter(Boolean).join(" "));
 
+/** What the rules do with a tool of the new list. "open" is the one to look at: it runs and nobody is asked. */
+function ruling(after: Saved, config?: ScopeConfig) {
+  const policy = config && new Policy(config);
+  const permits = config?.permit ? new WorkPermits({ permits: config.permit.files.map(loadPermit), always: config.permit.always }) : undefined;
+  const byName = new Map(after.tools.map((t) => [t.name, t]));
+  const ruled = (name: string): { say: string; open: boolean; short: "hidden" | "asks" | "permit" | "runs" } | undefined => {
+    if (!policy) return undefined;
+    const t = byName.get(name)!;
+    if (!policy.isAllowed(name, t)) return { say: "Your rules hide it.", open: false, short: "hidden" };
+    const kind = permits?.kind(name, t);
+    if (kind === "none") return { say: "Your rules hide it. It's on no work permit.", open: false, short: "hidden" };
+    if (kind === "permit") return { say: "It needs a work permit.", open: false, short: "permit" };
+    const note = policy.approvalNote(name, t);
+    if (note === "needs approval") return { say: "Your rules ask you first.", open: false, short: "asks" };
+    if (note) return { say: `Your rules ask you first, ${note.replace("needs approval ", "")}.`, open: false, short: "asks" };
+    return { say: "Your rules let it run without asking.", open: true, short: "runs" };
+  };
+  return { policy, byName, ruled };
+}
+
+/** The same answer for a program, to send on. The server's own words are in `what`, so treat them as somebody else's text. */
+export function asData(before: Saved, after: Saved, config?: ScopeConfig) {
+  const c = compare(before.tools, after.tools);
+  const { ruled } = ruling(after, config);
+  const rule = (name: string) => (config ? { rule: ruled(name)!.short } : {});
+  const look = [...c.added.filter((t) => !t.reads), ...c.changed.filter((t) => t.stoppedReading)].map((t) => t.name).filter((n) => ruled(n)?.open);
+  const side = (s: Saved) => ({ version: s.version, saved: s.saved, tools: s.tools.length });
+  return {
+    overmydeadbot: "changes" as const,
+    format: 1 as const,
+    server: after.server,
+    before: side(before),
+    after: side(after),
+    different: anyChange(c),
+    new: c.added.map((t) => ({ ...t, ...rule(t.name) })),
+    gone: c.gone,
+    changed: c.changed.map((t) => ({ ...t, ...rule(t.name) })),
+    ...(config ? { runs_without_asking: look } : {}),
+  };
+}
+
 export function describe(before: Saved, after: Saved, config?: ScopeConfig, rules?: string): string {
   const c = compare(before.tools, after.tools);
   const when = new Date(before.saved ?? NaN);
@@ -153,22 +194,7 @@ export function describe(before: Saved, after: Saved, config?: ScopeConfig, rule
   const out = [`Before: ${label(before)}, ${count(before.tools.length, "tool")}${day}`, `Now:    ${label(after)}, ${count(after.tools.length, "tool")}`, ""];
   if (!anyChange(c)) return [...out, "No tool was added, removed or changed."].join("\n");
 
-  const policy = config && new Policy(config);
-  const permits = config?.permit ? new WorkPermits({ permits: config.permit.files.map(loadPermit), always: config.permit.always }) : undefined;
-  const byName = new Map(after.tools.map((t) => [t.name, t]));
-  /** What the rules do with a tool. "open" is the one to look at: it runs and nobody is asked. */
-  const ruled = (name: string): { say: string; open: boolean } | undefined => {
-    if (!policy) return undefined;
-    const t = byName.get(name)!;
-    if (!policy.isAllowed(name, t)) return { say: "Your rules hide it.", open: false };
-    const kind = permits?.kind(name, t);
-    if (kind === "none") return { say: "Your rules hide it. It's on no work permit.", open: false };
-    if (kind === "permit") return { say: "It needs a work permit.", open: false };
-    const note = policy.approvalNote(name, t);
-    if (note === "needs approval") return { say: "Your rules ask you first.", open: false };
-    if (note) return { say: `Your rules ask you first, ${note.replace("needs approval ", "")}.`, open: false };
-    return { say: "Your rules let it run without asking.", open: true };
-  };
+  const { policy, byName, ruled } = ruling(after, config);
 
   const open: string[] = [];
   const width = Math.min(40, Math.max(...c.added.map((t) => seen(t.name).length), 4));
@@ -265,9 +291,15 @@ export function save(path: string, s: Saved) {
 }
 
 /** Like diff: 0 when nothing changed, 1 when something did. */
-export async function runChanges(file: string, next: string | Target, config?: ScopeConfig, rules?: string) {
+export async function runChanges(file: string, next: string | Target, config?: ScopeConfig, rules?: string, json = false) {
   const before = readSaved(file);
   const after = typeof next === "string" ? readSaved(next) : await toolsOf(next);
+  if (json) {
+    const d = asData(before, after, config);
+    process.stdout.write(JSON.stringify(d, null, 2) + "\n");
+    if (d.different) process.exitCode = 1;
+    return;
+  }
   process.stdout.write(describe(before, after, config, rules) + "\n");
   if (!anyChange(compare(before.tools, after.tools))) return;
   process.exitCode = 1;

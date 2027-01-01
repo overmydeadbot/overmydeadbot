@@ -308,7 +308,7 @@ npx overmydeadbot inspect --save notion.tools.json -- npx -y @notionhq/notion-mc
 npx overmydeadbot changes notion.tools.json -- npx -y @notionhq/notion-mcp-server@latest
 ```
 
-`changes` lists what's new, gone and different. Add `--config rules.yaml` and it says what your rules do with each one. It ends with 1 when something changed, so a [weekly run on GitHub](../examples/tool-changes.yml) can mail you. To take the new list, run `inspect --save` again.
+`changes` lists what's new, gone and different. Add `--config rules.yaml` and it says what your rules do with each one. It ends with 1 when something changed, so a [weekly run on GitHub](../examples/tool-changes.yml) can mail you. `--json` prints the same for a program, and [this run](../examples/tool-changes-to-chat.yml) sends it to Slack or Discord. To take the new list, run `inspect --save` again.
 
 ## One yes for a whole job
 

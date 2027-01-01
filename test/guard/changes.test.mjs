@@ -34,6 +34,15 @@ test("saves the list, and the same server later has no changes", () => {
   assert.match(b.stdout, /No tool was added, removed or changed/);
 });
 
+test("--json says the same for a program, with the exit it has without", () => {
+  const list = JSON.parse(readFileSync(join(dir, "tools.json"), "utf8"));
+  file("short.json", list.tools.filter((t) => t.name !== "delete_note"));
+  writeFileSync(join(dir, "open.yaml"), "approve:\n  - add_note\n");
+  const r = run("changes", "short.json", "--json", "--config", "open.yaml", ...live), d = JSON.parse(r.stdout);
+  assert.equal(r.status, 1); assert.equal(d.different, true); assert.deepEqual(d.new.map((t) => [t.name, t.reads, t.rule]), [["delete_note", false, "runs"]]); assert.deepEqual(d.runs_without_asking, ["delete_note"]);
+  const same = run("changes", "tools.json", "--json", ...live); assert.equal(same.status, 0); assert.equal(JSON.parse(same.stdout).different, false); assert.ok(!("runs_without_asking" in JSON.parse(same.stdout)));
+});
+
 test("a new tool that changes something and isn't in the rules comes first, and the exit is 1", () => {
   const list = JSON.parse(readFileSync(join(dir, "tools.json"), "utf8"));
   file("old.json", list.tools.filter((t) => t.name !== "delete_note"), { saved: "2027-01-01T01:00:00.000Z" });

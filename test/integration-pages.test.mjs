@@ -51,7 +51,7 @@ test("only a folder with a page gets one on the site, and the table links to it"
   const dirs = readdirSync(join(site, "integrations")).filter((f) => statSync(join(site, "integrations", f)).isDirectory());
   assert.deepEqual(dirs.sort(), withPage.map((e) => e.id).sort());
   const table = readFileSync(join(site, "integrations", "index.html"), "utf8");
-  for (const e of entries) assert.ok(table.includes(e.page ? `<b><a href="/integrations/${e.id}/">` : `/tree/main/integrations/${e.id}">`), e.id);
+  for (const e of entries) assert.ok(table.includes(e.page ? `<h3><a href="/integrations/${e.id}/">` : `/tree/main/integrations/${e.id}">`), e.id);
 });
 
 for (const e of withPage)

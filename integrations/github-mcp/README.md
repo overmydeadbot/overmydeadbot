@@ -132,12 +132,15 @@ A server can add a tool or change one in any update. New ones stay hidden behind
    remember: ./github.tools.json
    ```
 
+What changed before, from the definitions in its source, all toolsets:
+
 | Version | Date | What changed |
 | --- | --- | --- |
 | 2.4.2 | 2026-12-22 | 3 tools that list alerts got a new input. `get_commit` has a new description, because it now gives files in pages. |
 | 2.4.1, from 2.3.0 | 2026-12-17 | 9 new tools, 5 of them can change something. `issue_write` can now set a status too. |
 | 2.3.0 | 2026-11-24 | 3 new tools that change alerts. The descriptions of `create_automation`, `run_automation` and `update_automation` stopped saying they wait for a person's confirmation. GitHub did that on purpose and kept it on delete. Those aren't on by default. |
 | 2.2.0 | 2026-11-16 | 11 new tools, all for automations. 4 of them can change something. |
+| 2.1.0 | 2026-11-03 | The first one I saved: 128 tools. |
 
 ## What happened when I ran it
 

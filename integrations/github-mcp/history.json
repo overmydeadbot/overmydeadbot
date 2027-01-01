@@ -1,0 +1,455 @@
+{
+ "format": 1,
+ "server": "github-mcp",
+ "versions": [
+  {
+   "version": "2.1.0",
+   "date": "2026-11-03",
+   "from": "source",
+   "tools": 128,
+   "marked_reading": 58,
+   "code": "d811bbe0067d2100b3081a18142ebd381316961c3ca4f1126ad9117c570681b3",
+   "all": [
+    "actions_get",
+    "actions_list",
+    "actions_run_trigger",
+    "add_comment_to_pending_review",
+    "add_issue_comment",
+    "add_issue_comment_reaction",
+    "add_issue_reaction",
+    "add_pull_request_review_comment",
+    "add_pull_request_review_comment_reaction",
+    "add_reply_to_pull_request_comment",
+    "add_sub_issue",
+    "assign_copilot_to_issue",
+    "assign_copilot_to_issue_with_intent",
+    "create_branch",
+    "create_gist",
+    "create_issue",
+    "create_or_update_file",
+    "create_pull_request",
+    "create_pull_request_review",
+    "create_repository",
+    "create_repository_ruleset",
+    "custom_properties_read",
+    "custom_properties_write",
+    "delete_file",
+    "delete_pending_pull_request_review",
+    "delete_repository",
+    "discussion_comment_write",
+    "dismiss_notification",
+    "fork_repository",
+    "get_code_quality_finding",
+    "get_code_scanning_alert",
+    "get_commit",
+    "get_dependabot_alert",
+    "get_discussion",
+    "get_discussion_comments",
+    "get_file_blame",
+    "get_file_contents",
+    "get_gist",
+    "get_global_security_advisory",
+    "get_job_logs",
+    "get_label",
+    "get_latest_release",
+    "get_me",
+    "get_notification_details",
+    "get_release_by_tag",
+    "get_repository_tree",
+    "get_secret_scanning_alert",
+    "get_tag",
+    "get_team_members",
+    "get_teams",
+    "hide_issue_comment",
+    "hide_pull_request_review",
+    "hide_pull_request_review_comment",
+    "issue_read",
+    "issue_write",
+    "label_write",
+    "list_branches",
+    "list_code_scanning_alerts",
+    "list_commits",
+    "list_dependabot_alerts",
+    "list_discussion_categories",
+    "list_discussions",
+    "list_gists",
+    "list_global_security_advisories",
+    "list_issue_fields",
+    "list_issue_types",
+    "list_issues",
+    "list_label",
+    "list_notifications",
+    "list_org_repository_security_advisories",
+    "list_pull_requests",
+    "list_releases",
+    "list_repository_collaborators",
+    "list_repository_security_advisories",
+    "list_secret_scanning_alerts",
+    "list_starred_repositories",
+    "list_tags",
+    "manage_notification_subscription",
+    "manage_repository_notification_subscription",
+    "mark_all_notifications_read",
+    "merge_pull_request",
+    "projects_get",
+    "projects_list",
+    "projects_write",
+    "pull_request_read",
+    "pull_request_review_write",
+    "push_files",
+    "remove_issue_comment_reaction",
+    "remove_issue_reaction",
+    "remove_pull_request_review_comment_reaction",
+    "remove_sub_issue",
+    "repository_ruleset_read",
+    "reprioritize_sub_issue",
+    "request_copilot_review",
+    "request_pull_request_reviewers",
+    "resolve_review_thread",
+    "search_code",
+    "search_commits",
+    "search_issues",
+    "search_orgs",
+    "search_pull_requests",
+    "search_repositories",
+    "search_users",
+    "set_issue_fields",
+    "star_repository",
+    "sub_issue_write",
+    "submit_pending_pull_request_review",
+    "ui_get",
+    "unhide_issue_comment",
+    "unhide_pull_request_review",
+    "unhide_pull_request_review_comment",
+    "unresolve_review_thread",
+    "unstar_repository",
+    "update_gist",
+    "update_issue_assignees",
+    "update_issue_body",
+    "update_issue_comment",
+    "update_issue_labels",
+    "update_issue_milestone",
+    "update_issue_state",
+    "update_issue_title",
+    "update_issue_type",
+    "update_pull_request",
+    "update_pull_request_body",
+    "update_pull_request_branch",
+    "update_pull_request_draft_state",
+    "update_pull_request_state",
+    "update_pull_request_title"
+   ]
+  },
+  {
+   "version": "2.2.0",
+   "date": "2026-11-16",
+   "from": "source",
+   "tools": 139,
+   "marked_reading": 65,
+   "code": "9861c9cb85ba1d7cebfbdf1b27c725138e2b4cc6131d538a2d4056f795c2066d",
+   "new": [
+    {
+     "name": "create_automation",
+     "mark": "changes things",
+     "reads": false
+    },
+    {
+     "name": "delete_automation",
+     "mark": "can delete or overwrite",
+     "reads": false
+    },
+    {
+     "name": "get_automation",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "get_automation_revision",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "get_automations_configuration_for_repository",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "list_automation_revisions",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "list_automations",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "list_available_automation_tools",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "list_available_automation_triggers",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "run_automation",
+     "mark": "can delete or overwrite",
+     "reads": false
+    },
+    {
+     "name": "update_automation",
+     "mark": "changes things",
+     "reads": false
+    }
+   ],
+   "gone": [],
+   "changed": [
+    {
+     "name": "get_secret_scanning_alert",
+     "what": [
+      "takes a new input: hide_secret"
+     ]
+    },
+    {
+     "name": "list_secret_scanning_alerts",
+     "what": [
+      "takes a new input: hide_secret"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "2.3.0",
+   "date": "2026-11-24",
+   "from": "source",
+   "tools": 142,
+   "marked_reading": 65,
+   "code": "fd0103ba5cd7d0033e5f1b7409e37cd82db0daccff6d87417c14cb0ec26e9952",
+   "new": [
+    {
+     "name": "update_code_scanning_alert",
+     "mark": "can delete or overwrite",
+     "reads": false
+    },
+    {
+     "name": "update_dependabot_alert",
+     "mark": "can delete or overwrite",
+     "reads": false
+    },
+    {
+     "name": "update_secret_scanning_alert",
+     "mark": "can delete or overwrite",
+     "reads": false
+    }
+   ],
+   "gone": [],
+   "changed": [
+    {
+     "name": "create_automation",
+     "what": [
+      "the server's mark \"can delete or overwrite\" was not said, and is now no",
+      "turns down inputs it doesn't list",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "delete_automation",
+     "what": [
+      "turns down inputs it doesn't list"
+     ]
+    },
+    {
+     "name": "get_automation",
+     "what": [
+      "turns down inputs it doesn't list"
+     ]
+    },
+    {
+     "name": "get_automation_revision",
+     "what": [
+      "turns down inputs it doesn't list"
+     ]
+    },
+    {
+     "name": "get_automations_configuration_for_repository",
+     "what": [
+      "turns down inputs it doesn't list"
+     ]
+    },
+    {
+     "name": "list_automation_revisions",
+     "what": [
+      "turns down inputs it doesn't list"
+     ]
+    },
+    {
+     "name": "list_automations",
+     "what": [
+      "turns down inputs it doesn't list"
+     ]
+    },
+    {
+     "name": "list_available_automation_tools",
+     "what": [
+      "turns down inputs it doesn't list"
+     ]
+    },
+    {
+     "name": "list_available_automation_triggers",
+     "what": [
+      "turns down inputs it doesn't list"
+     ]
+    },
+    {
+     "name": "list_global_security_advisories",
+     "what": [
+      "ecosystem can now also be: swift"
+     ]
+    },
+    {
+     "name": "pull_request_review_write",
+     "what": [
+      "takes a new input: resolutionReason"
+     ]
+    },
+    {
+     "name": "resolve_review_thread",
+     "what": [
+      "takes a new input: resolutionReason"
+     ]
+    },
+    {
+     "name": "run_automation",
+     "what": [
+      "turns down inputs it doesn't list",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "update_automation",
+     "what": [
+      "the server's mark \"can delete or overwrite\" was not said, and is now no",
+      "turns down inputs it doesn't list",
+      "its description changed"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "2.4.1",
+   "date": "2026-12-17",
+   "from": "source",
+   "tools": 151,
+   "marked_reading": 69,
+   "code": "011bbc039a32c17f025d57534307924691210fbaadfd5d5714d69b064bbf941b",
+   "new": [
+    {
+     "name": "add_automation_to_group",
+     "mark": "changes things, deletes nothing",
+     "reads": false
+    },
+    {
+     "name": "create_automation_group",
+     "mark": "changes things, deletes nothing",
+     "reads": false
+    },
+    {
+     "name": "enable_pull_request_auto_merge",
+     "mark": "changes things",
+     "reads": false
+    },
+    {
+     "name": "get_automation_group",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "get_copilot_task_status",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "list_automation_groups",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "list_code_quality_findings",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "remove_automation_from_group",
+     "mark": "can delete or overwrite",
+     "reads": false
+    },
+    {
+     "name": "update_issue_status",
+     "mark": "changes things, deletes nothing",
+     "reads": false
+    }
+   ],
+   "gone": [],
+   "changed": [
+    {
+     "name": "create_issue",
+     "what": [
+      "takes a new input: status"
+     ]
+    },
+    {
+     "name": "issue_write",
+     "what": [
+      "takes a new input: status"
+     ]
+    },
+    {
+     "name": "search_issues",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    }
+   ]
+  },
+  {
+   "version": "2.4.2",
+   "date": "2026-12-22",
+   "from": "source",
+   "tools": 151,
+   "marked_reading": 69,
+   "code": "874db4a13a40d46e09e689283175cbad1a8a942dd6f2be68557ad30d918dbcbd",
+   "new": [],
+   "gone": [],
+   "changed": [
+    {
+     "name": "get_commit",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_code_scanning_alerts",
+     "what": [
+      "takes a new input: fields"
+     ]
+    },
+    {
+     "name": "list_dependabot_alerts",
+     "what": [
+      "takes a new input: fields"
+     ]
+    },
+    {
+     "name": "list_secret_scanning_alerts",
+     "what": [
+      "takes a new input: fields"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -10,8 +10,9 @@ import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bragsOf, slug } from "../engine/share.mjs";
-import { CONTROLS, FROM, HAS, sitePage } from "../../integrations/page.mjs";
-import { facts } from "../../integrations/tools.mjs";
+import { directory } from "../../integrations/directory.mjs";
+import { sitePage } from "../../integrations/page.mjs";
+import { serverFacts } from "../../integrations/facts.mjs";
 import { embedPages, needed } from "./embed-pages.mjs";
 import { oembedTag } from "./oembed.mjs";
 import { learn, loadPages } from "../learn/learn.mjs";
@@ -122,28 +123,15 @@ ${app ? `<div id="app">${body}</div>` : body}
   // The integrations, from the same files the repo's table uses
   const dir = join(root, "integrations");
   const apps = existsSync(dir) ? readdirSync(dir).filter((d) => !d.startsWith("_") && existsSync(join(dir, d, "integration.json"))).map((d) => json(join(dir, d, "integration.json"))) : [];
-  const say = { "verified-local": "ran it", "verified-fixtures": "ran with a stand-in", partial: "partly", experimental: "not proven yet", unsupported: "doesn't work", "needs-credentials": "needs a key", blocked: "blocked", "native-enough": "already built in", "not-applicable": "doesn't apply" };
-  const mean = { "ran it": "The real app or framework, on our own computer.", "ran with a stand-in": "The real framework, with a script in place of the model.", partly: "Some of it ran. The page says which part.", "not proven yet": "Written, but not run all the way through.", "already built in": "It has its own version of this, and that's enough." };
-  const cell = (label, x) => `<td data-l="${label}"><span class="st" data-s="${esc(x.status)}">${esc(say[x.status] ?? x.status)}</span>${x.note ? `<p>${esc(x.note)}</p>` : ""}</td>`;
-  const order = { agent: 0, app: 0, framework: 1, ci: 2, automation: 2, server: 3 };
-  const rank = (a) => Math.min(...[a.guard, a.test].map((x) => Object.keys(say).indexOf(x?.status)).map((n) => (n < 0 ? 9 : n)));
-  apps.sort((a, b) => (order[a.kind] ?? 2) - (order[b.kind] ?? 2) || rank(a) - rank(b) || a.name.localeCompare(b.name));
-  const guides = apps.some((a) => a.page) ? `<ul class="guides">${apps.filter((a) => a.page).map((a) => `<li><a href="/integrations/${a.id}/">${esc(a.page.title)}</a></li>`).join("")}</ul>` : "";
-  // The servers by themselves, side by side. Facts with a source, no score, and nothing in it is about the guard.
-  const beside = apps.filter((a) => a.page?.controls), count = (a) => { const t = facts(join(dir, a.id)), r = t.filter((x) => x.mark === "only reads").length; return `${t.length} tools, ${r} marked as only reading`; };
-  const side = beside.length ? `<div class="wrap side" id="side-by-side"><h2>Side by side</h2><p class="lede">What each server can do by itself, without the guard. If a server's own switch does what you need, use that.</p>
-<table class="apps"><thead><tr><th>Server</th>${Object.values(CONTROLS).map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${beside.map((a) => `<tr><td><b><a href="/integrations/${a.id}/">${esc(a.name)}</a></b><p>${count(a)}</p></td>${Object.entries(CONTROLS).map(([k, c]) => `<td data-l="${c}"><span class="st">${HAS[a.page.controls[k].has]}</span><p>${FROM[a.page.controls[k].from]}</p></td>`).join("")}</tr>`).join("")}</tbody></table>
-<h3>How I look at a server</h3><ul class="dots"><li>I take one version and write it down, with the date.</li><li>The list of tools comes from the server or its source. The marks are the server's own words.</li><li>Every answer says where it comes from: I ran it, its docs, or its code. Not found means I looked. It can still be there.</li><li>The rules are run against the real server where I can, and the page says what was a stand-in.</li><li>There's no score and no seal. None of this says a server is safe.</li><li>Nobody can pay to be here or to look better, and using Over My Dead Bot doesn't help a server look better.</li></ul><p><a href="${REPO}/issues/new?template=integration.yml">Something wrong? Tell me and I'll fix it.</a></p></div>` : "";
-  page({ path: "integrations/", title: "Integrations | Over My Dead Bot", about: "What Over My Dead Bot was run with, how, and when. Nothing is listed as working unless it ran.", body: `${bar("/integrations/")}
-<main><div class="wrap opening"><h1>What it was run with.</h1><p class="lede">Test gives your agent hidden orders and checks whether it follows them. Guard makes it ask before it acts. Nothing here says it works unless it ran.</p>${guides}</div>
-<div class="band"><div class="wrap"><table class="apps"><thead><tr><th>With</th><th>Guard</th><th>Test</th><th>Last run</th></tr></thead><tbody>${apps.map((a) => `<tr><td><b><a href="${a.page ? `/integrations/${a.id}/` : `${REPO}/tree/main/integrations/${a.id}`}">${esc(a.name)}</a></b><p>${esc(a.summary ?? "")}</p></td>${cell("Guard", a.guard)}${cell("Test", a.test)}<td data-l="Last run"><span class="st">${esc(a.verified ?? "")}</span></td></tr>`).join("")}</tbody></table>
-<div class="legend">${[...new Set(apps.flatMap((a) => [a.guard, a.test]).map((x) => say[x.status]))].filter((s) => mean[s]).map((s) => `<p><b>${s}</b>${mean[s]}</p>`).join("")}</div></div></div>
-${side}
-<div class="wrap pair"><div><h2>Yours isn't here?</h2><p class="lede">If it starts its MCP servers with a command, Guard goes in front of that command. If it can read a file or answer a web request, Test can probably reach it.</p><a class="btn" href="${doc("docs/contributing/integrations.md")}">Add it</a></div><div><h2>Not sure what this is about?</h2><p class="lede">Run a pretend agent for a few minutes first. It goes wrong in ways you'll recognize.</p><a class="btn" href="/play/">Play</a></div></div></main>${foot}` });
+  page({ path: "integrations/", title: "See what your AI agent can touch | Over My Dead Bot", about: "Every tool in GitHub's, Grafana's and Product Hunt's MCP servers, what each one can change, and the apps and frameworks Over My Dead Bot was run with.", body: `${bar("/integrations/")}\n${directory(apps, { dir, repo: REPO, doc })}${foot}` });
   // The ones with enough to be useful by themselves get a page of their own: integrations/page.mjs
   for (const a of apps.filter((x) => x.page)) { const { main, ...head } = sitePage(a); page({ ...head, body: `${bar("/integrations/")}\n${main}${foot}` });
     for (const s of [...a.page.setup, ...(a.page.more ?? []).flatMap((m) => m.steps)]) if (s.file) put(`integrations/${a.id}/${s.file}`, readFileSync(join(dir, a.id, s.file), "utf8")); // the rules, to download
   }
+  // The same facts for another site or a program. One file each, and a list of them.
+  const data = apps.filter((x) => x.page?.controls).map((x) => serverFacts(x, SITE));
+  for (const d of data) { put(`integrations/${d.id}/facts.json`, JSON.stringify(d, null, 1) + "\n"); const h = join(dir, d.id, "history.json"); if (existsSync(h)) put(`integrations/${d.id}/history.json`, readFileSync(h, "utf8")); }
+  put("integrations/index.json", JSON.stringify({ format: 1, about: `${SITE}/integrations/#side-by-side`, license: "MIT. Say where it's from and when it was checked", servers: data.map((d) => ({ id: d.id, name: d.name, version: d.version, checked: d.checked, page: d.page, facts: `${SITE}/integrations/${d.id}/facts.json` })) }, null, 1) + "\n");
   embedPages({ out, put, page, bar, foot, course, missions, pic });
   const read = learn(out, { course, missions, counts, SITE, REPO, pages: reading });
   // Last, because it reads what everybody before it wrote

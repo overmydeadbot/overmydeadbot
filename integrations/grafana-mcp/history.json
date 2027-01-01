@@ -1,0 +1,855 @@
+{
+ "format": 1,
+ "server": "grafana-mcp",
+ "versions": [
+  {
+   "version": "2.0.0",
+   "date": "2026-10-01",
+   "from": "server",
+   "tools": 79,
+   "marked_reading": 60,
+   "code": "24ca5d5debe2968af81e13777b1f8efe725f1217275bc3346f0e3a2c20f5843b",
+   "all": [
+    "add_activity_to_incident",
+    "alerting_manage_routing",
+    "alerting_routing_write",
+    "alerting_rules_read",
+    "alerting_rules_write",
+    "alerting_silences_read",
+    "alerting_silences_write",
+    "analyze_loki_labels",
+    "check_datasources_health",
+    "create_annotation",
+    "create_datasource",
+    "create_folder",
+    "create_incident",
+    "create_snapshot",
+    "delete_annotation",
+    "delete_snapshot",
+    "diff_tempo_traces",
+    "generate_deeplink",
+    "get_alert_group",
+    "get_annotation_tags",
+    "get_annotations",
+    "get_assertions",
+    "get_current_oncall_users",
+    "get_dashboard_by_uid",
+    "get_dashboard_panel_queries",
+    "get_dashboard_property",
+    "get_dashboard_summary",
+    "get_datasource",
+    "get_doc",
+    "get_incident",
+    "get_oncall_shift",
+    "get_panel_image",
+    "get_plugin",
+    "get_snapshot",
+    "get_tempo_trace",
+    "get_tempo_traceql_docs",
+    "grafana_api_request",
+    "install_plugin",
+    "list_alert_groups",
+    "list_dashboard_versions",
+    "list_datasources",
+    "list_incident_custom_fields",
+    "list_incidents",
+    "list_loki_label_names",
+    "list_loki_label_values",
+    "list_oncall_schedules",
+    "list_oncall_teams",
+    "list_oncall_users",
+    "list_prometheus_label_names",
+    "list_prometheus_label_values",
+    "list_prometheus_metric_metadata",
+    "list_prometheus_metric_names",
+    "list_provisioning_repositories",
+    "list_pyroscope_label_names",
+    "list_pyroscope_label_values",
+    "list_pyroscope_profile_types",
+    "list_snapshots",
+    "list_tempo_attribute_names",
+    "list_tempo_attribute_values",
+    "query_loki_logs",
+    "query_loki_patterns",
+    "query_loki_stats",
+    "query_prometheus",
+    "query_prometheus_histogram",
+    "query_pyroscope",
+    "query_tempo_metrics",
+    "search_dashboards",
+    "search_docs",
+    "search_folders",
+    "search_plugin_information",
+    "search_tempo_traces",
+    "suggest_loki_alloy_label_config",
+    "update_alert_group",
+    "update_annotation",
+    "update_dashboard",
+    "update_datasource",
+    "update_incident",
+    "user_info",
+    "validate_provisioning_file"
+   ]
+  },
+  {
+   "version": "2.1.1",
+   "date": "2026-10-20",
+   "from": "server",
+   "tools": 79,
+   "marked_reading": 60,
+   "code": "65316c9f28cb2d0de393bb0532bb69bc353b28870f55ad40bd0d48588c471156",
+   "new": [],
+   "gone": [],
+   "changed": [
+    {
+     "name": "alerting_manage_routing",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "alerting_routing_write",
+     "what": [
+      "takes new inputs: datasource_uid, managed_by",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "alerting_rules_read",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "alerting_rules_write",
+     "what": [
+      "takes new inputs: evaluation_interval, expression, managed_by, namespace",
+      "describes condition, data, datasource_uid, exec_err_state, folder_uid, for, no_data_state, org_id differently",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "alerting_silences_read",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "alerting_silences_write",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "create_datasource",
+     "what": [
+      "describes schemaReviewed differently",
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "create_incident",
+     "what": [
+      "what customFields can be changed",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "generate_deeplink",
+     "what": [
+      "what provisioningPreview can be changed",
+      "describes shorten differently",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "get_dashboard_by_uid",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "get_dashboard_panel_queries",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "get_dashboard_property",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "get_dashboard_summary",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "get_panel_image",
+     "what": [
+      "takes a new input: explore",
+      "describes height, scale, timeout, width differently",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "get_plugin",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "install_plugin",
+     "what": [
+      "describes version differently",
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_dashboard_versions",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_incident_custom_fields",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_prometheus_label_values",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_prometheus_metric_names",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_provisioning_repositories",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_tempo_attribute_names",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_loki_logs",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_loki_stats",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_prometheus",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_prometheus_histogram",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_pyroscope",
+     "what": [
+      "describes profile_type differently"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_tempo_metrics",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "search_plugin_information",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "update_dashboard",
+     "what": [
+      "what operations can be changed",
+      "describes dashboard differently",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "update_datasource",
+     "what": [
+      "describes schemaReviewed differently",
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "update_incident",
+     "what": [
+      "what customFields can be changed"
+     ]
+    },
+    {
+     "name": "validate_provisioning_file",
+     "what": [
+      "describes repo differently",
+      "its description changed"
+     ],
+     "words": true
+    }
+   ]
+  },
+  {
+   "version": "2.2.0",
+   "date": "2026-11-02",
+   "from": "server",
+   "tools": 80,
+   "marked_reading": 61,
+   "code": "18c08d988caddea8258d93dbb8a16b1a696785e99bf039ac0c74107e23c73dd6",
+   "new": [
+    {
+     "name": "render_grafana_app",
+     "mark": "only reads",
+     "reads": true
+    }
+   ],
+   "gone": [],
+   "changed": [
+    {
+     "name": "get_dashboard_panel_queries",
+     "what": [
+      "takes new inputs: end, start",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "get_tempo_trace",
+     "what": [
+      "takes new inputs: end, start",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "list_prometheus_label_names",
+     "what": [
+      "what matches can be changed"
+     ]
+    },
+    {
+     "name": "list_prometheus_label_values",
+     "what": [
+      "what matches can be changed"
+     ]
+    },
+    {
+     "name": "query_loki_logs",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_loki_patterns",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_loki_stats",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_prometheus",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_pyroscope",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "query_tempo_metrics",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "search_dashboards",
+     "what": [
+      "takes a new input: folderPath",
+      "describes query differently",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "search_tempo_traces",
+     "what": [
+      "takes new inputs: limit, spss",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "update_incident",
+     "what": [
+      "the server's mark \"can delete or overwrite\" was no, and is now yes"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "2.7.0",
+   "date": "2026-12-09",
+   "from": "server",
+   "tools": 83,
+   "marked_reading": 62,
+   "code": "18d664c8a6e8cbb87a9f4d792fdcae22d607469b88c6a20efb86935e9de0bc11",
+   "new": [
+    {
+     "name": "get_chart_options",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "query_tempo_exceptions",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "save_chart",
+     "mark": "changes things, deletes nothing",
+     "reads": false
+    }
+   ],
+   "gone": [],
+   "changed": [
+    {
+     "name": "alerting_rules_read",
+     "what": [
+      "takes a new input: cursor"
+     ]
+    },
+    {
+     "name": "alerting_rules_write",
+     "what": [
+      "no longer takes: label_selectors, limit_alerts, matchers, rule_limit, rule_type, search_folder, search_rule_name, states",
+      "what exec_err_state can be changed",
+      "what no_data_state can be changed",
+      "operation can no longer be: list, get, versions",
+      "describes datasource_uid, disable_provenance, folder_uid, notification_settings, rule_uid differently"
+     ]
+    },
+    {
+     "name": "alerting_silences_write",
+     "what": [
+      "no longer takes: rule_uid",
+      "operation can no longer be: list, get",
+      "describes matchers, silence_id, starts_at differently"
+     ]
+    },
+    {
+     "name": "create_datasource",
+     "what": [
+      "works without: name",
+      "describes name differently",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "get_dashboard_panel_queries",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "get_datasource",
+     "what": [
+      "describes name differently"
+     ],
+     "words": true
+    },
+    {
+     "name": "grafana_api_request",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_dashboard_versions",
+     "what": [
+      "describes start differently"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_pyroscope_label_names",
+     "what": [
+      "describes matchers differently"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_tempo_attribute_names",
+     "what": [
+      "takes new inputs: end, start"
+     ]
+    },
+    {
+     "name": "list_tempo_attribute_values",
+     "what": [
+      "takes new inputs: end, start"
+     ]
+    },
+    {
+     "name": "query_loki_logs",
+     "what": [
+      "format can now also be: loki",
+      "what queryType can be changed"
+     ]
+    },
+    {
+     "name": "query_prometheus",
+     "what": [
+      "works without: endTime",
+      "describes endTime differently"
+     ]
+    },
+    {
+     "name": "render_grafana_app",
+     "what": [
+      "the server's mark \"only reads\" was yes, and is now no",
+      "the server's mark \"can delete or overwrite\" was no, and is now yes",
+      "what arguments can be changed",
+      "toolName can now also be: query_datasource"
+     ],
+     "stopped_reading": true
+    },
+    {
+     "name": "search_plugin_information",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "update_dashboard",
+     "what": [
+      "takes a new input: ref",
+      "its description changed"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "2.9.0",
+   "date": "2026-12-18",
+   "from": "server",
+   "tools": 85,
+   "marked_reading": 63,
+   "code": "2bde800b894857f8f15e85d87ecc36b716183debd98ab9edbe4a55435fedbd32",
+   "new": [
+    {
+     "name": "get_query_schema",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "query_datasource",
+     "mark": "can delete or overwrite",
+     "reads": false
+    }
+   ],
+   "gone": [],
+   "changed": [
+    {
+     "name": "alerting_silences_read",
+     "what": [
+      "takes new inputs: active, filter, group_limit, inhibited, limit_alerts, receiver, silenced",
+      "operation can now also be: list_notification_groups",
+      "describes matchers, rule_uid differently",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "diff_tempo_traces",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "get_chart_options",
+     "what": [
+      "describes type differently",
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "get_panel_image",
+     "what": [
+      "describes variables differently"
+     ],
+     "words": true
+    },
+    {
+     "name": "get_tempo_trace",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "list_loki_label_names",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "list_loki_label_values",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "list_prometheus_label_names",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "list_prometheus_label_values",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "list_prometheus_metric_metadata",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "list_prometheus_metric_names",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "list_tempo_attribute_names",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "list_tempo_attribute_values",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "query_loki_logs",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "query_loki_patterns",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "query_loki_stats",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "query_prometheus",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "query_prometheus_histogram",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "query_tempo_exceptions",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "query_tempo_metrics",
+     "what": [
+      "takes a new input: step",
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    },
+    {
+     "name": "render_grafana_app",
+     "what": [
+      "what arguments can be changed",
+      "describes toolName differently",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "save_chart",
+     "what": [
+      "what chart can be changed"
+     ]
+    },
+    {
+     "name": "search_tempo_traces",
+     "what": [
+      "works without: datasourceUid",
+      "describes datasourceUid differently"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "2.10.0",
+   "date": "2026-12-18",
+   "from": "server",
+   "tools": 88,
+   "marked_reading": 66,
+   "code": "14ff594ad02a466b028f4b3855484c679a2361af1fa87ab17fd11b4849cbc9bc",
+   "new": [
+    {
+     "name": "list_oncall_escalation_chains",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "list_oncall_integrations",
+     "mark": "only reads",
+     "reads": true
+    },
+    {
+     "name": "list_oncall_outgoing_webhooks",
+     "mark": "only reads",
+     "reads": true
+    }
+   ],
+   "gone": [],
+   "changed": [
+    {
+     "name": "generate_deeplink",
+     "what": [
+      "what queryParams can be changed"
+     ]
+    },
+    {
+     "name": "get_panel_image",
+     "what": [
+      "its description changed"
+     ],
+     "words": true
+    },
+    {
+     "name": "list_incidents",
+     "what": [
+      "takes a new input: cursor",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "query_tempo_metrics",
+     "what": [
+      "describes step differently"
+     ],
+     "words": true
+    },
+    {
+     "name": "render_grafana_app",
+     "what": [
+      "what arguments can be changed",
+      "toolName can no longer be: query_prometheus",
+      "its description changed"
+     ]
+    },
+    {
+     "name": "update_dashboard",
+     "what": [
+      "describes folderUid differently"
+     ],
+     "words": true
+    }
+   ]
+  }
+ ]
+}

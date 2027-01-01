@@ -33,7 +33,8 @@ By hand
   npx overmydeadbot inspect [--config file] -- <server command>       show what the agent will see
   npx overmydeadbot inspect --save tools.json -- <server command>     the same, and keep the list
   npx overmydeadbot changes tools.json -- <server command>            what's new, gone or different since then
-                                                                      Exits 1 when something changed
+                                                                      Exits 1 when something changed.
+                                                                      --json prints it for a program
   npx overmydeadbot init -- <server command> > overmydeadbot.yaml     write a starter config. What changes
                                                                       something waits for your yes
 
@@ -69,6 +70,7 @@ function parse(argv: string[]) {
   let url: string | undefined;
   let remote = false;
   let readOnly = false;
+  let json = false;
   const headers: Record<string, string> = {};
   for (let i = 0; i < own.length; i++) {
     const a = own[i];
@@ -76,7 +78,8 @@ function parse(argv: string[]) {
     else if (cmd === "inspect" && (a === "--save" || a.startsWith("--save="))) {
       keep = a === "--save" ? own[++i] : a.slice(7);
       if (!keep?.trim()) throw new Error("--save needs a file name, like tools.json");
-    } else if (cmd === "changes" && !a.startsWith("-") && files.length < 2) files.push(a);
+    } else if (cmd === "changes" && a === "--json") json = true;
+    else if (cmd === "changes" && !a.startsWith("-") && files.length < 2) files.push(a);
     else if (a === "--config" || a === "-c") (named = true), (config = own[++i]);
     else if (a.startsWith("--config=")) (named = true), (config = a.slice(9));
     else if (a === "--url") url = own[++i];
@@ -96,9 +99,9 @@ function parse(argv: string[]) {
   if (named && !config?.trim()) throw new Error("--config needs a file name");
   if (remote) return { cmd, config, readOnly, target: remoteTarget() };
   if (url !== undefined && server.length) throw new Error("use either --url or a server command, not both");
-  if (url) return { cmd, config, readOnly, keep, files, target: { url, headers } as Target };
-  if (!server.length) return { cmd, config, readOnly, files };
-  return { cmd, config, readOnly, keep, files, target: { command: server[0], args: server.slice(1) } as Target };
+  if (url) return { cmd, config, readOnly, keep, files, json, target: { url, headers } as Target };
+  if (!server.length) return { cmd, config, readOnly, files, json };
+  return { cmd, config, readOnly, keep, files, json, target: { command: server[0], args: server.slice(1) } as Target };
 }
 
 function parseInstall(argv: string[]): InstallOptions & { yes?: boolean } {
@@ -183,7 +186,7 @@ export async function guardMain(argv: string[]): Promise<void> {
     const path = findConfig(p.config);
     const config = path ? loadConfig(path) : p.readOnly ? loadConfig(undefined) : undefined;
     if (config && p.readOnly) config.tools = { ...config.tools, read_only: true };
-    return runChanges(before, after ?? target!, config, path ? shownPath(path) : undefined);
+    return runChanges(before, after ?? target!, config, path ? shownPath(path) : undefined, p.json);
   }
   if (!target) {
     process.stderr.write(HELP);

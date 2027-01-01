@@ -173,6 +173,17 @@ A server can add a tool or change one in any update. New ones stay hidden behind
    remember: ./grafana.tools.json
    ```
 
+What changed before, from the lists the program itself sent:
+
+| Version | Date | What changed |
+| --- | --- | --- |
+| 2.10.0, from 2.9.0 | 2026-12-18 | 3 new: `list_oncall_escalation_chains`, `list_oncall_integrations`, `list_oncall_outgoing_webhooks`. 3 with other inputs or marks. 3 only worded differently. |
+| 2.9.0, from 2.7.0 | 2026-12-18 | 2 new: `get_query_schema`, `query_datasource`. 1 can change something. 21 with other inputs or marks. 2 only worded differently. |
+| 2.7.0, from 2.2.0 | 2026-12-09 | 3 new: `get_chart_options`, `query_tempo_exceptions`, `save_chart`. 1 can change something. 10 with other inputs or marks. 6 only worded differently. |
+| 2.2.0, from 2.1.1 | 2026-11-02 | 1 new: `render_grafana_app`. 7 with other inputs or marks. 6 only worded differently. |
+| 2.1.1, from 2.0.0 | 2026-10-20 | 7 with other inputs or marks. 26 only worded differently. |
+| 2.0.0 | 2026-10-01 | The first one I saved: 79 tools. |
+
 ## What happened when I ran it
 
 mcp-grafana 2.10.0, overmydeadbot 0.18.0. macOS 27.2, Node 26, Python 3.14. 2026-12-31.
