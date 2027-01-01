@@ -317,3 +317,7 @@ blockquote cite{display:block;font:400 13.5px/1.5 var(--mono);color:#B4B0A8;marg
  .duel,.duel tbody,.duel tr,.duel td,.duel th{display:block}.duel thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.duel tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;border-top:1px solid var(--line);padding:16px 0}.duel tbody tr>*{border:0;padding:0;font-size:16px}.duel tbody th{grid-column:1/-1;margin-bottom:10px}.duel td::before{content:attr(data-l);display:block;font:500 13px/1.4 var(--mono);color:var(--dim);margin-bottom:6px}.duel .group{display:block!important;border-top:2px solid var(--ink)!important;padding-bottom:0!important}.duel .group th{padding:8px 0 4px;margin:0}.duel .btn{width:100%;padding:8px 10px;font-size:16px}.duel .mark b{font-size:17px}}
 .board .strip i[data-d=read]{background:#5AA2FF}.board .strip i[data-d=change]{background:#FFCE4A}.board .strip i[data-d=delete]{background:#FF6B6B}.duel code{font:500 .88em/1.5 var(--mono);overflow-wrap:anywhere}
 @media(max-width:640px){.tile .acts{grid-column:1/-1}.tile .made{grid-column:1/-1;margin:8px 0 10px}}
+/* Phones and tablets: buttons keep their size on a tablet, cards never get wider than the screen, and a box you tap has letters big enough that an iPhone doesn't zoom in. */
+.tiles{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+@media(min-width:561px) and (max-width:940px){.guide-top .row{width:auto}.guide-top .btn{width:auto}}
+@media(pointer:coarse){.tools select{font-size:16px;min-height:44px}}

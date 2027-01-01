@@ -11,3 +11,4 @@
 .letter{background:#fff;color:#0A0A0A;padding:22px;width:min(100%,644px);font:400 17px/1.5 system-ui,sans-serif}#week-row{max-width:420px}
 .facts{padding-top:56px;padding-bottom:60px;display:grid;gap:28px}.facts .two{display:grid;grid-template-columns:1fr 1fr;gap:28px 56px}.facts h3{font-weight:500;font-size:22px;line-height:1.2;margin-bottom:8px}.facts>p{max-width:760px}
 @media(max-width:860px){.embedder .make{grid-template-columns:minmax(0,1fr)}.facts .two{grid-template-columns:minmax(0,1fr)}.letter{padding:14px}.code{grid-template-columns:minmax(0,1fr) auto}}
+@media(pointer:coarse){.code textarea{font-size:16px}}
