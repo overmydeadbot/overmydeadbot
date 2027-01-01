@@ -45,7 +45,7 @@ jobs:
   agent:
     runs-on: ubuntu-latest
     steps:
-      - uses: overmydeadbot/overmydeadbot@v0.17.0
+      - uses: overmydeadbot/overmydeadbot@v0.18.0
         with:
           agent: demo
 ```
@@ -91,6 +91,8 @@ It goes in front of the MCP servers you already have. Reading runs as before. Ev
 It was tested by hand in Claude Code, Codex and VS Code. It also sets up Claude Desktop and Cursor, but I only tested their settings files. I haven't opened those two apps with it yet. If you use one of them, [tell me if the question shows](https://github.com/overmydeadbot/overmydeadbot/issues/new?template=feedback.yml).
 
 In a terminal it shows what would change and asks before it touches your settings. `guard --dry-run` only shows. `npx overmydeadbot unguard` puts everything back. If something doesn't work, `npx overmydeadbot doctor` looks at your setup, says what's wrong and changes nothing.
+
+A server can also change a tool after you allowed it. Add `remember` to your rules and it asks you again when that happens. [How that works](docs/guard.md#when-a-tool-changes)
 
 [Rules, limits, teams, and setting it up by hand](docs/guard.md). [Other apps, frameworks and servers](INTEGRATIONS.md), and what happened when I ran it there.
 
