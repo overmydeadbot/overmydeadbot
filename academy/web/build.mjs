@@ -17,6 +17,7 @@ import { learn, loadPages } from "../learn/learn.mjs";
 import { sitemap } from "../learn/sitemap.mjs";
 import { teach } from "../teach/page.mjs";
 
+const ICON = 2; // raise it when the tab icon in media/logo changes, so browsers fetch the new one
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = join(here, "..", "..");
 const SITE = "https://overmydeadbot.com", REPO = "https://github.com/overmydeadbot/overmydeadbot";
@@ -52,7 +53,7 @@ ${hide ? `<meta name="robots" content="noindex">\n<meta property="og:type" conte
 <meta property="og:image:alt" content="${esc(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1C1626">
-${app || school ? `<link rel="icon" href="/play/pim.ico" sizes="32x32"><link rel="icon" href="/play/pim.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/play/pim-180.png">` : `<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">`}
+${app || school ? `<link rel="icon" href="/play/pim.ico" sizes="32x32"><link rel="icon" href="/play/pim.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/play/pim-180.png">` : `<link rel="icon" href="/favicon.ico?v=${ICON}" sizes="32x32"><link rel="icon" href="/icon.svg?v=${ICON}" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${ICON}">`}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Jersey+20&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/play/web/${app || school ? "game" : "site"}.css">${counts ? '\n<script src="/cf.js" defer></script>' : ""}${app ? '\n<link rel="modulepreload" href="/play/web/missions.mjs"><link rel="modulepreload" href="/play/engine/engine.mjs">\n<script type="module" src="/play/web/app.mjs"></script>' : school ? head ?? '\n<script type="module" src="/play/web/academy.mjs"></script>' : ""}

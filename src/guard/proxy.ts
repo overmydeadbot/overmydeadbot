@@ -21,6 +21,7 @@ import { checkNames, missingArgs, missingNote } from "./names.js";
 import { approvalText, describePermit, END, loadPermit, REQUEST, WorkPermits } from "./permit.js";
 import { isReadOnly, NO_MARKS, Policy } from "./policy.js";
 import { approvalQuestion, howLong } from "./question.js";
+import { Remembered } from "./remember.js";
 import { connectUpstream, disconnect, listAllTools, mute, sessionLost, VERSION, type Target } from "./upstream.js";
 
 const say = (msg: string) => process.stderr.write(`[overmydeadbot] ${msg}\n`);
@@ -78,6 +79,7 @@ export async function runProxy(config: ScopeConfig, target: Target) {
         log.write({ tool: p.name, decision: "permit_ended", permit: id, reasons: [why] }),
       )
     : undefined;
+  const remembered = config.remember ? new Remembered(config.remember) : undefined;
   let asking = false;
 
   // A server that asks a person before it acts has to know whether it can. If the guard kept that
@@ -89,6 +91,8 @@ export async function runProxy(config: ScopeConfig, target: Target) {
   let closing = false;
   // The tools as the agent sees them, refreshed on every list.
   let shownTools = new Map<string, Tool>();
+  // The same tools the way the server wrote them, to hold next to the ones a person allowed.
+  let asWritten = new Map<string, Tool>();
   // Every name on the server's own list, hidden ones too.
   let listed = new Set<string>();
   // The ones that only read, going by their name and the server's marks.
@@ -185,7 +189,8 @@ export async function runProxy(config: ScopeConfig, target: Target) {
       next.set(t.name, shown);
     }
     shownTools = next;
-    listed = new Set(tools.map((t) => t.name));
+    asWritten = new Map(tools.map((t) => [t.name, t]));
+    listed = new Set(asWritten.keys());
     reads = readingTools(tools);
     readAt = at;
     return [...next.values(), ...(permits?.tools() ?? [])];
@@ -238,7 +243,9 @@ export async function runProxy(config: ScopeConfig, target: Target) {
     };
     const checked = look();
     const unlisted = known ? policy.unlisted(tool, input, known) : [];
-    const write = (e: Omit<Entry, "ts" | "tool">) => log.write({ tool, ...e, ...(unlisted.length ? { unlisted } : {}) });
+    const written = asWritten.get(tool);
+    const news = written && checked.ok ? remembered?.news(written) : undefined;
+    const write = (e: Omit<Entry, "ts" | "tool">) => log.write({ tool, ...e, ...(news ? { changed: news } : {}), ...(unlisted.length ? { unlisted } : {}) });
 
     if (!checked.ok) {
       const decision = listed.has(tool) && policy.isAllowed(tool, shownTools.get(tool)) ? "rejected" : "blocked";
@@ -259,7 +266,7 @@ export async function runProxy(config: ScopeConfig, target: Target) {
     // The server can't ask for itself through us, so we ask before anything that may change something.
     // Work permits already settle that for every tool, and a stop button on "always" mustn't wait for anyone.
     const askForServer = () => !permits && decision === "allowed" && mute.has(upstream) && !reads.has(tool);
-    if (policy.needsApproval(tool, shownTools.get(tool), checked.args) || askForServer()) {
+    if (policy.needsApproval(tool, shownTools.get(tool), checked.args) || askForServer() || news) {
       // Don't ask a person to approve a call that can't work.
       if (readAt !== changes || !shownTools.has(tool)) await refresh();
       const required = (shownTools.get(tool)?.inputSchema.required ?? []) as string[];
@@ -271,6 +278,11 @@ export async function runProxy(config: ScopeConfig, target: Target) {
       }
       if (!server.getClientCapabilities()?.elicitation) {
         write({ decision: "unapproved", reasons: ["client cannot ask for approval"], args: checked.args });
+        if (news && !policy.needsApproval(tool, shownTools.get(tool), checked.args) && !askForServer())
+          return refuse(
+            `"${tool}" changed since a person allowed it, and this app can't ask them about it (no elicitation support). Tell them. ` +
+              `To see what changed, they run: npx overmydeadbot changes "${remembered!.path}" -- <the server's command>. To allow it as it is now: inspect --save with the same file and command.`,
+          );
         return refuse(
           `"${tool}" needs a person's approval, and this client can't ask for it (no elicitation support). ` +
             `Use a client that supports elicitation, or take the tool off the approve list.`,
@@ -279,7 +291,7 @@ export async function runProxy(config: ScopeConfig, target: Target) {
       const shown = redact(checked.args, [...DEFAULT_REDACT, ...(config.log?.redact ?? [])]) as Record<string, unknown>;
       let answer;
       try {
-        answer = await askPerson(server, approvalQuestion(tool, shown, shownTools.get(tool)?.inputSchema), "Run it?", "Yes, run it", {
+        answer = await askPerson(server, approvalQuestion(tool, shown, shownTools.get(tool)?.inputSchema, news), "Run it?", "Yes, run it", {
           signal: extra.signal,
           timeout,
         });
@@ -310,6 +322,19 @@ export async function runProxy(config: ScopeConfig, target: Target) {
       if (!now.ok) {
         write({ decision: "rejected", reasons: now.reasons, args: checked.args });
         return refuse(`The call to "${tool}" didn't run, because something changed while the question was open: ${now.reasons.join("; ")}`);
+      }
+      if (news) {
+        // The yes was for the tool in the question, not for what it may have turned into since.
+        if (!isDeepStrictEqual(asWritten.get(tool), written)) {
+          const why = "the tool changed again while the question was open";
+          write({ decision: "rejected", reasons: [why], args: checked.args });
+          return refuse(`The call to "${tool}" didn't run: ${why}. Look at the tool again before you retry.`);
+        }
+        try {
+          remembered!.accept(written!);
+        } catch (err) {
+          say(`can't save that "${tool}" is fine now, so it asks again next time: ${err instanceof Error ? err.message : String(err)}`);
+        }
       }
       decision = "approved";
     }
@@ -389,6 +414,7 @@ export async function runProxy(config: ScopeConfig, target: Target) {
     throw new Error(`not started, because a rule in the config wouldn't apply.\n  ${errors.join("\n  ")}`);
   }
 
+  if (remembered?.start(info?.name ?? "the server", info?.version, all)) say(`wrote down the ${all.length} tools as they are now: ${remembered.path}`);
   const shown = await refresh(list); // before the app's first call, which may come without asking for the list
   await server.connect(app);
   if (process.stdin.readableEnded) return void shutdown(); // it left while the server was starting

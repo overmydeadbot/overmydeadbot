@@ -24,6 +24,8 @@ export type ScopeConfig = {
   approve_unless?: Record<string, Record<string, unknown[]>>;
   /** Work permits: a person approves a whole job once. Replaces the approve settings. */
   permit?: PermitConfig;
+  /** A file with the tools as they were when a person allowed them. A call to one that changed since then asks first. */
+  remember?: string;
   log?: { file?: string; redact?: string[]; args?: boolean };
 };
 
@@ -85,6 +87,7 @@ export function loadConfig(path: string | undefined): ScopeConfig {
   if (config.log?.file && !isAbsolute(config.log.file)) {
     config.log.file = resolve(dirname(path), config.log.file);
   }
+  if (config.remember) config.remember = resolve(dirname(path), config.remember);
   if (config.permit) config.permit.files = config.permit.files.map((f) => resolve(dirname(path), f));
   return config;
 }
@@ -100,7 +103,7 @@ export function validate(raw: unknown, where = "config"): ScopeConfig {
   };
   if (!isObj(raw)) fail("must be an object");
   const c = raw as Record<string, unknown>;
-  const known = new Set(["tools", "lock", "limit", "approve", "approve_destructive", "approve_unless", "permit", "log"]);
+  const known = new Set(["tools", "lock", "limit", "approve", "approve_destructive", "approve_unless", "permit", "remember", "log"]);
   for (const k of Object.keys(c)) if (!known.has(k)) fail(`unknown key "${k}"`);
 
   if (c.tools !== undefined) {
@@ -169,6 +172,10 @@ export function validate(raw: unknown, where = "config"): ScopeConfig {
     if (p.always !== undefined) validateRules(p.always, `${where}: permit.always`);
     for (const k of ["approve", "approve_destructive", "approve_unless"])
       if (c[k] !== undefined) fail(`use permit or ${k}, not both: a permit is the approval`);
+  }
+  if (c.remember !== undefined) {
+    if (typeof c.remember !== "string" || !c.remember.trim()) fail("remember must be a path, like ./server.tools.json");
+    if (c.permit !== undefined) fail("use permit or remember, not both: a permit is approved once for the whole job, so a changed tool has nobody to ask");
   }
   if (c.log !== undefined) {
     if (!isObj(c.log)) fail("log must be an object");

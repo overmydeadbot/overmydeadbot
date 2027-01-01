@@ -43,6 +43,63 @@ GitHub's MCP server is somebody else's project. This page is independent and not
 
 5. Restart the app and ask your agent to comment on an issue. Say no the first time, and check on GitHub that nothing is there. Every call is in `github-calls.jsonl`, next to your rules. The token isn't.
 
+## Every tool, and what it can do
+
+48 tools: 28 marked as only reading, 19 as changing things, 1 as able to delete or overwrite. It's the list the server gives with its default tools, from the definitions in its source at v2.4.2. The server wrote these marks, and nobody checked them against its code.
+
+| Tool | The server says | With the rules above |
+| --- | --- | --- |
+| `add_comment_to_pending_review` | changes things | hidden |
+| `add_issue_comment` | changes things | asks you |
+| `add_reply_to_pull_request_comment` | changes things | asks you |
+| `assign_copilot_to_issue` | changes things | hidden |
+| `create_branch` | changes things | asks you |
+| `create_or_update_file` | changes things | asks you |
+| `create_pull_request` | changes things | asks you |
+| `create_repository` | changes things | hidden |
+| `delete_file` | can delete or overwrite | hidden |
+| `fork_repository` | changes things | hidden |
+| `get_commit` | only reads | runs |
+| `get_file_blame` | only reads | runs |
+| `get_file_contents` | only reads | runs |
+| `get_label` | only reads | runs |
+| `get_latest_release` | only reads | runs |
+| `get_me` | only reads | hidden |
+| `get_release_by_tag` | only reads | runs |
+| `get_tag` | only reads | runs |
+| `get_team_members` | only reads | hidden |
+| `get_teams` | only reads | hidden |
+| `issue_read` | only reads | runs |
+| `issue_write` | changes things | asks you |
+| `list_branches` | only reads | runs |
+| `list_commits` | only reads | runs |
+| `list_issue_fields` | only reads | hidden |
+| `list_issue_types` | only reads | hidden |
+| `list_issues` | only reads | runs |
+| `list_pull_requests` | only reads | runs |
+| `list_releases` | only reads | runs |
+| `list_repository_collaborators` | only reads | hidden |
+| `list_tags` | only reads | runs |
+| `merge_pull_request` | changes things | asks you |
+| `pull_request_read` | only reads | runs |
+| `pull_request_review_write` | changes things | asks you |
+| `push_files` | changes things | hidden |
+| `request_copilot_review` | changes things | hidden |
+| `search_code` | only reads | runs |
+| `search_commits` | only reads | hidden |
+| `search_issues` | only reads | runs |
+| `search_pull_requests` | only reads | runs |
+| `search_repositories` | only reads | hidden |
+| `search_users` | only reads | hidden |
+| `sub_issue_write` | changes things | hidden |
+| `ui_get` | only reads | hidden |
+| `update_issue_comment` | changes things | asks you |
+| `update_issue_status` | changes things, deletes nothing | hidden |
+| `update_pull_request` | changes things | asks you |
+| `update_pull_request_branch` | changes things | asks you |
+
+You can [pick your own on the site](https://overmydeadbot.com/integrations/github-mcp/#every-tool-and-what-it-can-do) and download the rules.
+
 ## What happened when I ran it
 
 github-mcp-server 2.4.2, overmydeadbot 0.15.2. macOS 27.2, Node 26, Go 1.27.5. 2026-12-31.
@@ -80,7 +137,7 @@ I ran this on github-mcp-server 2.4.2, with its default tools. If you turn on mo
 - It doesn't clean what comes back. An issue can still carry an instruction for your agent. These rules limit what it can do about it.
 - `push_files` is off, because it takes a list of files and the rules can't look inside a list. The agent saves one file at a time.
 - Merging asks like the rest. If your agent should never merge, delete `merge_pull_request` from the rules.
-- Making releases and deleting a repository aren't on this server's list, so there's nothing to block. If a later version adds them, they stay hidden until you add them.
+- There's no tool for making a release. Deleting a repository is a tool GitHub only shows to apps on the newest MCP version, and it makes you confirm the name. It wasn't on the list I got through the guard. If a later version adds either one, it stays hidden until you add it.
 - A yes means the app answered. The guard can't tell if a person clicked it.
 
 ## What it already does

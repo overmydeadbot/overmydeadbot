@@ -1,7 +1,9 @@
 // Over My Dead Bot's logo. The same drawing greets you in the terminal (src/bot.ts), and a test keeps the two alike.
-//   node media/logo/bot.mjs       writes bot.svg (no background) and bot-512.png (a square, for profile pictures)
+//   node media/logo/bot.mjs       writes bot.svg (no background), bot-512.png (a square, for profile pictures) and the
+//                                 website's tab icon: icon.svg, favicon.ico, apple-touch-icon.png
+// When the icon changes, raise ICON in academy/web/build.mjs too. Browsers keep an old one for weeks otherwise.
 import { writeFileSync } from "node:fs";
-import { png } from "./make.mjs";
+import { ico, png } from "./make.mjs";
 export const BOT = [
   "oo...........",
   ".#...........",
@@ -20,6 +22,11 @@ export const rects = () => BOT.flatMap((row, y) => { const out = []; for (let x 
 if (process.argv[1]?.endsWith("bot.mjs")) {
   const here = new URL(".", import.meta.url).pathname.replaceAll("%20", " ");
   writeFileSync(here + "bot.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 11" shape-rendering="crispEdges" role="img" aria-label="Over My Dead Bot">${rects()}</svg>\n`);
-  const size = 512, k = 30, left = (size - 13 * k) / 2, top = (size - 11 * k) / 2;
-  writeFileSync(here + "bot-512.png", png(size, size, (x, y) => INK[BOT[Math.floor((y - top) / k)]?.[Math.floor((x - left) / k)]] ?? GROUND));
+  const at = (k, left, top, ground) => (x, y) => INK[BOT[Math.floor((y - top) / k)]?.[Math.floor((x - left) / k)]] ?? ground;
+  const square = (size, k) => png(size, size, at(k, (size - 13 * k) / 2, (size - 11 * k) / 2, GROUND));
+  writeFileSync(here + "bot-512.png", square(512, 30));
+  // A tab gives it 16 dots. The bot is 13 wide, so each of its squares gets a whole dot and nothing blurs. No background: yellow shows on light and dark tabs.
+  writeFileSync(here + "icon.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Over My Dead Bot"><g transform="translate(1 2)">${rects()}</g></svg>\n`);
+  writeFileSync(here + "favicon.ico", ico([1, 2, 3].map((k) => [16 * k, png(16 * k, 16 * k, at(k, k, 2 * k))])));
+  writeFileSync(here + "apple-touch-icon.png", square(180, 10)); // a phone rounds the corners and fills see-through parts with black
 }

@@ -1,4 +1,4 @@
-# mcp-grafana: reads run as before, every tool the server marks destructive waits for a person.
+# mcp-grafana: reads run as before, every tool that changes something waits for a person.
 # Server: mcp-grafana   (GRAFANA_URL and GRAFANA_SERVICE_ACCOUNT_TOKEN come from your environment)
 #
 # Needs overmydeadbot 0.1.0 or later (or mcp-scope 0.4.0).
@@ -13,7 +13,24 @@
 #
 # query_datasource and grafana_api_request are marked destructive too, so they ask on every call.
 
+# 10 more tools change something and aren't marked destructive, so approve_destructive alone
+# lets them run. create_incident is one, and its own text says it may page many people. They're
+# listed here. (Added 2026-12-31, tested on the same version. Names are for the default toolsets.)
+#
+# For a shorter list of tools, with deleting turned off: integrations/grafana-mcp.
+
 approve_destructive: true
+approve:
+  - add_activity_to_incident
+  - alerting_routing_write
+  - create_annotation
+  - create_datasource
+  - create_folder
+  - create_incident
+  - create_snapshot
+  - generate_deeplink   # can save a short link
+  - install_plugin
+  - save_chart
 
 # The raw API tool can only read, even with a yes.
 limit:

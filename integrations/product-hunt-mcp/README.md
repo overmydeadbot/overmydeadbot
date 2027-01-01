@@ -58,6 +58,50 @@ Product Hunt's MCP server is somebody else's project. This page is independent a
 
 3. Restart the app and ask it to list your launches. Then have it change a tagline, and say no the first time. Check on Product Hunt that nothing changed. Every call is in `producthunt-calls.jsonl`, next to your rules.
 
+## Every tool, and what it can do
+
+35 tools: 23 marked as only reading, 4 as changing things, 8 as able to delete or overwrite. Product Hunt's server sent this list on December 31, 2026. The server wrote these marks, and nobody checked them against its code.
+
+| Tool | The server says | With the rules above |
+| --- | --- | --- |
+| `ads_create_account` | can delete or overwrite | hidden |
+| `ads_get_campaign` | only reads | hidden |
+| `ads_get_context` | only reads | hidden |
+| `ads_get_draft` | only reads | hidden |
+| `ads_get_performance` | only reads | hidden |
+| `ads_list_campaigns` | only reads | hidden |
+| `ads_prepare_checkout` | only reads | hidden |
+| `ads_prepare_image` | changes things, deletes nothing | hidden |
+| `ads_start_draft` | changes things, deletes nothing | hidden |
+| `ads_submit_campaign` | can delete or overwrite | hidden |
+| `ads_update_campaign` | can delete or overwrite | hidden |
+| `ads_update_draft` | can delete or overwrite | hidden |
+| `find_investable_startups` | only reads | hidden |
+| `get_alternatives` | only reads | runs |
+| `get_categories` | only reads | runs |
+| `get_comment_thread` | only reads | runs |
+| `get_launch` | only reads | runs |
+| `get_launch_context` | only reads | runs |
+| `get_launch_day_timeline` | only reads | runs |
+| `get_launch_preview_view` | only reads | hidden |
+| `get_my_account` | only reads | hidden |
+| `get_product_leaderboard` | only reads | runs |
+| `get_product_profile` | only reads | runs |
+| `list_comments` | only reads | runs |
+| `list_my_launches` | only reads | runs |
+| `open_launch_editor` | only reads | hidden |
+| `prepare_launch_asset` | changes things, deletes nothing | asks you |
+| `request_startup_intro` | can delete or overwrite | hidden |
+| `schedule_launch` | can delete or overwrite | asks you |
+| `search_mcp_servers` | only reads | runs |
+| `search_products` | only reads | runs |
+| `start_launch` | changes things, deletes nothing | asks you |
+| `submit_feedback` | can delete or overwrite | hidden |
+| `suggest_launch_days` | only reads | runs |
+| `update_launch` | can delete or overwrite | asks you |
+
+You can [pick your own on the site](https://overmydeadbot.com/integrations/product-hunt-mcp/#every-tool-and-what-it-can-do) and download the rules.
+
 ## What happened when I ran it
 
 producthunt-mcp 1.0.1, mcp-remote 0.21.2, overmydeadbot 0.15.2. macOS 27.2, Node 26. 2026-12-31.

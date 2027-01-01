@@ -101,13 +101,18 @@ export function starterConfig(tools: Tool[], label: string): string {
   return out.join("\n") + "\n";
 }
 
-export async function runInspect(config: ScopeConfig, target: Target, configPath?: string) {
+export async function runInspect(config: ScopeConfig, target: Target, configPath?: string, keep?: string) {
   const client = await connectUpstream(target);
   try {
     const tools = await listAllTools(client);
     const info = client.getServerVersion();
     const label = info ? `${info.name} ${info.version}` : nameOf(target);
     process.stdout.write(report(tools, config, label, configPath) + "\n");
+    if (keep) {
+      const { save } = await import("./changes.js");
+      save(keep, { overmydeadbot: "tools", format: 1, server: info?.name ?? nameOf(target), version: info?.version, saved: new Date().toISOString(), tools });
+      process.stdout.write(`\nSaved the list in ${keep}. See what's different later: npx overmydeadbot changes ${keep} -- <the same server>\n`);
+    }
     if (checkNames(config, tools).errors.length) process.exitCode = 1;
   } finally {
     await disconnect(client);

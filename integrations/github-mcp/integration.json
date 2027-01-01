@@ -26,7 +26,7 @@
     "It doesn't clean what comes back. An issue can still carry an instruction for your agent. These rules limit what it can do about it.",
     "`push_files` is off, because it takes a list of files and the rules can't look inside a list. The agent saves one file at a time.",
     "Merging asks like the rest. If your agent should never merge, delete `merge_pull_request` from the rules.",
-    "Making releases and deleting a repository aren't on this server's list, so there's nothing to block. If a later version adds them, they stay hidden until you add them.",
+    "There's no tool for making a release. Deleting a repository is a tool GitHub only shows to apps on the newest MCP version, and it makes you confirm the name. It wasn't on the list I got through the guard. If a later version adds either one, it stays hidden until you add it.",
     "A yes means the app answered. The guard can't tell if a person clicked it."
   ],
   "check": "GITHUB_MCP=/path/to/github-mcp-server node integrations/github-mcp/check.mjs",
@@ -79,6 +79,7 @@
         "do": "Restart the app and ask your agent to comment on an issue. Say no the first time, and check on GitHub that nothing is there. Every call is in `github-calls.jsonl`, next to your rules. The token isn't."
       }
     ],
+    "tools": "It's the list the server gives with its default tools, from the definitions in its source at v2.4.2.",
     "worked": [
       [
         "Comment on an issue, straight on the server",

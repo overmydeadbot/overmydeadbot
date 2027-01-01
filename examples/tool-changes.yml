@@ -1,0 +1,24 @@
+# Once a week, look at the MCP server you use and say when its tools changed.
+# The run fails when something did, and GitHub mails you about a failed run. Nothing is called, only listed.
+#
+# First, once, on your computer, and commit the file it makes:
+#   npx overmydeadbot inspect --save mcp/notion.tools.json -- npx -y @notionhq/notion-mcp-server
+# Then put this in .github/workflows/tool-changes.yml
+name: Tool changes
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npx -y overmydeadbot@latest changes mcp/notion.tools.json -- npx -y @notionhq/notion-mcp-server@latest
+        env:
+          NOTION_TOKEN: not-a-real-one # this server lists its tools without signing in. Never put a real token here

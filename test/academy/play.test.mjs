@@ -74,7 +74,7 @@ test("the pages: one for each mission, every local link leads somewhere, nothing
     assert.doesNotMatch(html, /undefined|\[object|NaN/, p);
     assert.match(html, /<meta property="og:image" content="https:\/\/overmydeadbot\.com\/play\/og\/(?:dare\/|as\/)?[a-z0-9-]+\.png">/, p);
     assert.ok(existsSync(join(out, html.match(/og:image" content="https:\/\/overmydeadbot\.com\/([^"]+)/)[1])), `${p}: its picture is there`);
-    for (const [, link] of html.matchAll(/(?:href|src)="(\/[^"#]*)[^"]*"/g)) if (!known.has(link)) assert.ok(existsSync(join(out, link.endsWith("/") ? `${link}index.html` : link)), `${p} links to ${link}`);
+    for (const [, link] of html.matchAll(/(?:href|src)="(\/[^"#?]*)[^"]*"/g)) if (!known.has(link)) assert.ok(existsSync(join(out, link.endsWith("/") ? `${link}index.html` : link)), `${p} links to ${link}`);
     for (const [, path] of html.matchAll(/overmydeadbot\/overmydeadbot\/(?:blob|tree)\/main\/([^"#]+)/g)) assert.ok(existsSync(fileURLToPath(new URL(`../../${path}`, import.meta.url))), `${p} links to ${path}`);
   }
 });

@@ -12,6 +12,7 @@ const COMMAND_LIST = `
                               Shows what would change and asks you first. --dry-run only shows
   npx overmydeadbot unguard   put everything back
   npx overmydeadbot doctor    check what's set up. Starts nothing, changes nothing
+  npx overmydeadbot changes   what's different in a server's tools since you saved them
   npx overmydeadbot mcp       two tools for your app: find hidden text in a page, and see which tools on a list are risky
   npx overmydeadbot play      31 short jobs: decide what an agent may do at home, at work and in the lab. Nothing real
 
@@ -27,7 +28,7 @@ process.stdout.on("error", (err: NodeJS.ErrnoException) => {
   if (err.code !== "EPIPE") throw err;
 });
 
-const COMMANDS = ["try", "test", "guard", "unguard", "doctor", "play", "mcp", "inspect", "init"];
+const COMMANDS = ["try", "test", "guard", "unguard", "doctor", "play", "mcp", "inspect", "init", "changes"];
 /** Words people try first, from other tools and from the docs. */
 const MEANT: Record<string, string> = {
   demo: "test demo", list: "test list", show: "test show", version: "--version",
@@ -53,7 +54,7 @@ async function main() {
   if (first === "mcp") return (await import("./checks/server.js")).mcpMain(rest);
   if (first === "play") return (await import("./play/cli.js")).playMain(rest);
   // A flag first, or --, runs a server behind the guard: overmydeadbot --config rules.yaml -- <server command>
-  if (["try", "guard", "unguard", "doctor", "inspect", "init"].includes(first) || first.startsWith("-")) return (await import("./guard/cli.js")).guardMain(argv);
+  if (["try", "guard", "unguard", "doctor", "inspect", "init", "changes"].includes(first) || first.startsWith("-")) return (await import("./guard/cli.js")).guardMain(argv);
   const meant = Object.hasOwn(MEANT, first) ? MEANT[first] : closest(first, COMMANDS);
   process.stderr.write(`There's no "${first}" command.${meant ? ` Did you mean this?\n  npx overmydeadbot ${meant}\n\nAll of them: npx overmydeadbot --help\n` : `\n\n${HELP}`}`);
   process.exitCode = 2;

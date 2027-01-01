@@ -192,3 +192,13 @@ blockquote cite{display:block;font:400 13.5px/1.5 var(--mono);color:#B4B0A8;marg
 @media(forced-colors:active){.seg input:checked+span,.file button[aria-pressed=true] .v{outline:3px solid Highlight}}
 /* On a phone the menu gets its own row, so the name stays on one line and nothing is cut off. */
 @media(max-width:520px){.bar.site{grid-template-columns:minmax(0,1fr);gap:0}.bar.site .home{padding:8px 0 4px}.bar.site nav{justify-content:space-between;gap:8px}}
+
+/* Every tool of a server, and the rules picker */
+.guide section>div>*,[data-rules]>*{min-width:0}.guide code{white-space:normal}.code code{white-space:inherit}.picks .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.scroll{max-height:520px;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0}
+.tools{width:100%;border-collapse:collapse;font-size:15.5px}.tools th{position:sticky;top:0;background:var(--ground,var(--paper));text-align:left;font:500 14px/1.4 var(--mono);color:var(--dim);z-index:1}
+.tools th,.tools td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}.tools tr:last-child td{border-bottom:0}.tools code{overflow-wrap:anywhere}
+.tools select{font:500 14px/1.2 var(--mono);min-height:38px;padding:4px 8px;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:0}
+.tools tr[data-pick=hide] td:not(:last-child){opacity:.55}.tools tr[data-pick=ask] select{border-width:2.5px}
+.picks .btn[aria-pressed=true]{outline:2.5px solid var(--you);outline-offset:-5px}
+@media(max-width:640px){.tools thead{display:none}.tools tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--line)}.tools td{border:0;padding:2px 10px 2px 0}.tools td:first-child{grid-column:1/-1}.tools td:nth-child(3){display:none}}

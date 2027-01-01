@@ -15,6 +15,8 @@ export type Entry = {
   reasons?: string[];
   args?: unknown;
   overridden?: string[];
+  /** What was different about the tool since a person last said yes to it. */
+  changed?: string[];
   /** Arguments the tool doesn't list. The server got them as sent. Only how many, when arguments aren't logged. */
   unlisted?: string[] | number;
   ms?: number;

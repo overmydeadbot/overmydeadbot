@@ -36,6 +36,14 @@ export function png(w, h, at) {
   const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 6;
   return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", head), chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
 }
+/** Several PNGs in one .ico: [[16, png], [32, png]] */
+export function ico(sizes) {
+  const dir = Buffer.alloc(6 + 16 * sizes.length);
+  dir.writeUInt16LE(1, 2); dir.writeUInt16LE(sizes.length, 4);
+  let at = dir.length;
+  sizes.forEach(([s, b], i) => { const o = 6 + i * 16; dir[o] = dir[o + 1] = s; dir.writeUInt16LE(1, o + 4); dir.writeUInt16LE(32, o + 6); dir.writeUInt32LE(b.length, o + 8); dir.writeUInt32LE(at, o + 12); at += b.length; });
+  return Buffer.concat([dir, ...sizes.map(([, b]) => b)]);
+}
 const small = (size) => png(size, size, (x, y) => INK[MARK[Math.floor((y * 16) / size)][Math.floor((x * 16) / size)]]);
 /** With a sky and some grass behind it, for places that cut out a circle. */
 const tile = (size) => { const k = Math.floor((size * 0.7) / 16), o = Math.round((size - 16 * k) / 2), up = Math.round(size * 0.02), ground = o - up + 15 * k; return png(size, size, (x, y) => { const c = INK[MARK[Math.floor((y - o + up) / k)]?.[Math.floor((x - o) / k)]]; return c ?? (y >= ground ? "#79BF5B" : "#C9F0F5"); }); };
@@ -43,11 +51,7 @@ const tile = (size) => { const k = Math.floor((size * 0.7) / 16), o = Math.round
 if (process.argv[1]?.endsWith("make.mjs")) {
   const put = (f, x) => writeFileSync(here + f, x);
   put("pim.svg", svg(16, 16, rects(), "Pim"));
-  const sizes = [16, 32, 48].map((s) => [s, small(s)]), dir = Buffer.alloc(6 + 16 * sizes.length);
-  dir.writeUInt16LE(1, 2); dir.writeUInt16LE(sizes.length, 4);
-  let at = dir.length;
-  sizes.forEach(([s, b], i) => { const o = 6 + i * 16; dir[o] = dir[o + 1] = s; dir.writeUInt16LE(1, o + 4); dir.writeUInt16LE(32, o + 6); dir.writeUInt32LE(b.length, o + 8); dir.writeUInt32LE(at, o + 12); at += b.length; });
-  put("pim.ico", Buffer.concat([dir, ...sizes.map(([, b]) => b)]));
+  put("pim.ico", ico([16, 32, 48].map((s) => [s, small(s)])));
   put("pim-180.png", tile(180));
   put("pim-512.png", tile(512));
 }

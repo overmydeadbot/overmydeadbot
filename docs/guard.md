@@ -285,6 +285,31 @@ The question needs a choice because some clients say yes by themselves to one th
 
 A yes still proves the client answered, not that a person did. The guard can't tell a person clicking from a client that accepts every prompt on its own. Use it with a client that shows the prompt to a person.
 
+## When a tool changes
+
+A server can change a tool after you allowed it: another input, another description, a new tool that one of your patterns lets in. With `remember`, the guard keeps the tools as they were and asks you before it runs one that isn't the same.
+
+```yaml
+remember: ./notion.tools.json   # next to this file. The guard writes it the first time
+```
+
+The question shows the call and what's different. A yes runs it and covers the tool as it is now, so you're asked once per change. A no runs nothing, and the next call asks again. If the app can't ask, the call is refused, also for a tool that only reads.
+
+It notices changed inputs, descriptions, titles and marks. It looks when the app starts the server, when the app reads the list again, and when the server says its list changed. Three limits:
+
+- The agent reads the new description before you're asked. A hidden order in there can still steer it to other tools, and those go by their own rules.
+- It can't see that a tool does something else behind the same description.
+- It doesn't go with `permit`.
+
+To look without running anything:
+
+```
+npx overmydeadbot inspect --save notion.tools.json -- npx -y @notionhq/notion-mcp-server
+npx overmydeadbot changes notion.tools.json -- npx -y @notionhq/notion-mcp-server@latest
+```
+
+`changes` lists what's new, gone and different. Add `--config rules.yaml` and it says what your rules do with each one. It ends with 1 when something changed, so a [weekly run on GitHub](../examples/tool-changes.yml) can mail you. To take the new list, run `inspect --save` again.
+
 ## One yes for a whole job
 
 For a machine, asking about every command wears people out. A work permit asks once: this job, these limits, this long.

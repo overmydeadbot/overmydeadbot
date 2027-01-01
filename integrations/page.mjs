@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { facts } from "./tools.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = "https://github.com/overmydeadbot/overmydeadbot", SITE = "https://overmydeadbot.com";
@@ -59,6 +60,7 @@ const FIELDS = {
   job: (v, at) => shape({ id: (id) => (isText(id) && existsSync(join(JOBS, `${id}.json`)) ? undefined : `is ${JSON.stringify(id)}, and there's no such job in academy/missions`), why: text })(v, at),
 };
 const OPTIONAL = {
+  tools: text, // where the list in tools.json comes from. With it, the page gets a table of every tool and a rules picker
   more: each("section", shape({ title: text, steps })),
   contribution: shape({ url: link, text }),
   read: each("link", shape({ name: text, url: link })),
@@ -74,6 +76,7 @@ export function pageProblems(v, entry, folder, dir = HERE) {
     const why = Object.hasOwn(OPTIONAL, k) ? OPTIONAL[k](x, at) : "isn't a field I know";
     if (why) out.push(`.${k} ${why}`);
   }
+  if (("tools" in v) !== existsSync(join(dir, folder, "tools.json"))) out.push('.tools and a tools.json in the folder go together: where the list comes from, and the list');
   // These three are plain text in the table and can have links here.
   for (const k of ["limits", "native", "needs"]) for (const v of [entry[k]].flat()) { const why = text(v); if (why) out.push(`needs a good "${k}" too. It ${why}`); }
   if (![entry.guard, entry.test].some((r) => /^verified-/.test(r?.status))) out.push("needs a guard or a test that ran. Without one, a row in the table is enough");
@@ -107,6 +110,13 @@ export function readme(e, dir = HERE) {
   add("## Set it up");
   list(p.setup);
   for (const m of p.more ?? []) { add(`## ${m.title}`); list(m.steps); }
+  if (p.tools) {
+    const t = facts(join(dir, e.id)), n = (f) => t.filter(f).length;
+    add("## Every tool, and what it can do");
+    add(`${markCounts(t)} ${p.tools} The server wrote these marks, and nobody checked them against its code.`);
+    add("| Tool | The server says | With the rules above |", "| --- | --- | --- |", ...t.map((x) => `| \`${x.name}\` | ${x.mark} | ${x.ours} |`));
+    add(`You can [pick your own on the site](${SITE}/integrations/${e.id}/#every-tool-and-what-it-can-do) and download the rules.`);
+  }
   add("## What happened when I ran it");
   add(`${ran(e)}. ${e.ran_on}. ${e.verified}.`);
   add("| | |", "| --- | --- |", ...p.worked.map((r) => `| ${r.map((c) => c.replace(/[\\|]/g, "\\$&")).join(" | ")} |`));
@@ -138,6 +148,23 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const html = (s) => esc(s).replace(/\[([^\]]+)\]\((https:[^\s)]+)\)/g, '<a href="$2">$1</a>').replace(/`([^`]+)`/g, "<code>$1</code>");
 const nameOf = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/** "48 tools. 28 are marked as only reading, 19 as changing things, 1 as able to delete or overwrite." */
+function markCounts(t) {
+  const n = (...m) => t.filter((x) => m.includes(x.mark)).length;
+  const parts = [[n("only reads"), "marked as only reading"], [n("changes things", "changes things, deletes nothing"), "as changing things"], [n("can delete or overwrite"), "as able to delete or overwrite"], [n("no mark"), "with no mark"]].filter(([k]) => k);
+  return `${t.length} tools: ${parts.map(([k, w]) => `${k} ${w}`).join(", ")}.`;
+}
+
+/** Every tool as facts, then the picker. Its buttons are hidden until the script runs. */
+function toolTable(e, p, dir, pre) {
+  const t = facts(join(dir, e.id)), n = (f) => t.filter(f).length, writes = t.filter((x) => !x.reads && x.mark === "only reads");
+  return `<p>${markCounts(t)} ${html(p.tools)}</p>
+<p>The server wrote these marks, and nobody checked them against its code. ${writes.length ? `The guard doesn't take ${writes.length === 1 ? "one of them" : `${writes.length} of them`} at its word, because of the name, and asks: ${writes.slice(0, 3).map((x) => `<code>${esc(x.name)}</code>`).join(", ")}. ` : ""}This isn't a rating.</p>
+<div data-rules data-server="${esc(e.name)}"><div class="picks" hidden><b>Make your own rules</b><div class="row"><button type="button" class="btn" data-preset="ask">Ask before a change</button><button type="button" class="btn" data-preset="read">Only reading</button><button type="button" class="btn" data-preset="all">Ask about everything</button></div><p class="small" data-count aria-live="polite"></p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Every tool"><table class="tools"><thead><tr><th scope="col">Tool</th><th scope="col">The server says</th><th scope="col">Tested rules</th><th scope="col" hidden>Yours</th></tr></thead><tbody>${t.map((x) => `<tr data-tool="${esc(x.name)}" data-reads="${x.reads ? "yes" : "no"}"><td><code>${esc(x.name)}</code></td><td>${x.mark}</td><td>${x.ours}</td><td hidden></td></tr>`).join("")}</tbody></table></div>
+<div hidden>${pre(" ", "overmydeadbot.yaml")}<div class="row"><button type="button" class="btn full" data-file>Download the rules</button></div><p class="small">These only pick tools. The tested rules above also hold each call to one place, so start with those if they fit. What you pick stays in this browser. I haven't run your version, so look at it with <code>inspect</code> first, as in the setup.</p></div></div>`;
+}
+
 /** Everything academy/web/build.mjs needs for one page. The copy buttons are added by a script, so without it there are none. */
 export function sitePage(e, dir = HERE) {
   const p = e.page, folder = `${REPO}/tree/main/integrations/${e.id}`;
@@ -153,6 +180,7 @@ ${part("What goes wrong", paras(p.problem))}
 ${part("Who it's for", `<p>${html(p.audience)}</p><p>You need ${html(e.needs.join(", "))}.</p>`)}
 ${part("Set it up", list(p.setup))}
 ${(p.more ?? []).map((m) => part(m.title, list(m.steps))).join("\n")}
+${p.tools ? part("Every tool, and what it can do", toolTable(e, p, dir, pre)) : ""}
 ${part("What happened when I ran it", `<table class="ran"><thead><tr><th scope="col">What I tried</th><th scope="col">What came out</th></tr></thead><tbody>${p.worked.map(([a, b]) => `<tr><td>${html(a)}</td><td>${html(b)}</td></tr>`).join("")}</tbody></table><p>${html(p.stand_ins)}</p><p>${esc(ran(e))}. ${esc(e.ran_on)}. ${esc(e.verified)}.</p>`)}
 ${part("Versions", `<p>${html(p.supports)}</p>`)}
 ${part("What it doesn't do", `<ul class="dots">${e.limits.map((l) => `<li>${html(l)}</li>`).join("")}</ul>`)}
@@ -163,6 +191,6 @@ ${part("Run my check yourself", `<p>${html(CHECK)}</p>${pre(e.check, "", true)}<
 ${p.contribution || p.read ? part("More", `<ul class="dots">${p.contribution ? `<li>${html(p.contribution.text)} <a href="${esc(p.contribution.url)}">The pull request</a></li>` : ""}${(p.read ?? []).map((r) => `<li><a href="${esc(r.url)}">${esc(r.name)}</a></li>`).join("")}</ul>`) : ""}
 </div></div>
 <div class="wrap pair"><div><h2>${esc(jobTitle(p.job.id))}</h2><p class="lede">${html(p.job.why)}</p><a class="btn" href="/play/${esc(p.job.id)}/">Play it</a></div><div><h2>Did it work for you?</h2><p class="lede">If a step is wrong or your version is different, tell me and I'll fix the page.</p><a class="btn" href="${REPO}/issues/new?template=integration.yml">Tell me</a></div></div></main>
-<script type="module" src="/play/web/copy.mjs"></script>`;
+<script type="module" src="/play/web/copy.mjs"></script>${p.tools ? '\n<script type="module" src="/play/web/rules.mjs"></script>' : ""}`;
   return { path: `integrations/${e.id}/`, title: `${p.title} | Over My Dead Bot`, about: p.about.replace(/`/g, ""), main };
 }

@@ -43,8 +43,11 @@ function short(value: unknown, START: number, END: number): { text: string; cut:
  * The short part has a fixed size, or a call with enough in it could push its own path off the screen. That's also why
  * arguments the tool doesn't list are only counted. Values are in code marks, because some apps format the message:
  * VS Code shows a link's label and hides its address.
+ *
+ * `news` is what changed about the tool since the person last said yes to it. The server wrote some of those words, so
+ * they come after the call itself and can't push it away.
  */
-export function approvalQuestion(tool: string, args: Args, schema: { required?: string[]; properties?: object } = {}): string {
+export function approvalQuestion(tool: string, args: Args, schema: { required?: string[]; properties?: object } = {}, news?: string[]): string {
   const sent = Object.keys(args);
   const known = [...new Set([...(schema.required ?? []), ...Object.keys(schema.properties ?? {})])].filter((n) => Object.hasOwn(args, n));
   const named = known.length ? known : sent;
@@ -58,14 +61,15 @@ export function approvalQuestion(tool: string, args: Args, schema: { required?: 
     return `${name.text}: ${value.text}`;
   });
   if (!sent.length) lines.push("no arguments");
-  const top = [`Approve ${tool}?`, ...lines.map((l) => `\`${l}\``)];
-  if (whole) return top.join("\n");
+  const top = [`Approve ${tool}?${news ? " It changed since you allowed it." : ""}`, ...lines.map((l) => `\`${l}\``)];
+  const change = news ? `\n\nWhat's different:\n${news.slice(0, 8).map((l) => `\`${visible(l.replace(/`/g, "'"))}\``).join("\n")}${news.length > 8 ? `\nand ${news.length - 8} more` : ""}\nA yes also covers the tool as it is now.` : "";
+  if (whole) return top.join("\n") + change;
 
   if (sent.length > picked.length) top.push(`and ${sent.length - picked.length} more, below`);
   const all = visible(JSON.stringify(args, null, 2));
   const long = all.length > 300 || all.split("\n").length > 10;
   if (long) top.push(`It's long: ${all.length} characters. The end has these lines again. If you can't see that, pick No.`);
-  const full = `${top.join("\n")}\n\nAll of it:\n\`\`\`json\n${all}\n\`\`\``;
+  const full = `${top.join("\n")}${change}\n\nAll of it:\n\`\`\`json\n${all}\n\`\`\``;
   if (!long) return full;
   if (sent.length > picked.length) lines.push(`and ${sent.length - picked.length} more, above`);
   return `${full}\n\nThe same call in short:\n\`\`\`\nTool: ${tool}\n${lines.join("\n")}\n\`\`\`\nIf you can't see all of it above, pick No.`;

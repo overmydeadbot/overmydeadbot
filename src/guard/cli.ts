@@ -3,6 +3,7 @@ import { createInterface } from "node:readline/promises";
 import { closest } from "../closest.js";
 import { findConfig, loadConfig, setting } from "./config.js";
 import { doctor } from "./doctor.js";
+import { runChanges } from "./changes.js";
 import { runInit, runInspect } from "./inspect.js";
 import { install, readRemote, uninstall, type InstallOptions } from "./install.js";
 import { runProxy } from "./proxy.js";
@@ -30,6 +31,9 @@ Set it up
 By hand
   npx overmydeadbot [--config file] -- <server command> [args...]    run the server behind the guard
   npx overmydeadbot inspect [--config file] -- <server command>       show what the agent will see
+  npx overmydeadbot inspect --save tools.json -- <server command>     the same, and keep the list
+  npx overmydeadbot changes tools.json -- <server command>            what's new, gone or different since then
+                                                                      Exits 1 when something changed
   npx overmydeadbot init -- <server command> > overmydeadbot.yaml     write a starter config. What changes
                                                                       something waits for your yes
 
@@ -57,7 +61,9 @@ function parse(argv: string[]) {
   const dash = argv.indexOf("--");
   const own = dash === -1 ? argv : argv.slice(0, dash);
   const server = dash === -1 ? [] : argv.slice(dash + 1);
-  let cmd: "run" | "inspect" | "init" = "run";
+  let cmd: "run" | "inspect" | "init" | "changes" = "run";
+  let keep: string | undefined;
+  const files: string[] = [];
   let config: string | undefined;
   let named = false;
   let url: string | undefined;
@@ -66,7 +72,11 @@ function parse(argv: string[]) {
   const headers: Record<string, string> = {};
   for (let i = 0; i < own.length; i++) {
     const a = own[i];
-    if (a === "inspect" || a === "init") cmd = a;
+    if (i === 0 && (a === "inspect" || a === "init" || a === "changes")) cmd = a;
+    else if (cmd === "inspect" && (a === "--save" || a.startsWith("--save="))) {
+      keep = a === "--save" ? own[++i] : a.slice(7);
+      if (!keep?.trim()) throw new Error("--save needs a file name, like tools.json");
+    } else if (cmd === "changes" && !a.startsWith("-") && files.length < 2) files.push(a);
     else if (a === "--config" || a === "-c") (named = true), (config = own[++i]);
     else if (a.startsWith("--config=")) (named = true), (config = a.slice(9));
     else if (a === "--url") url = own[++i];
@@ -86,9 +96,9 @@ function parse(argv: string[]) {
   if (named && !config?.trim()) throw new Error("--config needs a file name");
   if (remote) return { cmd, config, readOnly, target: remoteTarget() };
   if (url !== undefined && server.length) throw new Error("use either --url or a server command, not both");
-  if (url) return { cmd, config, readOnly, target: { url, headers } as Target };
-  if (!server.length) return { cmd, config };
-  return { cmd, config, readOnly, target: { command: server[0], args: server.slice(1) } as Target };
+  if (url) return { cmd, config, readOnly, keep, files, target: { url, headers } as Target };
+  if (!server.length) return { cmd, config, readOnly, files };
+  return { cmd, config, readOnly, keep, files, target: { command: server[0], args: server.slice(1) } as Target };
 }
 
 function parseInstall(argv: string[]): InstallOptions & { yes?: boolean } {
@@ -166,6 +176,15 @@ export async function guardMain(argv: string[]): Promise<void> {
   if ("help" in p) return void process.stdout.write(HELP);
   if ("version" in p) return void process.stdout.write(VERSION + "\n");
   const { target } = p;
+  if (p.cmd === "changes") {
+    const [before, after] = p.files ?? [];
+    if (!before || (after ? target : !target))
+      throw new Error("changes needs the saved list and something to hold it next to: npx overmydeadbot changes tools.json -- <server command>, or changes old.json new.json");
+    const path = findConfig(p.config);
+    const config = path ? loadConfig(path) : p.readOnly ? loadConfig(undefined) : undefined;
+    if (config && p.readOnly) config.tools = { ...config.tools, read_only: true };
+    return runChanges(before, after ?? target!, config, path ? shownPath(path) : undefined);
+  }
   if (!target) {
     process.stderr.write(HELP);
     process.exit(2);
@@ -176,7 +195,7 @@ export async function guardMain(argv: string[]): Promise<void> {
   const config = loadConfig(path);
   if (p.readOnly) config.tools = { ...config.tools, read_only: true };
   const source = [path && shownPath(path), p.readOnly && "--read-only"].filter(Boolean).join(" and ");
-  if (p.cmd === "inspect") return runInspect(config, target, source || undefined);
+  if (p.cmd === "inspect") return runInspect(config, target, source || undefined, p.keep);
 
   if (!path)
     process.stderr.write(

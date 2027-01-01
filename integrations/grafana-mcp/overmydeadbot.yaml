@@ -1,0 +1,57 @@
+# Grafana's own MCP server, for dashboards, metrics, logs and alerts.
+# Reading runs without a question. Five kinds of change wait for a person. What isn't listed, the agent never sees.
+#
+# Tested with mcp-grafana v2.10.0. Give the token only the permissions the job needs too. That's the hard limit, this isn't.
+
+tools:
+  allow:
+    # Reads
+    - alerting_manage_routing
+    - alerting_rules_read
+    - alerting_silences_read
+    - check_datasources_health
+    - get_annotation_tags
+    - get_annotations
+    - get_dashboard_by_uid
+    - get_dashboard_panel_queries
+    - get_dashboard_property
+    - get_dashboard_summary
+    - get_datasource
+    - list_dashboard_versions
+    - list_datasources
+    - list_loki_label_names
+    - list_loki_label_values
+    - list_prometheus_label_names
+    - list_prometheus_label_values
+    - list_prometheus_metric_metadata
+    - list_prometheus_metric_names
+    - query_loki_logs
+    - query_loki_patterns
+    - query_loki_stats
+    - query_prometheus
+    - query_prometheus_histogram
+    - search_dashboards
+    - search_folders
+    # Changes. Each one asks, below.
+    - alerting_rules_write
+    - alerting_silences_write
+    - create_annotation
+    - create_folder
+    - update_dashboard
+
+approve:
+  - alerting_rules_write
+  - alerting_silences_write
+  - create_annotation
+  - create_folder
+  - update_dashboard
+
+limit:
+  # The same tool makes, changes and deletes. Deleting is off, even with a yes.
+  alerting_rules_write:
+    operation: { enum: [create, update], required: true }
+  alerting_silences_write:
+    operation: { enum: [create, update], required: true }
+
+log:
+  file: ./grafana-calls.jsonl
